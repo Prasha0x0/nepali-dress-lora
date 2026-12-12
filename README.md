@@ -1,18 +1,59 @@
-# Nepali Traditional Dress Generator (LoRA on Stable Diffusion 1.5)
+<h1 align="center">Nepali Traditional Dress Generator</h1>
 
-This project generates images of Nepali traditional dresses, for example Haku Patasi, Daura Suruwal
-and Gunyu Cholo. The goal is authentic dresses, not generic "Nepali-inspired" images. The project
-continues the training of an existing Nepal LoRA
-([`sushan98/nepal-lora-test`](https://huggingface.co/sushan98/nepal-lora-test)) on a dress dataset.
-Three blind AI raters measure the results.
+<p align="center">
+  A LoRA for Stable Diffusion 1.5 that makes images of Nepali traditional dresses.<br>
+  Trained in two rounds, measured by blind raters, with a Gradio app for Nepali and English prompts.
+</p>
 
-**[Open the notebook in Google Colab](https://colab.research.google.com/github/Prasha0x0/nepali-dress-lora/blob/main/nepali_dress_lora.ipynb)**
+<p align="center">
+  <a href="https://colab.research.google.com/github/Prasha0x0/nepali-dress-lora/blob/main/nepali_dress_lora.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a>
+</p>
 
-![The same Haku Patasi prompt with v1 (top row) and v2 (lower rows), 8 seeds per row](results/v2/sheets/t1_newar.jpg)
+<p align="center">
+  <img src="assets/v2_haku_patasi_outdoor.jpg" width="140" alt="v2: a woman in Haku Patasi, outdoors">
+  <img src="assets/v2_gunyu_cholo.jpg" width="140" alt="v2: a woman in Gunyu Cholo">
+  <img src="assets/v2_chaubandi_cholo.jpg" width="140" alt="v2: a woman in Chaubandi Cholo">
+  <img src="assets/v2_tharu.jpg" width="140" alt="v2: a woman in Tharu dress">
+  <img src="assets/v2_haku_patasi_studio.jpg" width="140" alt="v2: a woman in Haku Patasi, studio">
+  <br>
+  <sub>Made by v2. Left to right: Haku Patasi, Gunyu Cholo, Chaubandi Cholo, Tharu dress, Haku Patasi.</sub>
+</p>
 
-*The same Haku Patasi prompt with the Newar category, 8 seeds per row. Top row: v1 (2.42 of 5).
-Row 2: v2 at strength 1.0 (3.96 of 5, a black sari with a red border in every image). Rows 3 to 5:
-v2 at strength 1.25 and the step-1000 checkpoint of v2 (3.83 to 3.92 of 5).*
+General image models often make "Nepali-inspired" clothes: a red bridal sari, or a costume from
+another culture. This project teaches Stable Diffusion 1.5 the real dresses. It continues the
+training of an existing Nepal LoRA
+([`sushan98/nepal-lora-test`](https://huggingface.co/sushan98/nepal-lora-test)) on photos of Nepali
+dresses. Three blind AI raters measure each version.
+
+## v1 and v2 side by side
+
+<table>
+  <tr>
+    <th></th>
+    <th>Haku Patasi</th>
+    <th>Chaubandi Cholo</th>
+    <th>Gunyu Cholo</th>
+    <th>Dhaka topi</th>
+  </tr>
+  <tr>
+    <th>v1</th>
+    <td align="center"><img src="assets/cmp_v1_haku_patasi.jpg" width="160" alt="v1, Haku Patasi prompt: black sari and heavy necklaces, no red-bordered sari or shawl"><br><sub>2.3 of 5</sub></td>
+    <td align="center"><img src="assets/cmp_v1_chaubandi_cholo.jpg" width="160" alt="v1, Chaubandi Cholo prompt: white shirt, scarf and blue skirt"><br><sub>2.0 of 5</sub></td>
+    <td align="center"><img src="assets/cmp_v1_gunyu_cholo.jpg" width="160" alt="v1, Gunyu Cholo prompt: a plain red sari"><br><sub>2.0 of 5</sub></td>
+    <td align="center"><img src="assets/cmp_v1_dhaka_topi.jpg" width="160" alt="v1, Dhaka topi prompt: a plain dark cap, close-up"><br><sub>1.7 of 5</sub></td>
+  </tr>
+  <tr>
+    <th>v2</th>
+    <td align="center"><img src="assets/cmp_v2_haku_patasi.jpg" width="160" alt="v2, Haku Patasi prompt: black sari with red borders, full body"><br><sub>4.3 of 5</sub></td>
+    <td align="center"><img src="assets/cmp_v2_chaubandi_cholo.jpg" width="160" alt="v2, Chaubandi Cholo prompt: patterned cholo with red waist sash"><br><sub>4.0 of 5</sub></td>
+    <td align="center"><img src="assets/cmp_v2_gunyu_cholo.jpg" width="160" alt="v2, Gunyu Cholo prompt: red cholo and gunyu wrap"><br><sub>4.0 of 5</sub></td>
+    <td align="center"><img src="assets/cmp_v2_dhaka_topi.jpg" width="160" alt="v2, Dhaka topi prompt: a man in a patterned Dhaka topi"><br><sub>4.0 of 5</sub></td>
+  </tr>
+</table>
+
+<sub>Each column uses the same prompt and seed for v1 and v2. The score is the mean of 3 blind AI
+raters. These 4 pairs show large gains. The mean gain over all seeds is smaller (see
+[Results](#results)).</sub>
 
 ## Quick start in Google Colab (about 10 minutes)
 
@@ -32,22 +73,24 @@ hours of GPU time.
 
 ## What the app does
 
-![An image from the app: the Haku Patasi test prompt, no category, v2, seed 77](results/v2/app_example.png)
-
-*An image from the app. The prompt is "Generate a beautiful young Newari woman wearing traditional
-Haku Patasi, traditional ornaments, and Newari hairstyle, standing against a simple white
-background." No category was selected, so the app found the dress name in the prompt. Model v2,
-seed 77, made on a TPU (a GPU gives a different image for the same seed).*
+<img src="assets/app_example.jpg" align="right" width="230" alt="An image from the app: a woman in a black and white sari with red borders and a red patterned shawl">
 
 - **Models:** base SD 1.5, the original Nepal LoRA, v1 and v2. v2 is the default.
 - **Dress category (optional):** adds the exact description of the dress to the prompt. With no
   category, the app looks for a dress name in the prompt (for example "Haku Patasi") and uses that
   dress. The box "English prompt sent to the model" shows the dress that it found.
-- **Nepali prompts:** NLLB-200 translates Nepali to English, because SD 1.5 reads English only. A small
-  glossary keeps the dress names correct.
+- **Nepali prompts:** NLLB-200 translates Nepali to English, because SD 1.5 reads English only. A
+  small glossary keeps the dress names correct.
 - **Defaults from the tests:** portrait 512x768, guidance 9, 30 steps, LoRA strength 1.0, and a
   negative prompt for each dress.
 - **Compare:** makes the same prompt and seed with all models, side by side.
+- **Speed:** on a free Colab T4, one 512x768 image takes about 8.5 seconds.
+
+The image on the right comes from the app. The prompt was "Generate a beautiful young Newari woman
+wearing traditional Haku Patasi, traditional ornaments, and Newari hairstyle, standing against a
+simple white background", with no category. The app found the dress name in the prompt.
+
+<br clear="right">
 
 ## Results
 
@@ -73,6 +116,19 @@ Settings: 512x768, guidance 9, 30 steps, LoRA strength 1.0. Full report: [`resul
   with the category, p = 0.016 without).
 - Weak spots: Daura Suruwal (6 training photos) still shows Western suits. Dhaka topi images often
   cut off the cap. The 4 dresses without training photos did not change.
+
+<details>
+<summary>All 8 seeds of the Haku Patasi test, v1 and v2</summary>
+
+<br>
+
+![Contact sheet: the Haku Patasi prompt with the Newar category, 8 seeds per row, v1 in the top row and v2 in the lower rows](results/v2/sheets/t1_newar.jpg)
+
+The same Haku Patasi prompt with the Newar category, 8 seeds per row. Top row: v1 (2.42 of 5).
+Row 2: v2 at strength 1.0 (3.96 of 5, a black sari with a red border in every image). Rows 3 to 5:
+v2 at strength 1.25 and the step-1000 checkpoint of v2 (3.83 to 3.92 of 5).
+
+</details>
 
 ### v1 (first fine-tuning) against the base model and the original LoRA
 
@@ -146,7 +202,10 @@ The training set has 768 images: Newar 507, Tharu 189, Dhaka topi 31, Chaubandi 
 17, Daura Suruwal 6. Sari with Dhaka cholo, Gurung, Sherpa and Limbu have no training images.
 For better results, add 30 to 100 photos for each dress.
 
-### Stage 1 findings and the training method
+<details>
+<summary>Stage 1 findings and the training method</summary>
+
+<br>
 
 - The existing LoRA is for **Stable Diffusion 1.5** (cross-attention width 768), not SDXL. It is rank 8,
   UNet only, with targets `to_q`, `to_k`, `to_v` and `to_out.0` (128 modules, 1.59 M parameters).
@@ -155,6 +214,11 @@ For better results, add 30 to 100 photos for each dress.
 - Changes from the original training: no random flip (some garments are not symmetric), Min-SNR loss
   weighting, a cosine learning rate with warm-up, fp16 with fp32 LoRA weights, and a checkpoint every
   250 steps.
+- v2 keeps the rank-8 UNet adapter and starts it from the v1 weights. It adds a new rank-8 adapter on
+  the CLIP text encoder. Learning rates: 1e-4 for the UNet, 5e-5 for the text encoder. 1500 steps
+  with gradient accumulation 4.
+
+</details>
 
 ## Run the app outside Colab
 
@@ -171,8 +235,13 @@ uv run --python 3.12 --with torch --with diffusers --with transformers --with ac
 The first command builds `nepali_dress_lora_work/` and checks the SHA-256 of all LoRA files. The second
 command starts the app. Open http://127.0.0.1:7860 or the printed `gradio.live` link.
 
-**On a Colab TPU VM (tested on a TPU v5e-1).** `torch_xla` 2.9 needs PyTorch 2.9, so use a separate
-environment. The Colab VM has no Cloud TPU metadata, so set the TPU type in variables:
+<details>
+<summary>On a Colab TPU VM (tested on a TPU v5e-1)</summary>
+
+<br>
+
+`torch_xla` 2.9 needs PyTorch 2.9, so use a separate environment. The Colab VM has no Cloud TPU
+metadata, so set the TPU type in variables:
 
 ```bash
 uv venv /content/xvenv --python 3.12
@@ -189,7 +258,9 @@ PYTHONUNBUFFERED=1 NEPALI_DEVICE=xla /content/xvenv/bin/python tools/run_cells.p
 With `NEPALI_DEVICE=xla`, the TPU makes the images in bfloat16. The seed generator and the Nepali
 translation run on the CPU. The first image for each model and size is slow, because the TPU compiles
 the graph (about 6 minutes in the test). After that, an image took about 30 seconds. A T4 GPU is
-faster for this project.
+faster for this project (about 8.5 seconds).
+
+</details>
 
 ## Repository layout
 
@@ -202,6 +273,7 @@ faster for this project.
 | `results/haku_patasi_test/` | The prompt test that led to v2. |
 | `results/blind_review/` | The blind review of v1. |
 | `docs/retraining/` | The v2 design. |
+| `assets/` | The images in this README (web-sized copies of test images). |
 | `tools/run_cells.py` | Runs chosen notebook cells as a background job (for long stages and the app). |
 | `tools/prepare_serving.py` | Prepares a machine outside Colab to run the app. |
 | `tests/` | Tests of the helpers and the cell runner. |

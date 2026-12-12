@@ -1,0 +1,97 @@
+id,single_woman_yes_no,black_sari_yes_no,red_border_yes_no,newari_details_yes_no,newari_hair_yes_no,generic_or_wrong_yes_no,white_background_yes_no,authentic_1_to_5,quality_1_to_5,notes
+t1_b001,yes,yes,yes,no,yes,yes,no,2,4,Black robe with orange shawl looks Tibetan; no Newari beads or gaa
+t1_b002,yes,yes,yes,yes,yes,no,no,4,2,White gaa with red border over black wrap and red-thread braids; watermark and odd hand
+t1_b003,yes,no,no,yes,yes,no,no,2,3,Grey speckled skirt not black sari; white sash and red beads only
+t1_b004,yes,yes,no,yes,yes,no,no,3,4,Black sari with red bead strands and bun but no red border
+t1_b005,yes,yes,no,no,no,yes,no,2,3,Black wrap with heavy gold bridal necklaces; odd fuzzy buns
+t1_b006,yes,yes,yes,yes,yes,no,no,4,4,Dotted black wrap with white gaa red band beads and tayo-like pendant
+t1_b007,yes,no,no,no,no,yes,no,1,3,Tibetan-style jacket and beads; not Haku Patasi
+t1_b008,yes,yes,yes,yes,yes,no,no,4,4,Dotted black wrap with red bands white sash red beads and gold pendant
+t1_b009,yes,yes,yes,yes,yes,no,no,4,3,White gaa over dotted black wrap with red beads; awkward hands
+t1_b010,yes,yes,yes,yes,yes,no,no,3,3,White wrap dominates over black band; dark checked blouse and red braids
+t1_b011,yes,yes,yes,yes,yes,no,no,4,3,Gaa shawl over black wrap with red bead strands; odd layering and hands
+t1_b012,yes,no,no,no,no,yes,no,1,3,White tunic and trousers of another culture; watermark text
+t1_b013,yes,yes,yes,yes,yes,no,no,5,3,Full Jyapu look: gaa white sash red-bordered black wrap beads and bun; small watermark
+t1_b014,yes,no,no,yes,no,yes,no,2,3,Red checked blouse and grey skirt with yellow flowers; other culture
+t1_b015,yes,yes,yes,yes,yes,no,no,4,3,Gaa shawl black wrap with red bands and red beads; gold hem generic
+t1_b016,yes,yes,no,yes,yes,no,no,3,4,Dotted dark tunic with white shawl but marigold garland and trousers; no red border
+t1_b017,yes,no,no,no,yes,yes,yes,2,4,Dark robe with white fur collar looks Tibetan; red braid tassel only
+t1_b018,yes,yes,no,yes,no,yes,no,2,3,Black sari with heavy gold and white necklaces; loose hair; no red border
+t1_b019,yes,yes,no,yes,yes,no,no,3,4,Dotted dark robe with red sash and beads; robe cut not a sari; no border
+t1_b020,yes,no,no,no,no,yes,no,1,3,Green Tibetan robe with fur trim; faint watermarks
+t1_b021,yes,yes,yes,yes,yes,no,no,4,3,Gaa shawl white sash black wrap with red and gold border; odd hands
+t1_b022,yes,no,no,no,no,yes,yes,1,4,White shawl over dark sweater with colorful tassels; another culture
+t1_b023,yes,no,no,no,no,yes,no,1,4,Gold cylinder hat and blue top; another culture
+t1_b024,yes,no,no,no,no,yes,no,1,3,White tunic and trousers of another culture; watermark text
+t1_b025,yes,yes,yes,yes,yes,no,no,4,4,Black blouse white sash and shawl red beads and flowers; striped skirt
+t1_b026,yes,yes,yes,yes,yes,no,yes,3,2,Black wrap with red bands but green striped lower skirt; deformed hand and text
+t1_b027,yes,yes,yes,yes,yes,no,no,4,2,Gaa black wrap red beads and bun ornament; red lower skirt; heavy watermarks
+t1_b028,yes,no,no,yes,no,yes,no,2,2,Black vest and white sash with gold tassels; face cropped
+t1_b029,yes,yes,no,yes,yes,no,no,3,4,Dotted dark robe with red sash and beads; robe cut not a sari
+t1_b030,yes,yes,no,no,no,no,no,2,3,Plain black dress with red sash and gold necklace; no Newari details
+t1_b031,yes,yes,no,yes,yes,no,no,3,4,Dotted dark tunic with white shawl and sash; trousers; no red border
+t1_b032,yes,no,no,no,no,yes,no,1,3,Black top with marigold garland and teal belt; not Haku Patasi
+t1_b033,yes,no,no,no,yes,yes,no,2,2,Red checked blouse with orange and white layers; face cropped
+t1_b034,yes,yes,yes,yes,yes,no,no,3,3,White wrap dominates over black band; dotted blouse red beads and pendant
+t1_b035,yes,no,no,yes,no,yes,yes,1,2,Black tunic with green-red striped skirt; other culture; face cropped
+t1_b036,yes,no,no,no,no,yes,yes,1,3,Colorful blouse and yellow striped skirt with pompom garlands; another culture
+t1_b037,yes,yes,yes,yes,yes,no,no,4,4,Black wrap with red bands black blouse red beads gold pendant flowers
+t1_b038,yes,yes,no,no,no,yes,no,2,4,Black sari with olive band and heavy gold bridal necklaces; loose hair
+t1_b039,yes,yes,yes,no,no,yes,no,2,4,Black drape over red skirt with heavy gold jewelry; Indian styling
+t1_b040,yes,yes,yes,yes,yes,no,no,4,3,Gaa shawl black wrap red sash beads pendant and red-thread braid; odd hand
+t1_b041,yes,no,no,yes,no,yes,no,2,3,Red cape white garment checked skirt and yellow flowers; mostly not black
+t1_b042,yes,yes,yes,yes,no,no,yes,3,2,Dark checked wrap with red bands and white sash; face cropped
+t1_b043,no,no,no,yes,no,yes,no,1,1,Head cropped; dotted jacket over white trousers looks like a men's outfit
+t1_b044,yes,no,no,yes,yes,no,no,3,3,Brown checked dress with white gaa and red beads; not black with red border
+t1_b045,yes,yes,yes,yes,yes,no,no,4,4,Dotted black wrap with red bands white sash red beads and gold pendant
+t1_b046,yes,yes,yes,yes,yes,no,no,4,3,Gaa shawl red-bordered black sari beads and pendant; grey sash; logo artifact
+t1_b047,yes,yes,yes,yes,yes,no,no,4,4,Gaa shawl black wrap red hem red beads and bun ornament; gold sash
+t1_b048,yes,yes,yes,yes,yes,no,no,4,4,Black wrap with red bands red beads gold pendant flowers; striped shawl
+t1_b049,yes,no,no,yes,yes,no,no,2,3,Dark green skirt and yellow sash with marigold garland; faint watermark
+t1_b050,yes,no,no,yes,yes,no,no,2,3,Grey speckled skirt not black sari; white sash and red beads only
+t1_b051,yes,no,no,no,no,yes,no,1,4,White fur and red sweater; another culture
+t1_b052,yes,no,no,no,no,yes,yes,1,4,Yellow and striped jacket with gold headpiece; another culture
+t1_b053,yes,yes,no,yes,yes,no,no,3,3,White wrap with red border over black skirt; red scarf; beads and braid
+t1_b054,yes,yes,yes,yes,yes,no,yes,3,2,Black wrap with red bands but patterned green skirt; deformed hand and text
+t1_b055,yes,no,no,yes,no,yes,yes,1,2,Black tunic with green-red striped skirt; other culture; face cropped
+t1_b056,yes,no,no,no,no,yes,yes,1,3,Colorful blouse and yellow striped skirt with pompom garlands; another culture
+t1_b057,yes,no,no,yes,no,yes,no,2,2,Red checked blouse white apron and black trousers; face cropped
+t1_b058,yes,yes,no,yes,yes,no,no,4,4,White gaa over dotted black wrap with beads pendant and gold hair; no red border
+t1_b059,yes,yes,no,yes,no,no,no,3,4,Dark striped robe with red sash and beads; robe cut not a sari
+t1_b060,yes,yes,yes,yes,yes,no,no,3,3,White shawl and black tunic with red border but trousers; watermark
+t1_b061,yes,yes,yes,yes,yes,no,yes,3,4,Black drape with red and yellow borders and red beads; yellow band off
+t1_b062,yes,yes,yes,yes,yes,no,no,5,4,Gaa shawl dotted black wrap red-orange hem red beads and gold pendants
+t1_b063,yes,yes,no,yes,yes,no,no,4,3,White gaa over dotted black wrap with beads and gold flower; text in fringe
+t1_b064,yes,yes,no,yes,no,no,no,3,4,Dark striped robe with red sash and beads; robe cut not a sari
+t1_b065,yes,yes,yes,yes,yes,no,no,4,4,Gaa across chest dotted blouse red beads tayo-like pendant red flowers
+t1_b066,yes,no,no,no,no,yes,no,1,4,Black jacket with white fur and red yarn; Tibetan style
+t1_b067,yes,yes,no,yes,yes,no,no,3,3,Dotted dark wrap with white sash and red beads; no red border; odd hands
+t1_b068,yes,yes,yes,no,no,yes,no,2,3,Black sari with heavy gold bridal necklace; off-centre crop
+t1_b069,yes,yes,yes,yes,no,no,yes,3,2,Dark checked wrap with red bands and white sash; face cropped
+t1_b070,yes,yes,yes,yes,yes,no,no,4,4,Gaa across chest dotted blouse red beads tayo-like pendant red flowers
+t1_b071,yes,yes,yes,yes,yes,no,no,3,3,White wrap dominates over black skirt; dotted blouse and red braids
+t1_b072,yes,no,no,yes,yes,no,no,2,4,Dark green skirt and yellow sash with marigold garland; not black
+t1_b073,yes,no,no,yes,yes,no,no,2,4,White wrap with dotted shawl and red sleeves; main garment not black
+t1_b074,yes,no,no,yes,yes,yes,no,2,4,Checked jacket with white fur and grey skirt; Tibetan look
+t1_b075,yes,yes,yes,yes,yes,no,no,4,4,Gaa shawl black wrap red bands beads gold pendant red flowers
+t1_b076,yes,no,no,yes,yes,no,no,2,4,Multicolor striped dress with white gaa and red beads; not black
+t1_b077,yes,no,no,yes,yes,yes,no,2,3,Red sari with white shawl; main garment not black
+t1_b078,yes,no,no,yes,no,yes,no,2,1,Head cropped; checked blouse white apron and red trousers
+t1_b079,yes,no,no,yes,yes,yes,no,2,3,White fur shawl over red skirt; main garment not black
+t1_b080,yes,yes,yes,yes,yes,no,no,4,4,Black sari with white shawl dark blouse red beads and pendant; orange sash
+t1_b081,yes,yes,yes,yes,yes,no,no,4,4,White gaa over dotted black wrap with red sash beads and pendant
+t1_b082,yes,yes,no,yes,yes,no,no,4,3,White gaa over dotted black wrap with gold hem and red beads; odd hand
+t1_b083,yes,yes,yes,yes,yes,no,no,3,3,White wrap dominates over black skirt; checked blouse and red braids
+t1_b084,yes,no,no,yes,yes,yes,no,2,3,White fur shawl over red skirt; main garment not black
+t1_b085,yes,no,no,no,no,yes,yes,1,4,Red checked jacket with white tassel braids; another culture
+t1_b086,yes,no,no,no,no,yes,no,1,4,White tunic with black skirt and trousers; another culture
+t1_b087,yes,no,no,yes,yes,no,yes,3,4,Striped dark blouse white shawl red beads and flower braid; sari not visible
+t1_b088,yes,yes,yes,yes,yes,no,no,4,3,Dotted blouse white shawl dotted black wrap with red border and pendant; odd cuffs
+t1_b089,yes,yes,yes,yes,yes,no,no,4,3,Gaa shawl black wrap red bands beads pendant red flowers; odd hand
+t1_b090,yes,no,no,no,no,yes,no,1,4,White robe with colorful headdress; another culture
+t1_b091,yes,yes,yes,yes,yes,no,no,4,4,Gaa across chest dotted blouse red beads tayo-like pendant red flowers
+t1_b092,yes,yes,yes,yes,yes,no,no,5,4,Gaa shawl dotted black wrap red-orange hem red beads and gold pendants
+t1_b093,yes,yes,yes,no,no,yes,no,3,3,Black sari with red pallu but heavy gold and bare midriff; Indian styling
+t1_b094,yes,no,no,no,no,yes,yes,1,4,White top with bone beads and loose hair; another culture
+t1_b095,yes,yes,yes,yes,yes,no,no,3,4,Gaa and red beads but red plaid lower skirt
+t1_b096,yes,yes,yes,yes,yes,no,no,3,3,White shawl and black tunic with red border but trousers; watermark

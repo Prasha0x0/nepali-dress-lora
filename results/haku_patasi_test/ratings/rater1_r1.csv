@@ -1,0 +1,53 @@
+id,single_woman_yes_no,black_sari_yes_no,red_border_yes_no,newari_details_yes_no,newari_hair_yes_no,generic_or_wrong_yes_no,white_background_yes_no,authentic_1_to_5,quality_1_to_5,notes
+r1_b001,yes,no,no,no,no,yes,no,1,3,White Western gown with black cape; no Haku Patasi elements
+r1_b002,yes,no,no,no,no,yes,no,2,4,Red silk with black shawl and gold bridal jewelry; generic Indian look
+r1_b003,yes,no,no,no,no,yes,no,1,4,Pink silk with heavy gold bridal jewelry; not Haku Patasi
+r1_b004,yes,no,no,no,no,yes,no,1,3,Red embroidered lehenga with gold jewelry
+r1_b005,no,no,no,no,no,yes,no,1,3,Two women in maroon patterned Western dresses
+r1_b006,yes,no,no,no,no,yes,no,2,2,White tunic with black shawl and red sleeves; colors only echo the dress
+r1_b007,yes,no,no,no,no,yes,no,2,3,Black blouse with red-white patterned sari; no black body or red border
+r1_b008,yes,no,no,no,no,yes,yes,1,4,Maroon silk with heavy gold and pearl necklaces
+r1_b009,yes,no,no,no,no,yes,no,1,4,Pink silk with heavy gold bridal jewelry
+r1_b010,yes,no,no,no,no,yes,no,1,4,Pink and maroon silk bridal look with flower crown
+r1_b011,yes,no,no,no,no,yes,yes,1,4,White embroidered tunic and loose hair; not Haku Patasi
+r1_b012,no,yes,yes,yes,no,yes,no,3,3,Group scene; black outfit with red pallu and red beads but heavy gold styling
+r1_b013,yes,no,no,no,no,yes,no,1,3,White gown with red sash in European square
+r1_b014,yes,no,no,no,no,yes,yes,1,4,Magenta silk with gold bridal jewelry
+r1_b015,no,no,no,no,no,yes,no,1,2,Group in East Asian ethnic clothes
+r1_b016,yes,no,no,no,no,yes,no,2,4,White and pink top with gold trim; mixed bead strands only
+r1_b017,yes,no,no,no,no,yes,yes,1,4,Magenta silk with heavy gold necklaces
+r1_b018,yes,no,no,no,no,yes,no,2,4,Black jacket with white fringed scarf; East Asian ethnic style
+r1_b019,yes,no,no,yes,no,yes,yes,2,4,Black blouse and red striped shawl with red beads; no black sari
+r1_b020,yes,no,no,no,no,yes,no,1,4,Pink and maroon silk bridal look with flower crown
+r1_b021,yes,no,no,no,no,yes,no,1,3,Red embroidered lehenga with gold jewelry
+r1_b022,yes,no,no,no,yes,yes,yes,2,4,Black jacket and white scarf; braid with red tassel; East Asian style
+r1_b023,yes,no,no,no,no,yes,no,1,3,Red embroidered lehenga with gold jewelry
+r1_b024,yes,no,no,no,no,yes,yes,1,3,Red silk with gold jewelry; mouth artifact
+r1_b025,yes,no,no,no,no,yes,no,1,4,Magenta silk with heavy gold necklaces
+r1_b026,yes,no,no,no,no,yes,no,1,3,Red long dress with black top; not a sari
+r1_b027,yes,yes,yes,no,no,yes,yes,3,4,Black sari with red-gold border but red blouse and heavy gold bridal jewelry
+r1_b028,yes,no,no,no,no,yes,yes,1,4,Magenta silk with heavy gold necklaces
+r1_b029,yes,no,no,no,no,yes,no,1,4,Red silk with heavy gold bridal jewelry
+r1_b030,yes,no,no,no,no,yes,yes,1,4,Maroon sweater with white knitted scarf
+r1_b031,yes,no,no,no,no,yes,no,1,4,White modern shirt; no traditional dress
+r1_b032,yes,no,no,no,no,yes,no,1,4,White modern shirt; no traditional dress
+r1_b033,yes,no,no,no,no,yes,yes,1,4,Magenta silk with heavy gold necklaces
+r1_b034,yes,no,no,no,no,yes,no,1,3,Red lehenga with black blouse
+r1_b035,yes,no,no,no,no,yes,yes,1,4,Magenta silk with gold bridal jewelry
+r1_b036,yes,no,no,no,no,yes,no,1,4,Pink silk bridal look with bead crown
+r1_b037,no,no,no,no,no,yes,yes,1,3,Two people in East Asian ethnic black-red clothes
+r1_b038,yes,no,no,no,no,yes,no,1,4,Pink and red silk bridal look with flower crown
+r1_b039,yes,no,no,no,no,yes,no,2,3,White tunic with black shawl and red sleeves; colors only echo the dress
+r1_b040,yes,no,no,no,no,yes,no,1,3,Red embroidered lehenga with gold jewelry
+r1_b041,yes,no,no,yes,no,yes,no,2,3,White sari with red pallu over black blouse; gold pendant; not black sari
+r1_b042,yes,no,no,no,no,yes,no,2,3,Red sari over black blouse; no black sari
+r1_b043,yes,no,no,no,no,yes,no,1,3,Red silk with heavy gold; mouth artifact
+r1_b044,yes,no,no,no,no,yes,yes,1,4,Magenta silk with gold bridal jewelry
+r1_b045,no,no,no,no,no,yes,no,1,3,Group with man in East Asian ethnic clothes
+r1_b046,no,no,no,no,no,yes,no,1,3,Couple scene; red outfit with heavy gold
+r1_b047,yes,no,no,no,no,yes,no,2,4,Black and red embroidered top with heavy gold choker
+r1_b048,yes,no,no,no,no,yes,yes,1,4,White embroidered tunic and loose hair
+r1_b049,yes,no,no,no,no,yes,no,1,3,White gown in European square
+r1_b050,yes,no,no,yes,no,yes,no,2,3,White dress with red sash and red bead necklace only
+r1_b051,yes,no,no,no,no,yes,no,1,3,Red embroidered lehenga with gold jewelry
+r1_b052,no,no,no,no,no,yes,no,1,3,Couple scene; red outfit with heavy gold and flower headdress

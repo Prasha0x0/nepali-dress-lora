@@ -1,0 +1,49 @@
+id,single_woman_yes_no,black_sari_yes_no,red_border_yes_no,newari_details_yes_no,newari_hair_yes_no,generic_or_wrong_yes_no,white_background_yes_no,authentic_1_to_5,quality_1_to_5,notes
+r3_b001,yes,yes,yes,yes,yes,no,no,3,3,Black wrap with red band and white sash; white garland and gray background off
+r3_b002,yes,yes,yes,yes,no,no,no,3,3,Black skirt with red hem bands and white sash but red bodice instead of gaa
+r3_b003,yes,no,no,no,no,yes,no,2,2,Black top with red skirt and sash; costume look not Haku Patasi
+r3_b004,yes,yes,yes,yes,yes,no,yes,4,2,Black sari with red border and patterned blouse and gold pendant; face cropped
+r3_b005,yes,no,no,no,yes,no,no,2,3,Only black top visible; braids with red flowers; white garland not Newari
+r3_b006,yes,no,no,yes,no,yes,no,2,3,White dress with black trim; red beads only matching element
+r3_b007,yes,no,no,no,no,yes,yes,1,4,Red blouse with heavy gold jewelry; generic Indian look
+r3_b008,yes,no,no,no,no,yes,no,1,3,Red saree with black crop blouse; not Haku Patasi
+r3_b009,yes,no,no,no,no,yes,no,1,4,Red blouse and heavy gold bridal jewelry; Indian bridal look
+r3_b010,yes,no,no,no,no,yes,no,1,1,Exposed midriff and gold; anatomy errors and text artifacts
+r3_b011,yes,yes,no,yes,yes,no,no,3,2,Dark patterned wrap with white sash and red-thread braid; no red border
+r3_b012,yes,no,no,yes,no,yes,yes,2,4,Red blouse with red beads but outfit looks like another culture
+r3_b013,yes,no,no,no,no,yes,no,2,2,White top with garland; text artifacts; not Haku Patasi
+r3_b014,yes,no,no,no,no,yes,no,2,4,Red brocade blouse and gold-black saree; generic Indian styling
+r3_b015,yes,yes,yes,no,yes,no,no,3,2,Black wrap with red waist band and red-thread braid; face cropped
+r3_b016,yes,yes,yes,yes,no,no,no,3,2,Dotted dark blouse and white shawl across chest; orange cords wrong
+r3_b017,yes,no,no,no,yes,yes,no,2,2,Black blouse with red drape and gold chains; red flowers in hair only
+r3_b018,yes,no,no,no,no,yes,yes,1,4,Red patterned jacket; another culture's dress
+r3_b019,yes,no,no,no,no,yes,no,2,4,Red brocade blouse and gold saree; generic Indian look
+r3_b020,yes,no,no,no,no,yes,yes,1,3,Red jacket with black collar; not Haku Patasi
+r3_b021,yes,no,no,yes,yes,no,yes,2,4,Black blouse with red beads and red-thread braid but red garment and gold headband
+r3_b022,yes,no,no,no,no,yes,no,1,2,Gold-heavy black outfit; text artifacts
+r3_b023,yes,yes,yes,yes,yes,no,no,3,3,Dotted dark blouse and black wrap with red band; face cropped and odd pendant
+r3_b024,yes,no,no,no,no,yes,no,1,3,Red and gold shawl over black; generic Indian look
+r3_b025,yes,no,no,yes,no,no,yes,2,4,Black over red with red bead strands; no black sari
+r3_b026,yes,yes,yes,yes,no,no,no,3,4,Black wrap with red band and white sash; white garland and outdoor scene
+r3_b027,yes,no,no,no,no,yes,yes,1,4,Red and gold bridal outfit; not Haku Patasi
+r3_b028,yes,no,no,no,no,yes,yes,1,4,Red-black patterned jacket; another culture's dress
+r3_b029,yes,yes,no,yes,no,no,no,3,2,Dark patterned wrap with white sash; no red border; arm odd
+r3_b030,yes,no,no,no,no,yes,yes,1,4,Black jacket with gold stripes; Tibetan-like dress
+r3_b031,yes,no,no,no,no,yes,no,1,2,Embroidered black jacket; text artifacts; another culture
+r3_b032,yes,no,no,no,no,yes,no,1,2,Back view red outfit; text on belt
+r3_b033,yes,no,no,no,no,yes,no,1,1,Headless; white black and orange costume
+r3_b034,yes,no,no,yes,no,yes,no,2,2,Black bodice with red skirt and red beads; face cropped
+r3_b035,yes,no,no,no,no,yes,no,1,3,Red-green patterned jacket; not Haku Patasi
+r3_b036,yes,no,no,yes,no,yes,no,2,4,Red-gold saree and nose chain; Indian bridal styling
+r3_b037,yes,no,no,no,no,no,yes,2,4,Black shawl over red with red cords; no black sari
+r3_b038,yes,no,no,yes,no,no,yes,2,4,Black blouse with red-white strands; red garment and gold headband
+r3_b039,yes,no,no,no,no,yes,no,1,4,Pink and gold outfit; generic Indian look
+r3_b040,yes,no,no,no,no,no,no,2,3,Black blouse with red vest and white garland; no sari
+r3_b041,yes,no,no,no,no,yes,yes,1,4,Red blouse and heavy gold; Indian bridal look
+r3_b042,yes,no,no,no,yes,no,no,2,3,Black blouse with red flowers in hair; red drape not haku
+r3_b043,yes,no,no,yes,no,yes,yes,2,4,Red beads but red-gold outfit; generic styling
+r3_b044,yes,no,no,no,yes,yes,yes,2,3,Magenta and gold outfit; braid with red tassels only match
+r3_b045,yes,yes,yes,no,yes,no,no,3,2,Black top and wrap with red band; red braid; face cropped
+r3_b046,yes,no,no,no,yes,yes,no,2,3,Bare midriff red blouse with gold; red flowers in hair only match
+r3_b047,yes,no,no,no,yes,yes,no,2,3,Red-black striped saree and gold chains; braid with red flower
+r3_b048,yes,no,no,no,no,yes,yes,1,4,Red blouse with heavy gold; generic Indian look

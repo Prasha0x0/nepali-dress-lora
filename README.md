@@ -1,0 +1,243 @@
+# Nepali Traditional Dress Generator (LoRA on Stable Diffusion 1.5)
+
+This project generates images of Nepali traditional dresses, for example Haku Patasi, Daura Suruwal
+and Gunyu Cholo. The goal is authentic dresses, not generic "Nepali-inspired" images. The project
+continues the training of an existing Nepal LoRA
+([`sushan98/nepal-lora-test`](https://huggingface.co/sushan98/nepal-lora-test)) on a dress dataset.
+Three blind AI raters measure the results.
+
+**[Open the notebook in Google Colab](https://colab.research.google.com/github/Prasha0x0/nepali-dress-lora/blob/main/nepali_dress_lora.ipynb)**
+
+![The same Haku Patasi prompt with v1 (top row) and v2 (lower rows), 8 seeds per row](results/v2/sheets/t1_newar.jpg)
+
+*The same Haku Patasi prompt with the Newar category, 8 seeds per row. Top row: v1 (2.42 of 5).
+Row 2: v2 at strength 1.0 (3.96 of 5, a black sari with a red border in every image). Rows 3 to 5:
+v2 at strength 1.25 and the step-1000 checkpoint of v2 (3.83 to 3.92 of 5).*
+
+## Quick start in Google Colab (about 10 minutes)
+
+1. Open the notebook with the link above. Colab selects a T4 GPU runtime. If it does not, select
+   **Runtime > Change runtime type > T4 GPU**.
+2. Run these cells in this order: **Setup 1**, **Setup 2**, **Setup 3** and **Quick start**.
+   Setup 2 asks for access to your Google Drive. Give the access: the notebook keeps its files in
+   `MyDrive/nepali_dress_lora/`.
+3. Go to the last cell (**Stage 8**) and run it. The first time, it downloads SD 1.5 and the
+   translation model. This can take some minutes.
+4. Open the `gradio.live` link that the cell shows. The link stays open while the cell runs.
+5. Type a prompt in Nepali or English, for example: "A young Newari woman wearing traditional Haku
+   Patasi, standing against a white background."
+
+Do not use **Run all** for a quick start. Run all starts the full pipeline, which needs several
+hours of GPU time.
+
+## What the app does
+
+![An image from the app: the Haku Patasi test prompt, no category, v2, seed 77](results/v2/app_example.png)
+
+*An image from the app. The prompt is "Generate a beautiful young Newari woman wearing traditional
+Haku Patasi, traditional ornaments, and Newari hairstyle, standing against a simple white
+background." No category was selected, so the app found the dress name in the prompt. Model v2,
+seed 77, made on a TPU (a GPU gives a different image for the same seed).*
+
+- **Models:** base SD 1.5, the original Nepal LoRA, v1 and v2. v2 is the default.
+- **Dress category (optional):** adds the exact description of the dress to the prompt. With no
+  category, the app looks for a dress name in the prompt (for example "Haku Patasi") and uses that
+  dress. The box "English prompt sent to the model" shows the dress that it found.
+- **Nepali prompts:** NLLB-200 translates Nepali to English, because SD 1.5 reads English only. A small
+  glossary keeps the dress names correct.
+- **Defaults from the tests:** portrait 512x768, guidance 9, 30 steps, LoRA strength 1.0, and a
+  negative prompt for each dress.
+- **Compare:** makes the same prompt and seed with all models, side by side.
+
+## Results
+
+Three AI raters (a multimodal AI model, three independent runs) rated every image blind: the
+images had shuffled names, and the raters did not know the model or the prompt. Each rater used a
+checklist of the key parts of each dress and real reference photos. AI raters are not people who
+know Nepali dress, so these numbers are a guide, not proof of authenticity.
+
+### v2 against v1
+
+Settings: 512x768, guidance 9, 30 steps, LoRA strength 1.0. Full report: [`results/v2/README.md`](results/v2/README.md).
+
+| Test | v1 | v2 |
+| ---- | -- | -- |
+| Haku Patasi prompt with the Newar category (8 seeds) | 2.42 | **3.96** (black sari with red border in 100%, generic 0%) |
+| Haku Patasi prompt with no category (8 seeds) | 1.12 | 1.88 |
+| 6 dresses with training photos (6 seeds each) | 2.24 | **2.91** (no dress clearly worse, Chaubandi Cholo clearly better) |
+
+- With the Newar category, v2 is close to the target of 4.0 of 5. With no category, the plain prompt
+  does not bring the dress. The app closes this gap: it finds the dress name in the prompt and adds
+  the category.
+- Paired over the same seeds, v2 is better than v1 on the Haku Patasi prompt (Wilcoxon p = 0.008
+  with the category, p = 0.016 without).
+- Weak spots: Daura Suruwal (6 training photos) still shows Western suits. Dhaka topi images often
+  cut off the cap. The 4 dresses without training photos did not change.
+
+### v1 (first fine-tuning) against the base model and the original LoRA
+
+| Model | CLIP score | Correct category (CLIP) | Similarity to real photos | Authentic, blind (1 to 5) |
+| ----- | ---------- | ----------------------- | ------------------------- | ------------------------- |
+| Base SD 1.5 | 28.2 | 60.0% | 0.742 | **2.27** |
+| Original Nepal LoRA | 26.0 | 53.3% | 0.618 | 1.37 |
+| v1 (ours) | **29.5** | **73.3%** | **0.752** | 2.24 |
+
+v1 repaired the original LoRA: better on 24 of 30 image pairs (p < 0.0001). v1 was not clearly
+better than the base model (p = 0.68). The CLIP scores made the gain look larger than it was.
+Details: [`results/blind_review/`](results/blind_review/).
+
+### What made v2 better
+
+A test of the Haku Patasi prompt ([`results/haku_patasi_test/`](results/haku_patasi_test/README.md))
+found three causes of generic images in v1. Prompt tuning alone stopped at 2.92 of 5.
+
+1. **Captions:** the captions said "a person in traditional Newar dress" for men and women. v2
+   captions name the person and each garment item, with the item name first.
+2. **Framing:** v1 training cut a 512x512 square from the middle of tall photos, so heads, feet and
+   the red hem were lost. v2 trains each image in the size group nearest its shape.
+3. **Text encoder:** v1 trained only the UNet, so the model never learned the dress names. v2 adds a
+   new text-encoder adapter.
+
+The v2 UNet adapter starts from the learned weights of v1, and the notebook checks all 256 tensors.
+Design: [`docs/retraining/2026-12-12-retraining-design.md`](docs/retraining/2026-12-12-retraining-design.md).
+
+## How the project works
+
+| Stage | Work | Output on Google Drive (`MyDrive/nepali_dress_lora/`) |
+| ----- | ---- | ------------------------------------------------------ |
+| 1 | Download and inspect the existing Nepal LoRA | `original_lora/` (preserved copy and SHA-256 manifest), `reports/stage1_inspection.json` |
+| 2 | Test its images (base model against the original LoRA, same seeds) | `eval/stage2/`, `eval/stage2_metrics.csv` |
+| 3 | Collect dress images (Kaggle set, Wikimedia Commons, your own photos) | `dataset/raw/<category>/`, `dataset/sources.csv` |
+| 4 | Clean, sort, caption, hold-out split | `dataset/processed/`, `dataset/captions.csv`, `dataset/holdout/` |
+| 5 | v1: continue training from the learned weights | `checkpoints/`, `finetuned_lora/` |
+| 6 | Evaluate (CLIP measures and a blind review sheet) | `eval/stage6/`, `eval/blind_review/` |
+| 7 | v2: new captions, size groups, text-encoder adapter | `dataset/captions_v2.csv`, `checkpoints_v2/`, `finetuned_lora_v2/` |
+| 8 | Gradio app | a public `gradio.live` link |
+
+### Full pipeline: train it yourself
+
+Run Setup 1, Setup 2 and Setup 3, then the stages in order. Skip the Quick start cell. A free
+Colab T4 needs about 35 minutes for Stage 5 and about 85 minutes for Stage 7. Stages 2, 4 and 6
+also need GPU time.
+
+All stages are restart-safe. After a runtime stop, run the setup cells again and continue:
+
+- Stage 1 verifies the saved LoRA. Stage 3 skips images that it already downloaded.
+- Stage 4 and Stage 7a reuse cleaned images and captions while their inputs do not change.
+- Stages 5 and 7 continue from the last checkpoint, or skip a finished run.
+- Stages 2 and 6 make only the missing images. The blind review sheet is never overwritten.
+- To do a stage again on purpose, set `FORCE_STAGE4`, `FORCE_RETRAIN`, `FORCE_RETRAIN_V2` or
+  `FORCE_NEW_BLIND_REVIEW` to `True`.
+
+### Dataset (Stage 3)
+
+Put your own photos in `MyDrive/nepali_dress_lora/dataset/raw/<category>/`. The folder name must be
+a key of `CATEGORIES`, for example `newar`, `tharu` or `daura_suruwal`. Stage 3 also downloads two
+public sources:
+
+1. **Kaggle "Nepali Cultural Dress and Ornaments"**
+   ([bimarshakhanal/nepali-cultural-dress-and-ornaments](https://www.kaggle.com/datasets/bimarshakhanal/nepali-cultural-dress-and-ornaments)),
+   858 images, no account necessary. Its labels name 24 dress and ornament items. The notebook uses
+   them to sort the images and to write the captions (for example "haku patasi, nyapu shikha").
+2. **Wikimedia Commons:** openly licensed images. Stage 3 downloads scaled copies only, 1 image per
+   second, and records the license and author of each image in `dataset/sources.csv`.
+
+The training set has 768 images: Newar 507, Tharu 189, Dhaka topi 31, Chaubandi Cholo 18, Gunyu Cholo
+17, Daura Suruwal 6. Sari with Dhaka cholo, Gurung, Sherpa and Limbu have no training images.
+For better results, add 30 to 100 photos for each dress.
+
+### Stage 1 findings and the training method
+
+- The existing LoRA is for **Stable Diffusion 1.5** (cross-attention width 768), not SDXL. It is rank 8,
+  UNet only, with targets `to_q`, `to_k`, `to_v` and `to_out.0` (128 modules, 1.59 M parameters).
+- Stage 5 adds an adapter with the same rank and targets, casts it to fp32, and copies the 256 learned
+  tensors into it. Training starts only if all 256 tensors match the original file.
+- Changes from the original training: no random flip (some garments are not symmetric), Min-SNR loss
+  weighting, a cosine learning rate with warm-up, fp16 with fp32 LoRA weights, and a checkpoint every
+  250 steps.
+
+## Run the app outside Colab
+
+Copies of the trained LoRAs are in `results/finetuned_lora/` (v1) and `results/finetuned_lora_v2/`
+(v2). On a Linux machine with an NVIDIA GPU and [uv](https://docs.astral.sh/uv/), from this folder:
+
+```bash
+uv run --python 3.12 --with huggingface_hub python tools/prepare_serving.py
+uv run --python 3.12 --with torch --with diffusers --with transformers --with accelerate --with peft \
+  --with safetensors --with sentencepiece --with gradio --with pandas --with matplotlib --with ipython \
+  python tools/run_cells.py nepali_dress_lora.py "# v2 helpers" "import gradio as gr"
+```
+
+The first command builds `nepali_dress_lora_work/` and checks the SHA-256 of all LoRA files. The second
+command starts the app. Open http://127.0.0.1:7860 or the printed `gradio.live` link.
+
+**On a Colab TPU VM (tested on a TPU v5e-1).** `torch_xla` 2.9 needs PyTorch 2.9, so use a separate
+environment. The Colab VM has no Cloud TPU metadata, so set the TPU type in variables:
+
+```bash
+uv venv /content/xvenv --python 3.12
+uv pip install --python /content/xvenv torch==2.9.0 --index-url https://download.pytorch.org/whl/cpu
+uv pip install --python /content/xvenv "torch_xla[tpu]==2.9.0" diffusers peft transformers accelerate \
+  safetensors sentencepiece gradio pandas matplotlib ipython huggingface_hub pillow
+export PJRT_DEVICE=TPU TPU_SKIP_MDS_QUERY=1 TPU_ACCELERATOR_TYPE=v5litepod-1 TPU_WORKER_ID=0 \
+  TPU_PROCESS_BOUNDS=1,1,1 TPU_CHIPS_PER_PROCESS_BOUNDS=1,1,1 TPU_HOST_BOUNDS=1,1,1 TPU_CHIPS_PER_HOST_BOUNDS=1,1,1
+/content/xvenv/bin/python tools/prepare_serving.py
+PYTHONUNBUFFERED=1 NEPALI_DEVICE=xla /content/xvenv/bin/python tools/run_cells.py nepali_dress_lora.py \
+  "# v2 helpers" "import gradio as gr"
+```
+
+With `NEPALI_DEVICE=xla`, the TPU makes the images in bfloat16. The seed generator and the Nepali
+translation run on the CPU. The first image for each model and size is slow, because the TPU compiles
+the graph (about 6 minutes in the test). After that, an image took about 30 seconds. A T4 GPU is
+faster for this project.
+
+## Repository layout
+
+| Path | Contents |
+| ---- | -------- |
+| `nepali_dress_lora.ipynb` | The notebook (open it in Colab). |
+| `nepali_dress_lora.py` | The same notebook as `# %%` cells. Convert with `jupytext --to ipynb nepali_dress_lora.py`. |
+| `results/finetuned_lora/`, `results/finetuned_lora_v2/` | The trained v1 and v2 LoRAs, with their training configuration and loss log. |
+| `results/v2/` | The v2 report, blind ratings, contact sheets, validation images and test scripts. |
+| `results/haku_patasi_test/` | The prompt test that led to v2. |
+| `results/blind_review/` | The blind review of v1. |
+| `docs/retraining/` | The v2 design. |
+| `tools/run_cells.py` | Runs chosen notebook cells as a background job (for long stages and the app). |
+| `tools/prepare_serving.py` | Prepares a machine outside Colab to run the app. |
+| `tests/` | Tests of the helpers and the cell runner. |
+
+Run the tests with `uv run --with pytest pytest tests`.
+
+## Licenses and credits
+
+- **Code:** MIT License, see [`LICENSE`](LICENSE).
+- **LoRA weights** (`results/finetuned_lora/`, `results/finetuned_lora_v2/`): these are derivatives of
+  [Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) and of
+  [`sushan98/nepal-lora-test`](https://huggingface.co/sushan98/nepal-lora-test). Both use the
+  CreativeML Open RAIL-M license. The weights in this repository use the same license, see
+  [`LICENSE-MODEL`](LICENSE-MODEL). Its use restrictions (Attachment A) apply to the weights and to
+  their use. This project changed the original LoRA by further training.
+- **Training photos:** the Kaggle dataset
+  [bimarshakhanal/nepali-cultural-dress-and-ornaments](https://www.kaggle.com/datasets/bimarshakhanal/nepali-cultural-dress-and-ornaments).
+  Its page gives the MIT license, but many images carry "photosnepal.com" in their metadata, so the
+  rights of the photographers are not clear. The contact sheets in `results/v2/haku_review_sheets/`
+  show photos from this dataset. If you hold the rights to a photo and want it removed, open an issue.
+- **Wikimedia Commons images:** Stage 3 records the license and author of each image in
+  `dataset/sources.csv`. The raters used these Commons photos as references (they are not in this
+  repository): [Haku patasi.jpg](https://commons.wikimedia.org/wiki/File:Haku_patasi.jpg) (CC BY-SA 3.0),
+  [Haku Patasi 01](https://commons.wikimedia.org/wiki/File:Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_01.jpg)
+  and [Haku Patasi 02](https://commons.wikimedia.org/wiki/File:Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_02.jpg) (CC BY-SA 4.0).
+- **Other models that the notebook downloads:**
+  [NLLB-200 distilled 600M](https://huggingface.co/facebook/nllb-200-distilled-600M) for translation
+  (CC BY-NC 4.0, **non-commercial use only**),
+  [BLIP large](https://huggingface.co/Salesforce/blip-image-captioning-large) for captions
+  (BSD-3-Clause), and [CLIP ViT-L/14](https://huggingface.co/openai/clip-vit-large-patch14) for the
+  CLIP measures.
+
+## Limits
+
+- The raters are AI models, not people who know Nepali dress. A review by people from the communities
+  is necessary before any claim of authenticity.
+- The data is the main limit: 4 of the 10 dresses have no training photos, and 4 more have 31 or fewer.
+- Because of the translation model license and the unclear photo rights, use this project for study
+  and non-commercial work only.

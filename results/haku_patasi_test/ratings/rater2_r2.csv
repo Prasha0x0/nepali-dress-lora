@@ -1,0 +1,49 @@
+id,single_woman_yes_no,black_sari_yes_no,red_border_yes_no,newari_details_yes_no,newari_hair_yes_no,generic_or_wrong_yes_no,white_background_yes_no,authentic_1_to_5,quality_1_to_5,notes
+r2_b001,yes,no,no,yes,no,yes,yes,2,3,dark striped top with red cord; no sari or red border
+r2_b002,yes,yes,yes,no,no,no,no,3,2,black drape with red border but red sleeves and odd styling; no Newari ornaments
+r2_b003,yes,yes,yes,yes,no,no,no,3,1,black wrap with red border and white sash; extreme crop with no face
+r2_b004,no,no,no,no,no,yes,yes,1,3,two women in red and maroon Indian sarees with heavy gold
+r2_b005,yes,no,no,yes,yes,no,yes,2,2,dark dotted blouse and braid with red flowers; no black sari with red border
+r2_b006,yes,no,no,no,no,yes,no,1,3,white skirt and black sweater with red scarf; modern outfit
+r2_b007,yes,no,no,no,no,yes,no,1,3,red and black silk saree with heavy gold bridal jewelry
+r2_b008,yes,no,no,yes,yes,no,no,2,2,red skirt with black bodice and white sash; braid with red tassel; colors wrong
+r2_b009,yes,no,no,no,no,yes,no,1,3,maroon embroidered outfit and gold jewelry; generic Indian look
+r2_b010,yes,no,no,yes,no,yes,yes,2,4,red bead strands but black floral blouse and red garment; heavy gold
+r2_b011,yes,no,no,no,no,yes,no,1,3,red embroidered outfit and heavy gold bridal jewelry
+r2_b012,yes,yes,yes,yes,no,no,yes,3,2,black skirt with red band and dotted top but Western dress cut and red sash
+r2_b013,yes,no,no,no,no,yes,no,1,3,red lehenga with black blouse and gold jewelry
+r2_b014,yes,no,no,no,no,yes,yes,1,4,black sweater wrapped in red scarf; modern clothes
+r2_b015,yes,no,no,yes,yes,yes,yes,2,4,red outfit with heavy gold; only dark patterned shawl and bun ornament match
+r2_b016,yes,no,no,no,no,yes,no,1,4,black top with white collar and red strap; modern look
+r2_b017,yes,no,no,no,no,yes,no,1,3,black vest with red and white scarf; modern clothes
+r2_b018,yes,no,no,no,no,yes,no,1,4,black top with white collar and red flowers; not Haku Patasi
+r2_b019,yes,no,no,no,no,yes,no,2,2,black patterned top with yellow and red scarves; costume of another style
+r2_b020,yes,no,no,no,no,yes,no,1,4,purple silk saree with red dupatta and gold jewelry
+r2_b021,yes,no,no,yes,no,yes,no,2,3,dark striped blouse but black cap and no sari
+r2_b022,no,no,no,yes,no,yes,no,2,3,woman with a man; pink outfit with dotted blouse and heavy gold
+r2_b023,yes,yes,yes,yes,yes,no,no,3,1,black wrap with red bands and dotted crossover blouse; red braid tassel; face distorted
+r2_b024,yes,no,no,no,no,yes,yes,1,1,black jacket with red scarves; heavily distorted face
+r2_b025,yes,no,no,no,no,yes,no,1,3,white skirt and black cardigan; not Haku Patasi
+r2_b026,yes,no,no,yes,yes,yes,yes,2,2,black patterned jacket with red collar and braid; text artifacts
+r2_b027,yes,no,no,no,no,yes,yes,1,3,red and black top with rope necklace; modern clothes
+r2_b028,yes,no,no,no,no,yes,yes,1,3,black top with red and black scarves; modern clothes
+r2_b029,yes,no,no,no,no,yes,no,1,4,red top with flower crown and white garland; South Indian bridal look
+r2_b030,yes,no,no,no,no,yes,no,1,3,black and white photo of a white robe with black sash
+r2_b031,yes,no,no,no,no,yes,no,1,3,white skirt with black jacket and red trim; uniform look
+r2_b032,yes,no,no,yes,no,yes,yes,2,4,black vest over red blouse with red beads; black cap; other costume
+r2_b033,yes,yes,no,yes,yes,no,yes,3,2,white shawl across chest and braid with red tassel; red sash and no red border
+r2_b034,yes,yes,yes,no,no,yes,no,2,2,dark striped drape with red border but feather headdress and gold chains
+r2_b035,yes,no,no,no,no,yes,yes,2,3,red patterned blouse with black lower wrap and yellow cords; mixed costume
+r2_b036,yes,no,no,no,no,yes,no,2,3,black blouse with red pallu and heavy gold necklace
+r2_b037,yes,no,no,no,no,yes,no,1,4,red vest over black top; modern clothes
+r2_b038,yes,no,no,no,no,yes,no,2,4,red outfit with black pallu and bridal gold; generic Indian look
+r2_b039,yes,no,no,no,no,yes,no,1,4,black top with white collar and red pompoms; East Asian look
+r2_b040,yes,no,no,no,no,yes,no,1,3,black sleeveless top with red and white scarf; modern clothes
+r2_b041,yes,no,no,yes,no,yes,yes,2,3,tayo-like pendant but embroidered vest and loose hair; no black sari
+r2_b042,yes,no,no,yes,no,no,yes,2,2,dark dotted blouse with white and red scarf; no sari; face cropped
+r2_b043,yes,no,no,no,no,yes,yes,2,4,red blouse with black vest and black cap; other costume
+r2_b044,yes,no,no,no,no,yes,yes,1,4,dark shawl with red cord; modern clothes
+r2_b045,yes,no,no,no,no,yes,no,1,4,black top with red vest and white collar; East Asian look
+r2_b046,no,no,no,no,no,yes,no,1,3,group with men; red and purple Indian sarees
+r2_b047,yes,no,no,yes,yes,yes,no,2,3,black top with red skirt and red beads; not a sari
+r2_b048,yes,no,no,yes,no,yes,no,2,4,colorful silk blouse and heavy gold bridal jewelry; red beads only

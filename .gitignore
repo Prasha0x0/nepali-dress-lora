@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+nepali_dress_lora_work/
+*.part
+*.part.png

@@ -1,0 +1,8 @@
+{
+  "default": true,
+  "strength": 1.0,
+  "checkpoint": "final (step 1500)",
+  "decided_utc": "2026-12-12T15:30:00+00:00",
+  "rule": "v2 is the app default although goal 1 was not fully met, because it scored higher than v1 in both blind tests",
+  "reason": "Blind tests: Haku Patasi prompt with the Newar category 3.96 (v1 2.42), without a category 1.88 (v1 1.12); 6 dresses 2.91 (v1 2.24), no dress clearly worse."
+}

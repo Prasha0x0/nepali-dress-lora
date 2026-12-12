@@ -1,0 +1,9 @@
+Raters: rater1, rater2, rater3; images: 90
+rater1: mean authentic 2.02, distribution {1: 19, 2: 51, 3: 19, 4: 1}
+rater2: mean authentic 1.96, distribution {1: 22, 2: 50, 3: 18}
+rater3: mean authentic 1.90, distribution {1: 26, 2: 47, 3: 17}
+rater1 vs rater2: Spearman 0.79, exact 80%, within 1 point 100%
+rater1 vs rater3: Spearman 0.80, exact 79%, within 1 point 100%
+rater2 vs rater3: Spearman 0.78, exact 82%, within 1 point 99%
+garment_parts_correct_yes_no: all raters agree on 90/90 images
+looks_generic_yes_no: all raters agree on 49/90 images

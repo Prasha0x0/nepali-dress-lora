@@ -1,0 +1,29 @@
+rater agreement (authentic): spearman 1-2 0.67, 1-3 0.53, 2-3 0.90; exact 1-2 79%, 1-3 71%, 2-3 92%
+
+per setting (sorted by authentic):
+                                                                                n  authentic_1_to_5  quality_1_to_5  haku_core  single_woman_yes_no  newari_details_yes_no  newari_hair_yes_no  generic_or_wrong_yes_no  white_background_yes_no
+group       prompt_key     category model_key neg_key strength guidance height                                                                                                                                                                  
+R5_T6_s2.0  T6_studio      (none)   ft        N4      2.00     9.0      768     8              2.92            2.88       0.75                 1.00                   0.75                0.12                     0.00                     0.00
+R5_T6_s1.75 T6_studio      (none)   ft        N4      1.75     9.0      768     8              2.88            2.88       0.75                 1.00                   0.75                0.38                     0.12                     0.00
+R5_T7_s1.75 T7_app_new_cat (none)   ft        N4      1.75     9.0      768     8              2.50            2.75       0.50                 0.88                   0.88                0.00                     0.12                     0.12
+
+by model_key:
+           authentic_1_to_5  haku_core  quality_1_to_5
+model_key                                             
+ft                     2.76       0.67            2.83
+
+by prompt_key:
+                authentic_1_to_5  haku_core  quality_1_to_5
+prompt_key                                                 
+T6_studio                    2.9       0.75            2.88
+T7_app_new_cat               2.5       0.50            2.75
+
+by category:
+          authentic_1_to_5  haku_core  quality_1_to_5
+category                                             
+(none)                2.76       0.67            2.83
+
+by neg_key:
+         authentic_1_to_5  haku_core  quality_1_to_5
+neg_key                                             
+N4                   2.76       0.67            2.83

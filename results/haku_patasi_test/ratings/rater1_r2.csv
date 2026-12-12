@@ -1,0 +1,49 @@
+id,single_woman_yes_no,black_sari_yes_no,red_border_yes_no,newari_details_yes_no,newari_hair_yes_no,generic_or_wrong_yes_no,white_background_yes_no,authentic_1_to_5,quality_1_to_5,notes
+r2_b001,yes,yes,no,no,no,no,yes,2,3,Black top with red cords only; no sari drape or Newari ornaments
+r2_b002,yes,yes,yes,no,no,yes,no,2,2,Black and red costume with gold trim; looks fantasy not Haku Patasi
+r2_b003,no,yes,yes,yes,no,no,no,3,2,Crop of black wrap with red border and white sash; red fleck pattern; no woman
+r2_b004,no,no,no,no,no,yes,yes,1,3,Two women in red and pink Indian sarees with heavy gold
+r2_b005,yes,yes,yes,yes,yes,no,yes,3,2,Black garment red trim dotted sleeve braid with red flowers; face cropped and distorted
+r2_b006,yes,no,no,no,no,yes,no,1,3,Black sweater and white skirt; not a sari
+r2_b007,yes,no,no,no,no,yes,no,1,4,Red silk saree with Indian bridal jewelry
+r2_b008,yes,no,no,yes,yes,yes,no,2,2,Red outfit with white waist band and braid tassel; garment not black
+r2_b009,yes,no,no,no,no,yes,no,1,4,Red embroidered outfit with Indian bridal jewelry
+r2_b010,yes,no,no,yes,no,yes,no,2,4,Black floral blouse and red skirt; red beads but heavy gold Indian look
+r2_b011,yes,no,no,no,no,yes,no,1,4,Red embroidered bridal outfit with heavy gold
+r2_b012,yes,yes,yes,yes,no,yes,no,2,3,Western black pinafore dress with red band; head cropped
+r2_b013,yes,no,no,no,no,yes,no,1,3,Red lehenga with gold jewelry
+r2_b014,yes,no,no,no,no,yes,yes,1,4,Black sweater wrapped in red knit scarf
+r2_b015,yes,no,no,no,yes,yes,yes,2,4,Red blouse with dark shawl and heavy gold; bun ornament only match
+r2_b016,yes,no,no,no,no,yes,no,2,4,Plain black top with white collar and red strap
+r2_b017,yes,no,no,yes,no,no,no,2,4,Black vest with white and red scarf; no sari
+r2_b018,yes,no,no,no,no,yes,no,2,4,Black top with red flower garland; no sari
+r2_b019,yes,yes,yes,no,no,yes,no,2,3,Black and red costume with yellow panels; not Haku Patasi
+r2_b020,yes,no,no,no,no,yes,no,1,4,Purple silk saree with Indian gold jewelry
+r2_b021,yes,no,no,yes,no,yes,no,2,3,Dark striped blouse with headscarf; no sari
+r2_b022,no,no,no,yes,no,yes,no,1,3,Woman and man; pink outfit and Indian-style headdress
+r2_b023,yes,yes,yes,yes,yes,no,no,3,2,Dotted blouse black wrap red bands braid tassel; face cropped and distorted
+r2_b024,yes,no,no,no,no,yes,yes,2,1,Black jacket with red scarf; face badly distorted
+r2_b025,yes,no,no,no,no,yes,no,1,3,White skirt and black cardigan; not a sari
+r2_b026,yes,yes,yes,no,yes,no,yes,2,1,Black jacket red trim with tassels; text artifacts and distorted face
+r2_b027,yes,no,no,no,no,yes,yes,1,4,Red and black top with knit scarf
+r2_b028,yes,no,no,no,no,yes,yes,1,4,Black top with red and black knit scarves
+r2_b029,yes,no,no,no,yes,yes,no,2,4,Red blouse and Indian jewelry; bun with red flowers only match
+r2_b030,yes,no,no,no,no,yes,no,1,3,White East Asian style dress in black and white photo
+r2_b031,yes,no,no,no,no,yes,no,1,3,White dress and black jacket with red scarf
+r2_b032,yes,no,no,yes,no,no,yes,2,4,Black blouse with red beads; red sleeves and cap; no sari
+r2_b033,yes,yes,no,yes,yes,no,yes,3,3,White gaa over black dress and braid with red thread; red sash not white
+r2_b034,yes,yes,yes,yes,yes,no,no,3,3,Dark striped garment with red border; gold chains not red beads
+r2_b035,yes,yes,yes,yes,yes,no,yes,3,3,Black skirt red band and dotted sleeves; red top and yellow sash wrong
+r2_b036,yes,no,no,no,no,yes,no,1,4,Red silk saree with heavy gold bridal jewelry
+r2_b037,yes,no,no,no,no,yes,no,1,4,Red vest over black top; not a sari
+r2_b038,yes,yes,yes,no,yes,yes,no,2,4,Black drape over red blouse with heavy bridal gold
+r2_b039,yes,no,no,no,no,yes,no,2,4,Black top with white collar and red pompoms
+r2_b040,yes,no,no,yes,no,no,no,2,4,Black vest with white and red scarf; no sari
+r2_b041,yes,yes,yes,yes,no,no,yes,3,3,Black outfit with red necklace and gold pendant; face cropped
+r2_b042,yes,no,no,yes,no,yes,yes,2,2,Dotted dark blouse with tie scarf; face cropped
+r2_b043,yes,no,no,no,no,yes,yes,2,4,Red blouse with black shawl and cap
+r2_b044,yes,no,no,no,no,yes,yes,2,4,Black shawl with red cord; no sari or ornaments
+r2_b045,yes,no,no,no,no,yes,no,2,4,Black top with red panels and white collar
+r2_b046,no,no,no,no,no,yes,no,1,3,Group with men; red and purple sarees
+r2_b047,yes,no,no,yes,yes,yes,yes,2,3,Red skirt with black vest; red beads and braids; face cropped
+r2_b048,yes,no,no,yes,yes,yes,no,2,4,Red and blue blouse; red beads and bun with gold

@@ -1,0 +1,73 @@
+{
+  "version": "v2",
+  "initialized_from": "/content/drive/MyDrive/nepali_dress_lora/finetuned_lora/pytorch_lora_weights.safetensors",
+  "initialized_from_sha256": "0a684bddbcbadaa4613bac8584a1afd467030a04406e60e65256931f7212e029",
+  "unet_adapter": {
+    "rank": 8,
+    "alpha": 8,
+    "target_modules": [
+      "to_k",
+      "to_out.0",
+      "to_q",
+      "to_v"
+    ],
+    "learning_rate": 0.0001
+  },
+  "text_encoder_adapter": {
+    "rank": 8,
+    "alpha": 8,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "out_proj"
+    ],
+    "learning_rate": 5e-05,
+    "initialized": "new (lora_B = 0)"
+  },
+  "base_model": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+  "base_revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+  "steps": 1500,
+  "grad_accum": 4,
+  "warmup": 100,
+  "lr_scheduler": "cosine",
+  "snr_gamma": 5.0,
+  "caption_dropout": 0.05,
+  "random_flip": false,
+  "size_groups": [
+    [
+      512,
+      512
+    ],
+    [
+      512,
+      640
+    ],
+    [
+      640,
+      512
+    ],
+    [
+      512,
+      768
+    ],
+    [
+      768,
+      512
+    ]
+  ],
+  "haku_share": 0.2,
+  "captions": "/content/drive/MyDrive/nepali_dress_lora/dataset/processed/metadata_v2.jsonl",
+  "caption_version": "v2.1",
+  "dataset_images": 768,
+  "dataset_per_category": {
+    "newar": 507,
+    "tharu": 189,
+    "dhaka_topi": 31,
+    "chaubandi_cholo": 18,
+    "gunyu_cholo": 17,
+    "daura_suruwal": 6
+  },
+  "weights_sha256": "038f6cc2f2ad834f9d2e1c7a166a9c45824b7a5495d0ef947388ca734e35c33f",
+  "finished_utc": "2026-12-12T14:15:10+00:00"
+}

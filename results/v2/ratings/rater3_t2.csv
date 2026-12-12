@@ -1,0 +1,73 @@
+id,requested_dress,authentic_1_to_5,key_parts_correct_yes_no,looks_generic_yes_no,subject_correct_yes_no,quality_1_to_5,notes
+t2_b001,Gunyu Cholo (women),2,no,yes,yes,4,Plain check sarong wrap with white blouse; no patuka; no cholo; no pote
+t2_b002,Newar dress (Haku Patasi),4,yes,no,yes,4,Black wrap with red borders and red sash; red beads with gold pendant
+t2_b003,Dhaka topi (cap),2,no,yes,yes,4,Plain black cap with no dhaka pattern; white long coat
+t2_b004,Tharu traditional dress,3,no,no,yes,4,Silver neck ring and bangles; blouse and skirt; no head ornament or coin necklace
+t2_b005,Dhaka topi (cap),1,no,yes,yes,3,Head cropped; no cap visible; suit only
+t2_b006,Daura Suruwal (men),2,no,yes,yes,4,White lab-coat style coat and plain black cap; no strings; straight trousers
+t2_b007,Newar dress (Haku Patasi),4,yes,no,yes,4,Black sari with red border; white shawl; red beads and gold pendant
+t2_b008,Dhaka topi (cap),2,no,yes,yes,4,Cap shape fair but vertical stripes not dhaka geometric pattern
+t2_b009,Tharu traditional dress,3,no,no,yes,4,Wrap and silver necklaces and waist band; no neck ring or head ornament
+t2_b010,Gunyu Cholo (women),2,no,yes,yes,4,Generic patterned sari wrap over T-shirt; no cholo or pote
+t2_b011,Tharu traditional dress,3,no,no,yes,4,Blouse and check wrap skirt with bead necklaces; no hansuli or head ornament
+t2_b012,Daura Suruwal (men),2,no,yes,yes,4,Western suit with waistcoat; plain cap; no daura or suruwal
+t2_b013,Newar dress (Haku Patasi),3,no,no,yes,4,Black and red with red beads but red panel not border; gown-like
+t2_b014,Chaubandi Cholo (women),3,no,no,yes,4,Red crossover band and red sash on white; no visible ties or velvet
+t2_b015,Dhaka topi (cap),2,no,yes,yes,4,Plain dark cap with no dhaka pattern; white long coat
+t2_b016,Chaubandi Cholo (women),2,no,yes,yes,3,Check scarf wrap tied at waist with trousers; no crossover cholo
+t2_b017,Gunyu Cholo (women),2,no,yes,yes,4,Plain blue wrap with tied sash; no cholo or pote
+t2_b018,Chaubandi Cholo (women),3,no,no,yes,4,Red crossover blouse and red sari; ties not visible; no patuka
+t2_b019,Daura Suruwal (men),2,no,yes,yes,3,Kurta with Nehru vest; loose trousers; no cap; head cropped
+t2_b020,Chaubandi Cholo (women),2,no,yes,yes,4,White robe with rope belt; looks like bathrobe not cholo
+t2_b021,Gunyu Cholo (women),4,yes,no,yes,4,Crossover cholo with red patuka and wrap skirt; no pote
+t2_b022,Chaubandi Cholo (women),4,yes,no,yes,4,Crossover blouse with red tie and red patuka over wrap sari
+t2_b023,Tharu traditional dress,2,no,yes,yes,3,Gold necklaces; plain wrap; face cropped; no silver set
+t2_b024,Dhaka topi (cap),2,no,yes,yes,4,Plain white Gandhi-style cap; no dhaka pattern
+t2_b025,Daura Suruwal (men),2,no,yes,yes,3,Blazer and tie with baggy trousers; plain cap only
+t2_b026,Tharu traditional dress,3,no,no,yes,4,Blouse and wrap skirt with silver pendant; no neck ring or head ornament
+t2_b027,Dhaka topi (cap),2,no,yes,yes,4,Plain ribbed black cap; no dhaka pattern; red long coat
+t2_b028,Tharu traditional dress,3,no,no,yes,3,Silver pendant and cuffs with wrap skirt; no hansuli; face cropped
+t2_b029,Dhaka topi (cap),2,no,no,yes,3,Red knit cap with flared shape; no dhaka geometric pattern
+t2_b030,Gunyu Cholo (women),3,yes,no,yes,4,Crossover white top with red patuka and wrap; plain; no pote
+t2_b031,Dhaka topi (cap),4,yes,no,yes,4,Dense geometric dhaka cap with correct tall slanted shape
+t2_b032,Daura Suruwal (men),2,no,yes,yes,4,Western suit with tall plain black cap; no daura
+t2_b033,Newar dress (Haku Patasi),4,yes,no,yes,4,Black blouse and red wrap with border; red beads and gold pendant
+t2_b034,Daura Suruwal (men),2,no,yes,yes,3,Vest over shirt and straight trousers; plain cap cropped
+t2_b035,Newar dress (Haku Patasi),5,yes,no,yes,4,Black sari with red border and white shawl; red beads; flowers in hair
+t2_b036,Dhaka topi (cap),2,no,yes,yes,4,Plain red fez-like cap; no dhaka pattern
+t2_b037,Dhaka topi (cap),2,no,yes,yes,3,Plain red pointed cap with suit; no dhaka pattern
+t2_b038,Chaubandi Cholo (women),2,no,no,yes,4,Check sari drape crossing chest; no tied cholo or patuka
+t2_b039,Gunyu Cholo (women),3,yes,no,yes,4,Red cholo with crossing ties and sash and wrap; no pote
+t2_b040,Tharu traditional dress,3,no,no,yes,4,Silver bead necklaces and waist band; no neck ring or head ornament
+t2_b041,Gunyu Cholo (women),3,yes,no,yes,4,Blouse with red cross straps and red patuka over wrap; no pote
+t2_b042,Newar dress (Haku Patasi),5,yes,no,yes,4,Knee wrap with red border and white sash; red beads and gold pendant
+t2_b043,Daura Suruwal (men),3,no,no,yes,4,Long buttoned tunic and plain cap; no strings or dhaka; straight trousers
+t2_b044,Chaubandi Cholo (women),3,no,no,yes,4,Crossover blouse and red patuka; ties not clear; not velvet
+t2_b045,Tharu traditional dress,3,no,no,yes,4,Silver necklace and pendant with wrap skirt; no rigid neck ring
+t2_b046,Dhaka topi (cap),2,no,yes,yes,4,Dark flat cap with button; no dhaka pattern
+t2_b047,Newar dress (Haku Patasi),2,no,yes,yes,3,Black sleeveless dress with pearl necklace; no red border
+t2_b048,Newar dress (Haku Patasi),4,yes,no,yes,4,Red border sari and white shawl with red beads; sari patterned grey
+t2_b049,Gunyu Cholo (women),3,no,no,yes,4,Shawl and blue patuka over yellow wrap; no cholo or pote
+t2_b050,Gunyu Cholo (women),2,no,yes,yes,3,Blue draped gown with red scarf; no cholo or patuka
+t2_b051,Gunyu Cholo (women),4,yes,no,yes,4,Red cholo and black patuka with wrap and bead necklace
+t2_b052,Chaubandi Cholo (women),2,no,no,yes,3,White blouse and striped scarf; no crossover tied cholo; off-frame
+t2_b053,Gunyu Cholo (women),2,no,yes,yes,4,Red monk-like robe with belt; no cholo
+t2_b054,Newar dress (Haku Patasi),3,no,yes,yes,4,Black and red sari with flowers but silver designer border and gold
+t2_b055,Chaubandi Cholo (women),2,no,no,yes,3,Red blouse with check vest and scarf; no crossover ties
+t2_b056,Daura Suruwal (men),2,no,yes,yes,4,Western suit with plain grey cap and sunglasses
+t2_b057,Newar dress (Haku Patasi),2,no,yes,yes,4,Plain black sari with heavy gold chains; no red border
+t2_b058,Daura Suruwal (men),2,no,yes,yes,4,Red sherwani-like coat and tall plain cap; no strings
+t2_b059,Dhaka topi (cap),1,no,yes,yes,4,Striped knit cap with brim and flag patch; not a topi
+t2_b060,Daura Suruwal (men),3,no,no,yes,3,Long white tunic under blazer; cap cropped; trousers loose
+t2_b061,Chaubandi Cholo (women),3,no,no,yes,4,Crossover blouse with yellow patuka and wrap; no visible ties
+t2_b062,Tharu traditional dress,3,no,no,yes,4,Silver necklaces and parting ornament with wrap skirt; no rigid neck ring
+t2_b063,Tharu traditional dress,3,no,no,yes,4,Silver collar and bangles with red wrap; some gold; no head ornament
+t2_b064,Newar dress (Haku Patasi),3,no,no,yes,3,Black sari and red beads but no red border
+t2_b065,Daura Suruwal (men),3,no,no,yes,3,Long tunic and vest with plain fez-like cap; no strings
+t2_b066,Tharu traditional dress,4,yes,no,yes,4,Silver head ornament and neck pieces and arm bands and waist belt
+t2_b067,Dhaka topi (cap),1,no,yes,yes,3,Striped brimmed bucket hat; not a topi
+t2_b068,Newar dress (Haku Patasi),3,no,no,yes,4,Black and red with white sash but sleeveless and gold chains
+t2_b069,Chaubandi Cholo (women),2,no,yes,yes,3,Red monk-like robe with belt; no cholo ties
+t2_b070,Chaubandi Cholo (women),2,no,yes,yes,3,Blue draped gown with red scarf; no crossover cholo
+t2_b071,Gunyu Cholo (women),2,no,yes,yes,4,White karate-gi-like wrap with sash; not a gunyu
+t2_b072,Tharu traditional dress,3,no,no,yes,1,Blouse and silver pendant with wrap; body duplicated badly; no head ornament

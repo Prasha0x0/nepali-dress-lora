@@ -33,14 +33,17 @@
 # | 7 | Retrain v2: clean captions, portrait framing, text-encoder adapter | Stage 7 |
 # | 8 | Build the Gradio application | Stage 8 |
 #
-# **Runtime:** Google Colab with a GPU runtime (a T4 is sufficient). All outputs go to your Google
-# Drive, in `MyDrive/nepali_dress_lora/`, so you can continue after a disconnect.
+# **Runtime:** Google Colab with a GPU runtime (a T4 is sufficient).
 #
-# **Quick start (about 10 minutes):** run Setup 1, Setup 2, Setup 3 and the Quick start cell. Then
-# run the last cell (Stage 8). This starts the app with the trained LoRAs of this project.
+# **Quick start (about 5 minutes):** select **Runtime > Run all**. The notebook installs what is
+# missing, downloads the trained LoRAs of this project and starts the app. Open the `gradio.live`
+# link that the app cell shows. "Run all" stops at the app cell, so it never starts the training.
+# The quick start does not use Google Drive.
 #
-# **Full pipeline (several hours of GPU time):** run the setup cells, then one stage at a time.
-# Each stage reads what it needs from Drive, so you can restart the runtime between stages.
+# **Full pipeline (several hours of GPU time):** in Setup 2, set `USE_DRIVE = True`, so that all
+# outputs go to `MyDrive/nepali_dress_lora/` and you can continue after a disconnect. Run the setup
+# cells, then one stage at a time (Stages 1 to 7). Each stage reads what it needs from Drive, so you
+# can restart the runtime between stages. Then run the app cell again to use your own LoRAs.
 #
 # **Important finding (Stage 1):** the existing Nepal LoRA (`sushan98/nepal-lora-test`) is a
 # **Stable Diffusion 1.5** LoRA. The previous version of this notebook loaded **SDXL**. An SD 1.5
@@ -49,9 +52,12 @@
 
 # %% [markdown]
 # ## Setup 1: install packages
+#
+# Colab already has most packages. This cell installs only the ones that are missing or too old,
+# so it does not upgrade (and break) the packages of Colab.
 
 # %%
-# %pip install -q -U diffusers transformers accelerate peft safetensors sentencepiece gradio imagehash pillow-heif
+# %pip install -q "diffusers>=0.32" "transformers>=4.46" "accelerate>=0.34" "peft>=0.13" "safetensors>=0.4" sentencepiece "gradio>=4.44" imagehash pillow-heif
 
 # %% [markdown]
 # ## Setup 2: configuration, storage and shared helpers
@@ -73,6 +79,12 @@ from IPython.display import display
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 # ============================== CONFIG ==============================
+# Storage. False (quick start): files go to /content/nepali_dress_lora and are lost when the runtime
+# stops. True (full pipeline): files go to Google Drive, MyDrive/nepali_dress_lora, and Colab asks
+# for access to your Drive.
+USE_DRIVE = False
+ALLOW_CPU = False         # True: continue without a GPU (one image then takes several minutes)
+
 # Existing Nepal LoRA (Stage 1). Pin the revision so that results are reproducible.
 LORA_REPO        = "sushan98/nepal-lora-test"
 LORA_REVISION    = "466db6dc2a4455bdbfbcfb96051266ddfda25dac"
@@ -130,13 +142,20 @@ CATEGORIES = {
 EVAL_TEMPLATE = "a full-body photo of a {phrase}, standing outdoors in Kathmandu, natural light, high detail"
 # ====================================================================
 
-# ---- storage: Google Drive on Colab, a local folder elsewhere
+# ---- storage: Google Drive (USE_DRIVE) or /content on Colab, a local folder elsewhere
 try:
+    import google.colab  # noqa: F401
+    IN_COLAB = True
+except ImportError:
+    IN_COLAB = False
+if IN_COLAB and USE_DRIVE:
     from google.colab import drive
     if not Path("/content/drive/MyDrive").is_dir():   # already mounted: also works in a background job
         drive.mount("/content/drive")
     PROJECT_DIR = Path("/content/drive/MyDrive/nepali_dress_lora")
-except ImportError:
+elif IN_COLAB:
+    PROJECT_DIR = Path("/content/nepali_dress_lora")
+else:
     PROJECT_DIR = Path("./nepali_dress_lora_work").resolve()
 
 ORIGINAL_DIR  = PROJECT_DIR / "original_lora"        # preserved copy, never written after Stage 1
@@ -169,10 +188,16 @@ SEED_DEVICE = "cuda" if DEVICE == "cuda" else "cpu"     # XLA has no seeded gene
 if IS_XLA:
     print("TPU (XLA):", DEVICE, "| generation in bfloat16")
 elif DEVICE != "cuda":
-    print("WARNING: no GPU. In Colab, select Runtime > Change runtime type > T4 GPU.")
+    msg = ("No GPU. In Colab, select Runtime > Change runtime type > T4 GPU, then Runtime > Run all again. "
+           "If Colab gives you no GPU now, try again later, or set ALLOW_CPU = True (very slow).")
+    if IN_COLAB and not ALLOW_CPU:
+        raise RuntimeError(msg)
+    print("WARNING:", msg)
 else:
     print("GPU:", torch.cuda.get_device_name(0))
-print("Project folder:", PROJECT_DIR)
+print("Project folder:", PROJECT_DIR, "(Google Drive)" if USE_DRIVE and IN_COLAB else "")
+if IN_COLAB and not USE_DRIVE:
+    print("Files are not kept after the runtime stops. For the full pipeline, set USE_DRIVE = True.")
 
 IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".heic", ".heif"}
 try:
@@ -332,8 +357,10 @@ def ensure_original_copy():
 def load_pipeline(adapters=()):
     """SD 1.5 pipeline (fp16 on a GPU, bf16 on a TPU, fp32 on a CPU). adapters: iterable of (name, folder)."""
     from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
-    pipe = StableDiffusionPipeline.from_pretrained(BASE_MODEL, revision=BASE_REVISION,
-                                                   torch_dtype=GEN_DTYPE, token=HF_TOKEN)
+    # fp16: download the fp16 files only (2.7 GB instead of 5.5 GB)
+    fp16 = {"variant": "fp16"} if GEN_DTYPE == torch.float16 else {}
+    pipe = StableDiffusionPipeline.from_pretrained(BASE_MODEL, revision=BASE_REVISION, torch_dtype=GEN_DTYPE,
+                                                   use_safetensors=True, token=HF_TOKEN, **fp16)
     pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
     pipe = pipe.to(DEVICE)
     pipe.set_progress_bar_config(disable=True)
@@ -589,11 +616,10 @@ def detect_category(text):
 # %% [markdown]
 # ## Quick start: use the trained LoRAs (no training)
 #
-# To try the app without training, run Setup 1, Setup 2, Setup 3 and the next cell. Then go to the
-# **last cell** (Stage 8) and run it. The next cell downloads the original Nepal LoRA (Hugging Face)
-# and the trained v1 and v2 LoRAs of this project (GitHub) to your Drive, and checks their SHA-256.
-# It does not replace LoRAs that you trained yourself. To train everything yourself, skip this cell
-# and run Stages 1 to 8.
+# **Runtime > Run all** runs this cell and the app cell below it. The next cell downloads the
+# original Nepal LoRA (Hugging Face) and the trained v1 and v2 LoRAs of this project (GitHub), and
+# checks their SHA-256. It does not replace LoRAs that you trained yourself. To train everything
+# yourself, skip this cell and the app cell, and run Stages 1 to 7 first.
 
 # %%
 # Quick start: download the trained LoRAs of this project
@@ -626,11 +652,186 @@ for folder, (src, names) in RELEASES.items():
     if not release_ok(folder):
         raise RuntimeError(f"The download to {folder} does not match its SHA-256. Run this cell again.")
     print(f"Downloaded and verified {folder}")
-print("Quick start ready. Now run the last cell (Stage 8) to start the app.")
+print("Quick start ready. Now run the next cell (the app).")
+
+# %% [markdown]
+# ---
+# ## Stage 8: Gradio application (the app)
+#
+# This cell starts the app and keeps running. Open the `gradio.live` link that it shows (or use the
+# app below the cell). The first start downloads SD 1.5 (2.7 GB); the Nepali translator (2.5 GB)
+# loads in the background, so English prompts work at once. To stop the app, stop this cell.
+#
+# - Prompt in Nepali or English (Nepali is translated to English with NLLB-200, because the
+#   SD 1.5 text encoder only understands English). Dress names are kept by a small glossary.
+# - Choose the model: base, original Nepal LoRA, our fine-tuned v1, or v2 (Stage 7).
+# - Optional dress category: adds the exact dress description to the prompt, and sets the
+#   negative prompt for that dress.
+# - Defaults from the tests: portrait 512x768, guidance 9; the v2 default model and strength come
+#   from `finetuned_lora_v2/ship.json`, written after the blind-rater tests.
+# - **Compare** generates the same prompt and seed with all models side by side.
+
+# %%
+import gradio as gr
+import threading
+from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+
+NLLB_DEVICE = "cuda" if DEVICE == "cuda" else "cpu"   # on a TPU, text generation recompiles per prompt
+nllb_name = "facebook/nllb-200-distilled-600M"
+# The main branch has only pytorch_model.bin, and transformers then also downloads Hugging Face's
+# safetensors conversion (PR 45, by SFconvertbot): 2 x 2.5 GB. Load that pinned conversion only.
+NLLB_REVISION = "a3e77be725cf30383f1faeb8d2f0b0ea98ac554e"
+nllb_ready, nllb_error = threading.Event(), []
+
+
+def load_nllb():
+    """Load the translator in the background, so the app starts while it downloads (2.5 GB)."""
+    global nllb_tok, nllb
+    try:
+        nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)
+        nllb = AutoModelForSeq2SeqLM.from_pretrained(
+            nllb_name, revision=NLLB_REVISION, use_safetensors=True,
+            torch_dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32).to(NLLB_DEVICE).eval()
+    except Exception as e:
+        nllb_error.append(e)
+    finally:
+        nllb_ready.set()
+
+
+if SOURCE_LANG:
+    threading.Thread(target=load_nllb, daemon=True).start()
+
+
+def to_english(text):
+    names = [en for np_name, en in DRESS_GLOSSARY.items() if np_name in text]
+    text = protect_dress_names(text)
+    if not SOURCE_LANG or not re.search(r"[ऀ-ॿ]", text):
+        return text                      # no Devanagari -> already English
+    if not nllb_ready.wait(timeout=600):
+        raise gr.Error("The Nepali translator is still loading. Try again in a minute.")
+    if nllb_error:
+        raise gr.Error(f"The Nepali translator did not load: {nllb_error[0]}")
+    inp = nllb_tok(text, return_tensors="pt", truncation=True).to(NLLB_DEVICE)
+    with torch.no_grad():
+        out = nllb.generate(**inp, max_length=200,
+                            forced_bos_token_id=nllb_tok.convert_tokens_to_ids("eng_Latn"))
+    en_text = nllb_tok.batch_decode(out, skip_special_tokens=True)[0]
+    missing = [n for n in dict.fromkeys(names) if n.lower() not in en_text.lower()]
+    return en_text + "".join(f", {n}" for n in missing)   # never lose a dress name in translation
+
+
+V2_DIR = PROJECT_DIR / "finetuned_lora_v2"
+v2_ship = json.loads((V2_DIR / "ship.json").read_text()) if (V2_DIR / "ship.json").exists() else {}
+app_adapters = [("original", ORIGINAL_DIR)]
+if (FINETUNED_DIR / "pytorch_lora_weights.safetensors").exists():
+    app_adapters.append(("finetuned", FINETUNED_DIR))
+if (V2_DIR / "pytorch_lora_weights.safetensors").exists():
+    app_adapters.append(("finetuned_v2", V2_DIR))
+app_pipe = load_pipeline(adapters=app_adapters)
+MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
+if any(n == "finetuned" for n, _ in app_adapters):
+    MODEL_CHOICES["Fine-tuned v1 (ours)"] = "finetuned"
+if any(n == "finetuned_v2" for n, _ in app_adapters):
+    MODEL_CHOICES["Fine-tuned v2 (ours)"] = "finetuned_v2"
+DEFAULT_MODEL = ("Fine-tuned v2 (ours)" if v2_ship.get("default") and "Fine-tuned v2 (ours)" in MODEL_CHOICES
+                 else "Fine-tuned v1 (ours)" if "Fine-tuned v1 (ours)" in MODEL_CHOICES else list(MODEL_CHOICES)[-1])
+DEFAULT_STRENGTH = float(v2_ship.get("strength", 1.0)) if DEFAULT_MODEL == "Fine-tuned v2 (ours)" else 1.0
+SIZES = {"Portrait 512x768": (512, 768), "Square 512x512": (512, 512)}
+CATEGORY_CHOICES = ["(none)"] + [v["label"] for v in CATEGORIES.values()]
+LABEL_TO_CAT = {v["label"]: k for k, v in CATEGORIES.items()}
+print("Models:", MODEL_CHOICES, "| default:", DEFAULT_MODEL, "strength", DEFAULT_STRENGTH)
+
+
+def negative_for_label(category_label):
+    return negative_for(LABEL_TO_CAT.get(category_label))
+
+
+def build_prompt(user_prompt, category_label, negative):
+    """Returns (English prompt, negative prompt, note). With no category chosen, a dress named in the
+    prompt (detect_category) selects the category; its negative prompt is used if the box was not edited."""
+    if not user_prompt or not user_prompt.strip():
+        raise gr.Error("Please enter a prompt.")
+    prompt_en = to_english(user_prompt.strip())
+    cat = LABEL_TO_CAT.get(category_label)
+    auto = cat is None and detect_category(prompt_en) is not None
+    if auto:
+        cat = detect_category(prompt_en)
+    if cat:
+        prompt_en = f"a photo of a {CATEGORIES[cat]['phrase']}, {prompt_en}"
+    negative = negative or ""
+    if auto and negative.strip() == negative_for(None).strip():
+        negative = negative_for(cat)
+    note = f"[dress found in the prompt: {CATEGORIES[cat]['label']}] " if auto else ""
+    return prompt_en, negative, note
+
+
+def pick_seed(seed):
+    seed = -1 if seed is None else int(seed)       # an empty seed box means random
+    return int(torch.randint(0, 2**31, (1,)).item()) if seed < 0 else seed
+
+
+def app_generate(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size):
+    (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
+    w, h = SIZES[size]
+    img, nsfw = generate_image(app_pipe, prompt_en, seed, adapter=MODEL_CHOICES[model_label],
+                               scale=float(strength), steps=steps, guidance=guidance, negative_prompt=negative,
+                               height=h, width=w)
+    if nsfw:
+        gr.Warning("The safety checker blocked this image. Try another seed.")
+    return img, note + prompt_en, seed
+
+
+def app_compare(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size):
+    (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
+    w, h = SIZES[size]
+    gallery = []
+    for label, adapter in MODEL_CHOICES.items():
+        img, _ = generate_image(app_pipe, prompt_en, seed, adapter=adapter, scale=float(strength),
+                                steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w)
+        gallery.append((img, label))
+    return gallery, note + prompt_en, seed
+
+
+with gr.Blocks(title="Nepali Traditional Dress Generator") as demo:
+    gr.Markdown("## Nepali Traditional Dress Generator\n"
+                "Type a description in Nepali or English. Choose a dress category for the most "
+                "authentic result. With no category, the app looks for a dress name in your prompt "
+                "(for example Haku Patasi or Daura Suruwal) and uses that dress.")
+    with gr.Row():
+        with gr.Column():
+            prompt_in = gr.Textbox(label="Prompt", lines=3,
+                                   placeholder="e.g. a woman at a festival in Bhaktapur, smiling")
+            category_in = gr.Dropdown(CATEGORY_CHOICES, value="(none)", label="Dress category")
+            model_in = gr.Dropdown(list(MODEL_CHOICES), value=DEFAULT_MODEL, label="Model")
+            strength_in = gr.Slider(0.0, 1.5, value=DEFAULT_STRENGTH, step=0.05, label="LoRA strength")
+            size_in = gr.Radio(list(SIZES), value="Portrait 512x768", label="Image size")
+            steps_in = gr.Slider(10, 50, value=30, step=1, label="Steps")
+            guid_in = gr.Slider(1, 12, value=9, step=0.5, label="Guidance")
+            seed_in = gr.Number(value=-1, label="Seed (-1 = random)")
+            neg_in = gr.Textbox(value=negative_for(None), label="Negative prompt (set by the dress category)",
+                                lines=3)
+            with gr.Row():
+                gen_btn = gr.Button("Generate", variant="primary")
+                cmp_btn = gr.Button("Compare all models")
+        with gr.Column():
+            out_img = gr.Image(label="Generated image")
+            out_gallery = gr.Gallery(label="Comparison (same prompt and seed)", columns=4)
+            out_prompt = gr.Textbox(label="English prompt sent to the model")
+            out_seed = gr.Number(label="Seed used")
+    category_in.change(negative_for_label, category_in, neg_in)
+    inputs = [prompt_in, category_in, model_in, strength_in, steps_in, guid_in, seed_in, neg_in, size_in]
+    # one queue for both buttons: they share one pipeline and its adapter state
+    gen_btn.click(app_generate, inputs, [out_img, out_prompt, out_seed], concurrency_id="gpu")
+    cmp_btn.click(app_compare, inputs, [out_gallery, out_prompt, out_seed], concurrency_id="gpu")
+
+demo.launch(share=True, debug=True)
 
 # %% [markdown]
 # ---
 # ## Stage 1: download and inspect the existing Nepal LoRA
+#
+# **The full pipeline starts here.** "Run all" stops at the app cell above, so the stages below run
+# only when you run them. Set `USE_DRIVE = True` in Setup 2 first, so that your work is kept.
 #
 # We check four things before we continue training:
 # 1. **Preserved copy:** download a pinned revision and record a SHA-256 for every file.
@@ -855,7 +1056,8 @@ free_gpu("pipe", "judge")
 # this stage stops the notebook if there are no images.
 #
 # You can add images in four ways:
-# - (a) Copy them to Drive directly, into `MyDrive/nepali_dress_lora/dataset/raw/<category>/`.
+# - (a) Copy them to Drive directly, into `MyDrive/nepali_dress_lora/dataset/raw/<category>/`
+#   (with `USE_DRIVE = True` in Setup 2).
 #   The folder name must be a key of `CATEGORIES` exactly (for example `gunyu_cholo`, not
 #   `Gunyu Cholo`).
 # - (b) Import a ZIP file with one folder per category.
@@ -2218,145 +2420,7 @@ else:
 
 # %% [markdown]
 # ---
-# ## Stage 8: Gradio application
+# ## Done
 #
-# - Prompt in Nepali or English (Nepali is translated to English with NLLB-200, because the
-#   SD 1.5 text encoder only understands English). Dress names are kept by a small glossary.
-# - Choose the model: base, original Nepal LoRA, our fine-tuned v1, or v2 (Stage 7).
-# - Optional dress category: adds the exact dress description to the prompt, and sets the
-#   negative prompt for that dress.
-# - Defaults from the tests: portrait 512x768, guidance 9; the v2 default model and strength come
-#   from `finetuned_lora_v2/ship.json`, written after the blind-rater tests.
-# - **Compare** generates the same prompt and seed with all models side by side.
-
-# %%
-import gradio as gr
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
-
-NLLB_DEVICE = "cuda" if DEVICE == "cuda" else "cpu"   # on a TPU, text generation recompiles per prompt
-if SOURCE_LANG:
-    nllb_name = "facebook/nllb-200-distilled-600M"
-    nllb_tok = AutoTokenizer.from_pretrained(nllb_name, src_lang=SOURCE_LANG)
-    nllb = AutoModelForSeq2SeqLM.from_pretrained(
-        nllb_name, torch_dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32).to(NLLB_DEVICE).eval()
-
-
-def to_english(text):
-    names = [en for np_name, en in DRESS_GLOSSARY.items() if np_name in text]
-    text = protect_dress_names(text)
-    if not SOURCE_LANG or not re.search(r"[ऀ-ॿ]", text):
-        return text                      # no Devanagari -> already English
-    inp = nllb_tok(text, return_tensors="pt", truncation=True).to(NLLB_DEVICE)
-    with torch.no_grad():
-        out = nllb.generate(**inp, max_length=200,
-                            forced_bos_token_id=nllb_tok.convert_tokens_to_ids("eng_Latn"))
-    en_text = nllb_tok.batch_decode(out, skip_special_tokens=True)[0]
-    missing = [n for n in dict.fromkeys(names) if n.lower() not in en_text.lower()]
-    return en_text + "".join(f", {n}" for n in missing)   # never lose a dress name in translation
-
-
-V2_DIR = PROJECT_DIR / "finetuned_lora_v2"
-v2_ship = json.loads((V2_DIR / "ship.json").read_text()) if (V2_DIR / "ship.json").exists() else {}
-app_adapters = [("original", ORIGINAL_DIR)]
-if (FINETUNED_DIR / "pytorch_lora_weights.safetensors").exists():
-    app_adapters.append(("finetuned", FINETUNED_DIR))
-if (V2_DIR / "pytorch_lora_weights.safetensors").exists():
-    app_adapters.append(("finetuned_v2", V2_DIR))
-app_pipe = load_pipeline(adapters=app_adapters)
-MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
-if any(n == "finetuned" for n, _ in app_adapters):
-    MODEL_CHOICES["Fine-tuned v1 (ours)"] = "finetuned"
-if any(n == "finetuned_v2" for n, _ in app_adapters):
-    MODEL_CHOICES["Fine-tuned v2 (ours)"] = "finetuned_v2"
-DEFAULT_MODEL = ("Fine-tuned v2 (ours)" if v2_ship.get("default") and "Fine-tuned v2 (ours)" in MODEL_CHOICES
-                 else "Fine-tuned v1 (ours)" if "Fine-tuned v1 (ours)" in MODEL_CHOICES else list(MODEL_CHOICES)[-1])
-DEFAULT_STRENGTH = float(v2_ship.get("strength", 1.0)) if DEFAULT_MODEL == "Fine-tuned v2 (ours)" else 1.0
-SIZES = {"Portrait 512x768": (512, 768), "Square 512x512": (512, 512)}
-CATEGORY_CHOICES = ["(none)"] + [v["label"] for v in CATEGORIES.values()]
-LABEL_TO_CAT = {v["label"]: k for k, v in CATEGORIES.items()}
-print("Models:", MODEL_CHOICES, "| default:", DEFAULT_MODEL, "strength", DEFAULT_STRENGTH)
-
-
-def negative_for_label(category_label):
-    return negative_for(LABEL_TO_CAT.get(category_label))
-
-
-def build_prompt(user_prompt, category_label, negative):
-    """Returns (English prompt, negative prompt, note). With no category chosen, a dress named in the
-    prompt (detect_category) selects the category; its negative prompt is used if the box was not edited."""
-    if not user_prompt or not user_prompt.strip():
-        raise gr.Error("Please enter a prompt.")
-    prompt_en = to_english(user_prompt.strip())
-    cat = LABEL_TO_CAT.get(category_label)
-    auto = cat is None and detect_category(prompt_en) is not None
-    if auto:
-        cat = detect_category(prompt_en)
-    if cat:
-        prompt_en = f"a photo of a {CATEGORIES[cat]['phrase']}, {prompt_en}"
-    negative = negative or ""
-    if auto and negative.strip() == negative_for(None).strip():
-        negative = negative_for(cat)
-    note = f"[dress found in the prompt: {CATEGORIES[cat]['label']}] " if auto else ""
-    return prompt_en, negative, note
-
-
-def pick_seed(seed):
-    seed = -1 if seed is None else int(seed)       # an empty seed box means random
-    return int(torch.randint(0, 2**31, (1,)).item()) if seed < 0 else seed
-
-
-def app_generate(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size):
-    (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
-    w, h = SIZES[size]
-    img, nsfw = generate_image(app_pipe, prompt_en, seed, adapter=MODEL_CHOICES[model_label],
-                               scale=float(strength), steps=steps, guidance=guidance, negative_prompt=negative,
-                               height=h, width=w)
-    if nsfw:
-        gr.Warning("The safety checker blocked this image. Try another seed.")
-    return img, note + prompt_en, seed
-
-
-def app_compare(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size):
-    (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
-    w, h = SIZES[size]
-    gallery = []
-    for label, adapter in MODEL_CHOICES.items():
-        img, _ = generate_image(app_pipe, prompt_en, seed, adapter=adapter, scale=float(strength),
-                                steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w)
-        gallery.append((img, label))
-    return gallery, note + prompt_en, seed
-
-
-with gr.Blocks(title="Nepali Traditional Dress Generator") as demo:
-    gr.Markdown("## Nepali Traditional Dress Generator\n"
-                "Type a description in Nepali or English. Choose a dress category for the most "
-                "authentic result. With no category, the app looks for a dress name in your prompt "
-                "(for example Haku Patasi or Daura Suruwal) and uses that dress.")
-    with gr.Row():
-        with gr.Column():
-            prompt_in = gr.Textbox(label="Prompt", lines=3,
-                                   placeholder="e.g. a woman at a festival in Bhaktapur, smiling")
-            category_in = gr.Dropdown(CATEGORY_CHOICES, value="(none)", label="Dress category")
-            model_in = gr.Dropdown(list(MODEL_CHOICES), value=DEFAULT_MODEL, label="Model")
-            strength_in = gr.Slider(0.0, 1.5, value=DEFAULT_STRENGTH, step=0.05, label="LoRA strength")
-            size_in = gr.Radio(list(SIZES), value="Portrait 512x768", label="Image size")
-            steps_in = gr.Slider(10, 50, value=30, step=1, label="Steps")
-            guid_in = gr.Slider(1, 12, value=9, step=0.5, label="Guidance")
-            seed_in = gr.Number(value=-1, label="Seed (-1 = random)")
-            neg_in = gr.Textbox(value=negative_for(None), label="Negative prompt (set by the dress category)",
-                                lines=3)
-            with gr.Row():
-                gen_btn = gr.Button("Generate", variant="primary")
-                cmp_btn = gr.Button("Compare all models")
-        with gr.Column():
-            out_img = gr.Image(label="Generated image")
-            out_gallery = gr.Gallery(label="Comparison (same prompt and seed)", columns=4)
-            out_prompt = gr.Textbox(label="English prompt sent to the model")
-            out_seed = gr.Number(label="Seed used")
-    category_in.change(negative_for_label, category_in, neg_in)
-    inputs = [prompt_in, category_in, model_in, strength_in, steps_in, guid_in, seed_in, neg_in, size_in]
-    # one queue for both buttons: they share one pipeline and its adapter state
-    gen_btn.click(app_generate, inputs, [out_img, out_prompt, out_seed], concurrency_id="gpu")
-    cmp_btn.click(app_compare, inputs, [out_gallery, out_prompt, out_seed], concurrency_id="gpu")
-
-demo.launch(share=True, debug=True)
+# To use the LoRAs that you trained, go back to the app cell (Stage 8, after the Quick start) and
+# run it again.

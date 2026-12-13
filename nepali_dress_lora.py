@@ -730,9 +730,6 @@ if (FINETUNED_DIR / "pytorch_lora_weights.safetensors").exists():
 if (V2_DIR / "pytorch_lora_weights.safetensors").exists():
     app_adapters.append(("finetuned_v2", V2_DIR))
 app_pipe = load_pipeline(adapters=app_adapters)
-if SOURCE_LANG:   # after the SD 1.5 load, so that the two loads do not import modules at the same time
-    nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
-    threading.Thread(target=load_nllb, daemon=True).start()
 
 # Fast mode: the Hyper-SD 8-step LoRA (ByteDance) makes an image in 8 steps instead of 30 (about 3 times
 # faster). In the blind test of 13 December 2026 it also scored higher (results/benchmarks_2026-12-13/).
@@ -746,6 +743,12 @@ SCHEDULERS = {"standard": app_pipe.scheduler,
               "fast": DDIMScheduler.from_config(app_pipe.scheduler.config, timestep_spacing="trailing")}
 MODES = {"Fast (8 steps)": ("fast", 8, 5.0), "Standard (30 steps)": ("standard", 30, 9.0)}  # kind, steps, guidance
 DEFAULT_MODE = "Fast (8 steps)"
+
+# Start the translator load only now, after the model loads above: their imports must not run at the
+# same time as the imports of the background thread.
+if SOURCE_LANG:
+    nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
+    threading.Thread(target=load_nllb, daemon=True).start()
 
 MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
 if any(n == "finetuned" for n, _ in app_adapters):

@@ -66,7 +66,8 @@ Colab T4. The memory was capped at 15 GiB on the L4 to match a T4.
 | `zimage_turbo` (768x1152, CPU offload) | out of memory | 28.5 s | 11.9 GiB |
 
 - The app itself on the same T4: 2.7 s per image in Fast mode, 7.1 s in Standard mode, 10.4 s for
-  "Compare all models" (4 images) in Fast mode. COLAB_LINE
+  "Compare all models" (4 images) in Fast mode. In a free Colab T4, measured in the browser through
+  the `gradio.live` link: 3.3 to 3.6 s in Fast mode, 8.2 s in Standard mode.
 - Z-Image Turbo did not fit the T4 with diffusers, also with an 8-bit transformer
   (`zimage_turbo_8bit` in `scripts/configs_extra.py`).
 

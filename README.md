@@ -89,7 +89,8 @@ If Colab gives you no GPU, the notebook stops with a message. Try again later.
 - **Defaults from the tests:** portrait 512x768, LoRA strength 1.0, and a negative prompt for each
   dress.
 - **Compare:** makes the same prompt and seed with all models, side by side.
-- **Speed on a T4:** one 512x768 image takes about SPEED_LINE
+- **Speed on a free Colab T4:** one 512x768 image takes about 3.5 seconds in Fast mode and about
+  8 seconds in Standard mode (measured in the browser, through the `gradio.live` link).
 
 The image on the right comes from the app in Fast mode (seed 77, on a T4). The prompt was "Generate a
 beautiful young Newari woman wearing traditional Haku Patasi, traditional ornaments, and Newari

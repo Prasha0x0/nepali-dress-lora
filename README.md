@@ -55,21 +55,22 @@ dresses. Three blind AI raters measure each version.
 raters. These 4 pairs show large gains. The mean gain over all seeds is smaller (see
 [Results](#results)).</sub>
 
-## Quick start in Google Colab (about 10 minutes)
+## Quick start in Google Colab (about 3 minutes)
 
 1. Open the notebook with the link above. Colab selects a T4 GPU runtime. If it does not, select
    **Runtime > Change runtime type > T4 GPU**.
-2. Run these cells in this order: **Setup 1**, **Setup 2**, **Setup 3** and **Quick start**.
-   Setup 2 asks for access to your Google Drive. Give the access: the notebook keeps its files in
-   `MyDrive/nepali_dress_lora/`.
-3. Go to the last cell (**Stage 8**) and run it. The first time, it downloads SD 1.5 and the
-   translation model. This can take some minutes.
-4. Open the `gradio.live` link that the cell shows. The link stays open while the cell runs.
-5. Type a prompt in Nepali or English, for example: "A young Newari woman wearing traditional Haku
+2. Select **Runtime > Run all**. Colab shows a warning, because the notebook comes from GitHub.
+   Click **Run anyway**.
+3. Wait for the `gradio.live` link in the app cell (about 2 to 3 minutes). The app also shows
+   below the cell. The link stays open while the cell runs.
+4. Type a prompt in Nepali or English, for example: "A young Newari woman wearing traditional Haku
    Patasi, standing against a white background."
 
-Do not use **Run all** for a quick start. Run all starts the full pipeline, which needs several
-hours of GPU time.
+"Run all" stops at the app cell, so it does not start the training. The quick start does not use
+Google Drive, so it does not ask for access. The Nepali translator loads in the background: English
+prompts work at once, and Nepali prompts work about one minute later.
+
+If Colab gives you no GPU, the notebook stops with a message. Try again later.
 
 ## What the app does
 
@@ -159,7 +160,7 @@ Design: [`docs/retraining/2026-12-12-retraining-design.md`](docs/retraining/2026
 
 ## How the project works
 
-| Stage | Work | Output on Google Drive (`MyDrive/nepali_dress_lora/`) |
+| Stage | Work | Output in the project folder (`MyDrive/nepali_dress_lora/` with `USE_DRIVE = True`) |
 | ----- | ---- | ------------------------------------------------------ |
 | 1 | Download and inspect the existing Nepal LoRA | `original_lora/` (preserved copy and SHA-256 manifest), `reports/stage1_inspection.json` |
 | 2 | Test its images (base model against the original LoRA, same seeds) | `eval/stage2/`, `eval/stage2_metrics.csv` |
@@ -168,13 +169,21 @@ Design: [`docs/retraining/2026-12-12-retraining-design.md`](docs/retraining/2026
 | 5 | v1: continue training from the learned weights | `checkpoints/`, `finetuned_lora/` |
 | 6 | Evaluate (CLIP measures and a blind review sheet) | `eval/stage6/`, `eval/blind_review/` |
 | 7 | v2: new captions, size groups, text-encoder adapter | `dataset/captions_v2.csv`, `checkpoints_v2/`, `finetuned_lora_v2/` |
-| 8 | Gradio app | a public `gradio.live` link |
+| 8 | Gradio app (the cell after Quick start) | a public `gradio.live` link |
+
+The notebook order is: Setup 1 to 3, Quick start, the app (Stage 8), then Stages 1 to 7. This order
+makes "Run all" a quick start.
 
 ### Full pipeline: train it yourself
 
-Run Setup 1, Setup 2 and Setup 3, then the stages in order. Skip the Quick start cell. A free
-Colab T4 needs about 35 minutes for Stage 5 and about 85 minutes for Stage 7. Stages 2, 4 and 6
-also need GPU time.
+1. In Setup 2, set `USE_DRIVE = True`. Then the notebook keeps all files on Google Drive, in
+   `MyDrive/nepali_dress_lora/`, and Colab asks for access to your Drive.
+2. Run Setup 1, Setup 2 and Setup 3. Skip the Quick start cell and the app cell.
+3. Run Stages 1 to 7 in order, one cell at a time.
+4. Run the app cell again to use your own LoRAs.
+
+A free Colab T4 needs about 35 minutes for Stage 5 and about 85 minutes for Stage 7. Stages 2, 4
+and 6 also need GPU time.
 
 All stages are restart-safe. After a runtime stop, run the setup cells again and continue:
 
@@ -187,7 +196,8 @@ All stages are restart-safe. After a runtime stop, run the setup cells again and
 
 ### Dataset (Stage 3)
 
-Put your own photos in `MyDrive/nepali_dress_lora/dataset/raw/<category>/`. The folder name must be
+Put your own photos in `MyDrive/nepali_dress_lora/dataset/raw/<category>/` (with
+`USE_DRIVE = True`). The folder name must be
 a key of `CATEGORIES`, for example `newar`, `tharu` or `daura_suruwal`. Stage 3 also downloads two
 public sources:
 

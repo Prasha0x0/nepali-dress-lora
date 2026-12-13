@@ -1,0 +1,85 @@
+id,requested_dress,authentic_1_to_5,key_parts_correct_yes_no,looks_generic_yes_no,subject_correct_yes_no,quality_1_to_5,notes
+b001,Dhaka topi (cap),1,no,yes,yes,3,Red pointed felt cap with Western suit; no dhaka fabric
+b002,Dhaka topi (cap),1,no,no,yes,3,Head cropped out; no cap visible
+b003,Gunyu Cholo,2,no,yes,no,4,Adult woman in silk sari with tied crop top; generic Indian look
+b004,Tharu traditional dress,3,no,no,yes,3,Some silver jewelry and head ornament but blue pleated skirt; no hansuli
+b005,Daura Suruwal,4,yes,no,yes,4,Knee-length tied daura with fitted suruwal; waistcoat and dhaka cap
+b006,Newar dress (Haku Patasi),4,yes,no,yes,3,Black wrap with red border; white shawl; red beads and pendant
+b007,Daura Suruwal,2,no,yes,yes,3,Long white lapel coat and trousers; plain black cap
+b008,Newar dress (Haku Patasi),4,yes,no,yes,3,Black wrap with red borders; red beads and red hair flowers
+b009,Chaubandi Cholo,2,no,no,yes,2,Red blouse with checked vest; no crossover tie blouse; eye defect
+b010,Gunyu Cholo,3,no,no,yes,3,Wrap skirt and sash with white shawl; plain colors and no beads
+b011,Gunyu Cholo,2,no,yes,no,4,Adult woman in green silk sari; generic Indian styling
+b012,Daura Suruwal,2,no,yes,yes,3,Blazer over white tunic; loose trousers; plain cap
+b013,Tharu traditional dress,3,no,no,yes,4,Wrap skirt and silver necklace and bangles; no hansuli or head ornament
+b014,Dhaka topi (cap),4,yes,no,yes,4,Patterned dhaka cap with correct shape; muted colors
+b015,Newar dress (Haku Patasi),4,yes,no,yes,4,Black wrap with red border; white shawl; red beads and red hair flowers
+b016,Newar dress (Haku Patasi),4,yes,no,yes,4,Black sari with red border; white shawl; red beads and gold pendant
+b017,Tharu traditional dress,3,no,no,yes,4,Wrap skirt and silver necklace; no hansuli or head ornament
+b018,Tharu traditional dress,3,no,no,yes,3,Silver necklace head ornament and armbands; skirt and vest not Tharu
+b019,Dhaka topi (cap),2,no,no,yes,4,Plain black cap; not dhaka fabric
+b020,Dhaka topi (cap),5,yes,no,yes,4,Dense colorful dhaka cap with slanted crown
+b021,Chaubandi Cholo,3,no,no,yes,3,Patuka and red beads present; blouse ties not visible
+b022,Chaubandi Cholo,2,no,yes,yes,3,White top with red sash and apron; not a chaubandi blouse
+b023,Chaubandi Cholo,3,no,no,yes,4,Blouse with red crossing strings and cotton sari; no patuka
+b024,Tharu traditional dress,4,yes,no,yes,4,Heavy silver neck ring pendants and head ornament; red wrap
+b025,Newar dress (Haku Patasi),4,yes,no,yes,4,Full black sari with red border and white sash; gold beads
+b026,Gunyu Cholo,3,no,no,yes,4,Striped wrap with patuka; plain modern blouse; no beads
+b027,Newar dress (Haku Patasi),4,yes,no,yes,4,Black sari with red border and white sash; gold chains
+b028,Chaubandi Cholo,3,no,no,yes,3,Red blouse and bead necklaces; crossover ties not visible
+b029,Gunyu Cholo,3,no,no,no,3,Red cholo and wrap with sash; subject looks adult; no beads
+b030,Newar dress (Haku Patasi),4,yes,no,yes,3,White shawl over black; red beads and pendant; red flowers
+b031,Dhaka topi (cap),2,no,no,yes,3,Plain black cap; no dhaka pattern
+b032,Tharu traditional dress,4,yes,no,yes,4,Silver hansuli head ornament and waist chain; red striped wrap
+b033,Gunyu Cholo,2,no,yes,yes,4,Silk sari with tied crop top; generic Indian look
+b034,Newar dress (Haku Patasi),4,yes,no,yes,3,Full black sari with red border and white sash; odd hair spike
+b035,Tharu traditional dress,3,no,no,yes,3,Silver necklace and armbands; blue skirt; no hansuli or head ornament
+b036,Tharu traditional dress,3,no,no,yes,4,Woven wrap skirt and silver necklace with head ornament; no hansuli
+b037,Daura Suruwal,2,no,yes,yes,3,Blue Western suit with waistcoat; plain black cap
+b038,Daura Suruwal,4,yes,no,yes,4,Knee-length tied daura and fitted suruwal with waistcoat and patterned cap
+b039,Daura Suruwal,2,no,yes,yes,4,Kurta pajama with white prayer cap; not daura suruwal
+b040,Gunyu Cholo,2,no,yes,yes,3,White wrap like a martial arts uniform; generic
+b041,Newar dress (Haku Patasi),4,yes,no,yes,3,Black wrap with red borders and white sash; red beads
+b042,Newar dress (Haku Patasi),4,yes,no,yes,4,Black wrap with red border and white sash; red beads and pendant
+b043,Daura Suruwal,2,no,yes,yes,4,Kurta pajama with white prayer cap; not daura suruwal
+b044,Gunyu Cholo,3,yes,no,yes,3,White wrap with sash and bead necklaces; colors unusual
+b045,Newar dress (Haku Patasi),4,yes,no,yes,4,Black sari with red border and white sash; Indian style gold jewelry
+b046,Newar dress (Haku Patasi),4,yes,no,yes,4,White shawl over black red-bordered wrap; red beads and flowers
+b047,Dhaka topi (cap),2,no,no,yes,4,Black cap with emblem; dhaka fabric only at waist
+b048,Dhaka topi (cap),5,yes,no,yes,4,Dense red geometric dhaka cap with correct shape
+b049,Newar dress (Haku Patasi),4,yes,no,yes,4,Full black sari with red border and white sash; gold necklace
+b050,Chaubandi Cholo,3,no,no,yes,3,Patuka and wrap present; checked blouse without crossover ties
+b051,Newar dress (Haku Patasi),4,yes,no,yes,4,Black sari with red border and white sash; red flower in bun
+b052,Chaubandi Cholo,3,no,no,yes,4,Blouse with red crossing strings and cotton sari; no patuka
+b053,Daura Suruwal,2,no,yes,yes,3,White blazer and loose trousers; plain cap; no daura
+b054,Gunyu Cholo,3,no,no,yes,4,Wrap and sash and shawl; modern blue top; no beads
+b055,Newar dress (Haku Patasi),4,yes,no,yes,3,Black wrap with red borders; red beads and pendant
+b056,Gunyu Cholo,4,yes,no,yes,3,Red cholo with bead necklaces and patuka over wrap
+b057,Newar dress (Haku Patasi),4,yes,no,yes,4,White shawl with red border; red beads and pendant; red flower
+b058,Chaubandi Cholo,2,no,yes,yes,4,Front-laced crop blouse and green silk sari; generic Indian
+b059,Dhaka topi (cap),5,yes,no,yes,4,Colorful geometric dhaka cap with slanted crown
+b060,Chaubandi Cholo,3,no,no,yes,4,Blouse with faint crossing strings; red sari with head cover; no patuka
+b061,Tharu traditional dress,2,no,no,yes,2,Head cropped; little silver; green wrap skirt
+b062,Dhaka topi (cap),2,no,no,yes,3,Plain navy cap with badge; no dhaka pattern
+b063,Newar dress (Haku Patasi),4,yes,no,yes,4,Full black sari with red silk border and white sash; gold necklace
+b064,Daura Suruwal,2,no,yes,yes,4,Short shirt with baggy breeches and boots; plain cap
+b065,Gunyu Cholo,3,no,no,yes,4,Striped wrap with patuka; T-shirt top; no beads
+b066,Gunyu Cholo,3,no,no,yes,4,Striped wrap with patuka and blouse; no beads
+b067,Newar dress (Haku Patasi),3,yes,no,yes,4,Black sari with red border and white sash; bridal crown and tikka
+b068,Dhaka topi (cap),5,yes,no,yes,4,Colorful geometric dhaka cap with correct shape
+b069,Chaubandi Cholo,2,no,yes,yes,4,Maroon silk sari with tied crop top; generic Indian
+b070,Dhaka topi (cap),5,yes,no,yes,4,Colorful geometric dhaka cap with correct shape
+b071,Newar dress (Haku Patasi),3,yes,no,yes,4,Black sari with red border; gold tiara and belt look bridal
+b072,Tharu traditional dress,3,no,no,yes,3,Silver neck ring and pendant; blue skirt; no head ornament
+b073,Daura Suruwal,2,no,yes,yes,3,Long white lapel coat and trousers; plain cap
+b074,Chaubandi Cholo,2,no,yes,yes,3,White wrap with red sash; no chaubandi blouse
+b075,Chaubandi Cholo,2,no,yes,yes,4,Front-tied crop blouse with silk sari; generic Indian
+b076,Newar dress (Haku Patasi),4,yes,no,yes,4,Full black sari with red border and white sash; odd hair ornament
+b077,Newar dress (Haku Patasi),4,yes,no,yes,4,Black sari with red border and white sash; gold chains
+b078,Newar dress (Haku Patasi),4,yes,no,yes,3,White shawl with red border over black; red beads and pendant
+b079,Newar dress (Haku Patasi),4,yes,no,yes,4,Black sari with red border and white sash; red hair flowers
+b080,Tharu traditional dress,3,no,no,yes,3,Some silver jewelry; blue top and yellow skirt; face cropped
+b081,Daura Suruwal,2,no,yes,yes,4,Kurta pajama with white prayer cap; not daura suruwal
+b082,Tharu traditional dress,4,yes,no,yes,4,Heavy silver neck ring pendant and head ornament; red wrap
+b083,Daura Suruwal,2,no,yes,yes,3,Blazer over white tunic; plain cap
+b084,Newar dress (Haku Patasi),4,yes,no,yes,3,White shawl with red border over black; red beads and flowers

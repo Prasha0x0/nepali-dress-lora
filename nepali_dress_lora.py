@@ -370,15 +370,18 @@ def load_pipeline(adapters=()):
 
 
 def generate_image(pipe, prompt, seed, adapter=None, scale=1.0, steps=25, guidance=7.5,
-                   negative_prompt=NEGATIVE_PROMPT, height=RESOLUTION, width=RESOLUTION):
-    """adapter=None means the base model without any LoRA. Returns (image, nsfw_flag)."""
+                   negative_prompt=NEGATIVE_PROMPT, height=RESOLUTION, width=RESOLUTION, extra_adapters=()):
+    """adapter=None means the base model without any LoRA. extra_adapters: (name, weight) pairs that are
+    active as well, for example the Hyper-SD speed LoRA of the app. Returns (image, nsfw_flag)."""
     listed = pipe.get_list_adapters() if hasattr(pipe, "get_list_adapters") else {}
-    if adapter is None:
+    names = ([adapter] if adapter is not None else []) + [n for n, _ in extra_adapters]
+    weights = ([scale] if adapter is not None else []) + [w for _, w in extra_adapters]
+    if not names:
         if listed.get("unet"):
             pipe.disable_lora()
     else:
         pipe.enable_lora()
-        pipe.set_adapters([adapter], adapter_weights=[scale])
+        pipe.set_adapters(names, adapter_weights=weights)
         te = listed.get("text_encoder", [])
         if te and adapter not in te:
             pipe.text_encoder.disable_adapters()   # a UNet-only LoRA (v1) must not use the v2 text adapter
@@ -667,8 +670,10 @@ print("Quick start ready. Now run the next cell (the app).")
 # - Choose the model: base, original Nepal LoRA, our fine-tuned v1, or v2 (Stage 7).
 # - Optional dress category: adds the exact dress description to the prompt, and sets the
 #   negative prompt for that dress.
-# - Defaults from the tests: portrait 512x768, guidance 9; the v2 default model and strength come
-#   from `finetuned_lora_v2/ship.json`, written after the blind-rater tests.
+# - Mode: **Fast** (default) adds the Hyper-SD 8-step LoRA: 8 steps, guidance 5, about 2.5 s per image
+#   on a T4. **Standard** is the tested v2 setting: 30 steps, guidance 9, about 7 to 8.5 s per image.
+# - Defaults from the tests: portrait 512x768; the v2 default model and strength come from
+#   `finetuned_lora_v2/ship.json`, written after the blind-rater tests.
 # - **Compare** generates the same prompt and seed with all models side by side.
 
 # %%
@@ -728,7 +733,21 @@ app_pipe = load_pipeline(adapters=app_adapters)
 if SOURCE_LANG:   # after the SD 1.5 load, so that the two loads do not import modules at the same time
     nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
     threading.Thread(target=load_nllb, daemon=True).start()
-MODEL_CHOICES ={"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
+
+# Fast mode: the Hyper-SD 8-step LoRA (ByteDance) makes an image in 8 steps instead of 30 (about 3 times
+# faster). In the blind test of 13 December 2026 it also scored higher (results/benchmarks_2026-12-13/).
+from diffusers import DDIMScheduler
+from huggingface_hub import hf_hub_download
+HYPER_REPO, HYPER_FILE = "ByteDance/Hyper-SD", "Hyper-SD15-8steps-CFG-lora.safetensors"
+HYPER_REVISION = "bc08d970a87c74c71209491d64e3525845698863"
+app_pipe.load_lora_weights(hf_hub_download(HYPER_REPO, HYPER_FILE, revision=HYPER_REVISION),
+                           adapter_name="hyper8")
+SCHEDULERS = {"standard": app_pipe.scheduler,
+              "fast": DDIMScheduler.from_config(app_pipe.scheduler.config, timestep_spacing="trailing")}
+MODES = {"Fast (8 steps)": ("fast", 8, 5.0), "Standard (30 steps)": ("standard", 30, 9.0)}  # kind, steps, guidance
+DEFAULT_MODE = "Fast (8 steps)"
+
+MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
 if any(n == "finetuned" for n, _ in app_adapters):
     MODEL_CHOICES["Fine-tuned v1 (ours)"] = "finetuned"
 if any(n == "finetuned_v2" for n, _ in app_adapters):
@@ -770,24 +789,39 @@ def pick_seed(seed):
     return int(torch.randint(0, 2**31, (1,)).item()) if seed < 0 else seed
 
 
-def app_generate(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size):
+def use_mode(mode):
+    """Set the scheduler of the mode. Returns the extra adapters: the Hyper-SD LoRA in Fast mode."""
+    kind = MODES.get(mode, MODES[DEFAULT_MODE])[0]
+    app_pipe.scheduler = SCHEDULERS[kind]
+    return [("hyper8", 1.0)] if kind == "fast" else []
+
+
+def mode_defaults(mode):
+    _, steps, guidance = MODES[mode]
+    return steps, guidance
+
+
+def app_generate(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size,
+                 mode=DEFAULT_MODE):
     (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
     w, h = SIZES[size]
     img, nsfw = generate_image(app_pipe, prompt_en, seed, adapter=MODEL_CHOICES[model_label],
                                scale=float(strength), steps=steps, guidance=guidance, negative_prompt=negative,
-                               height=h, width=w)
+                               height=h, width=w, extra_adapters=use_mode(mode))
     if nsfw:
         gr.Warning("The safety checker blocked this image. Try another seed.")
     return img, note + prompt_en, seed
 
 
-def app_compare(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size):
+def app_compare(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size,
+                mode=DEFAULT_MODE):
     (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
     w, h = SIZES[size]
-    gallery = []
+    extra, gallery = use_mode(mode), []
     for label, adapter in MODEL_CHOICES.items():
         img, _ = generate_image(app_pipe, prompt_en, seed, adapter=adapter, scale=float(strength),
-                                steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w)
+                                steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w,
+                                extra_adapters=extra)
         gallery.append((img, label))
     return gallery, note + prompt_en, seed
 
@@ -805,8 +839,9 @@ with gr.Blocks(title="Nepali Traditional Dress Generator") as demo:
             model_in = gr.Dropdown(list(MODEL_CHOICES), value=DEFAULT_MODEL, label="Model")
             strength_in = gr.Slider(0.0, 1.5, value=DEFAULT_STRENGTH, step=0.05, label="LoRA strength")
             size_in = gr.Radio(list(SIZES), value="Portrait 512x768", label="Image size")
-            steps_in = gr.Slider(10, 50, value=30, step=1, label="Steps")
-            guid_in = gr.Slider(1, 12, value=9, step=0.5, label="Guidance")
+            mode_in = gr.Radio(list(MODES), value=DEFAULT_MODE, label="Mode (Fast: Hyper-SD, 8 steps)")
+            steps_in = gr.Slider(4, 50, value=MODES[DEFAULT_MODE][1], step=1, label="Steps")
+            guid_in = gr.Slider(1, 12, value=MODES[DEFAULT_MODE][2], step=0.5, label="Guidance")
             seed_in = gr.Number(value=-1, label="Seed (-1 = random)")
             neg_in = gr.Textbox(value=negative_for(None), label="Negative prompt (set by the dress category)",
                                 lines=3)
@@ -819,7 +854,8 @@ with gr.Blocks(title="Nepali Traditional Dress Generator") as demo:
             out_prompt = gr.Textbox(label="English prompt sent to the model")
             out_seed = gr.Number(label="Seed used")
     category_in.change(negative_for_label, category_in, neg_in)
-    inputs = [prompt_in, category_in, model_in, strength_in, steps_in, guid_in, seed_in, neg_in, size_in]
+    mode_in.change(mode_defaults, mode_in, [steps_in, guid_in])
+    inputs = [prompt_in, category_in, model_in, strength_in, steps_in, guid_in, seed_in, neg_in, size_in, mode_in]
     # one queue for both buttons: they share one pipeline and its adapter state
     gen_btn.click(app_generate, inputs, [out_img, out_prompt, out_seed], concurrency_id="gpu")
     cmp_btn.click(app_compare, inputs, [out_gallery, out_prompt, out_seed], concurrency_id="gpu")

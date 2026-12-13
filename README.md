@@ -74,22 +74,27 @@ If Colab gives you no GPU, the notebook stops with a message. Try again later.
 
 ## What the app does
 
-<img src="assets/app_example.jpg" align="right" width="230" alt="An image from the app: a woman in a black and white sari with red borders and a red patterned shawl">
+<img src="assets/app_example.jpg" align="right" width="230" alt="An image from the app in Fast mode: a woman in a black sari with a red border, a white shawl and red bead necklaces">
 
 - **Models:** base SD 1.5, the original Nepal LoRA, v1 and v2. v2 is the default.
+- **Mode:** **Fast** (the default) adds the [Hyper-SD](https://huggingface.co/ByteDance/Hyper-SD) 8-step
+  LoRA: 8 steps, guidance 5. **Standard** is the setting of the v2 tests: 30 steps, guidance 9. In a
+  blind test, Fast mode was about 3 times faster and also scored higher (see
+  [Fast mode and newer base models](#fast-mode-and-newer-base-models)).
 - **Dress category (optional):** adds the exact description of the dress to the prompt. With no
   category, the app looks for a dress name in the prompt (for example "Haku Patasi") and uses that
   dress. The box "English prompt sent to the model" shows the dress that it found.
 - **Nepali prompts:** NLLB-200 translates Nepali to English, because SD 1.5 reads English only. A
   small glossary keeps the dress names correct.
-- **Defaults from the tests:** portrait 512x768, guidance 9, 30 steps, LoRA strength 1.0, and a
-  negative prompt for each dress.
+- **Defaults from the tests:** portrait 512x768, LoRA strength 1.0, and a negative prompt for each
+  dress.
 - **Compare:** makes the same prompt and seed with all models, side by side.
-- **Speed:** on a free Colab T4, one 512x768 image takes about 8.5 seconds.
+- **Speed on a T4:** one 512x768 image takes about SPEED_LINE
 
-The image on the right comes from the app. The prompt was "Generate a beautiful young Newari woman
-wearing traditional Haku Patasi, traditional ornaments, and Newari hairstyle, standing against a
-simple white background", with no category. The app found the dress name in the prompt.
+The image on the right comes from the app in Fast mode (seed 77, on a T4). The prompt was "Generate a
+beautiful young Newari woman wearing traditional Haku Patasi, traditional ornaments, and Newari
+hairstyle, standing against a simple white background", with no category. The app found the dress
+name in the prompt.
 
 <br clear="right">
 
@@ -128,6 +133,34 @@ Settings: 512x768, guidance 9, 30 steps, LoRA strength 1.0. Full report: [`resul
 The same Haku Patasi prompt with the Newar category, 8 seeds per row. Top row: v1 (2.42 of 5).
 Row 2: v2 at strength 1.0 (3.96 of 5, a black sari with a red border in every image). Rows 3 to 5:
 v2 at strength 1.25 and the step-1000 checkpoint of v2 (3.83 to 3.92 of 5).
+
+</details>
+
+### Fast mode and newer base models
+
+A second blind test (13 December 2026, 7 prompts x 3 seeds, 3 AI raters) compared the app with
+Fast mode and with two newer base models that got **no training**. Full report:
+[`results/benchmarks_2026-12-13/`](results/benchmarks_2026-12-13/README.md).
+
+| Setup | Authentic (1 to 5) | Seconds per image on a T4 | Against the 30-step app (same prompt and seed) |
+| ----- | ------------------ | ------------------------- | ---------------------------------------------- |
+| [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), no training | **3.49** | does not fit a T4 (diffusers) | +0.81 (p = 0.001) |
+| [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), no training | 3.22 | 20.9 (768x1152) | +0.54 (p = 0.11, not clear) |
+| SD 1.5 + v2, **Fast mode** (Hyper-SD, 8 steps) | 3.03 | **2.5** | +0.35 (p = 0.005) |
+| SD 1.5 + v2, Standard mode (30 steps) | 2.68 | 7.0 | |
+
+- Fast mode is now the app default. It is faster and, in this test, also better.
+- FLUX.2 klein 4B fits a T4 and has an Apache 2.0 licence. Without training, it is already much better
+  on the dresses with the fewest training photos (Daura Suruwal, Dhaka topi). A klein LoRA trained on
+  this project's photos is the next step.
+- This test is small (21 images per setup). The newer models made larger images (768x1152).
+
+<details>
+<summary>Seed 22 of all four setups</summary>
+
+<br>
+
+![Rows: Standard mode, Fast mode, FLUX.2 klein 4B, Z-Image Turbo. Columns: the 7 prompts. Blind score under each image](results/benchmarks_2026-12-13/compare_seed22.jpg)
 
 </details>
 
@@ -281,6 +314,7 @@ faster for this project (about 8.5 seconds).
 | `results/finetuned_lora/`, `results/finetuned_lora_v2/` | The trained v1 and v2 LoRAs, with their training configuration and loss log. |
 | `results/v2/` | The v2 report, blind ratings, contact sheets, validation images and test scripts. |
 | `results/haku_patasi_test/` | The prompt test that led to v2. |
+| `results/benchmarks_2026-12-13/` | The test of Fast mode and of newer base models (ratings, speeds, scripts). |
 | `results/blind_review/` | The blind review of v1. |
 | `docs/retraining/` | The v2 design. |
 | `assets/` | The images in this README (web-sized copies of test images). |
@@ -313,8 +347,10 @@ Run the tests with `uv run --with pytest pytest tests`.
   [NLLB-200 distilled 600M](https://huggingface.co/facebook/nllb-200-distilled-600M) for translation
   (CC BY-NC 4.0, **non-commercial use only**),
   [BLIP large](https://huggingface.co/Salesforce/blip-image-captioning-large) for captions
-  (BSD-3-Clause), and [CLIP ViT-L/14](https://huggingface.co/openai/clip-vit-large-patch14) for the
-  CLIP measures.
+  (BSD-3-Clause), [CLIP ViT-L/14](https://huggingface.co/openai/clip-vit-large-patch14) for the
+  CLIP measures, and the [Hyper-SD](https://huggingface.co/ByteDance/Hyper-SD) SD 1.5 8-step LoRA
+  (ByteDance) for Fast mode. Its licence for SD 1.5 models is the ByteDance OpenRAIL-style licence in
+  the `LICENSE.md` of that repository (section "For other SD-related models"), with use restrictions.
 
 ## Limits
 

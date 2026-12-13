@@ -1,0 +1,30 @@
+{"config": "sd15_v2", "prompt": "newar", "seed": 11, "seconds": 7.11, "warmup": true, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "newar", "seed": 22, "seconds": 6.86, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "newar", "seed": 33, "seconds": 6.89, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "haku_t1", "seed": 11, "seconds": 6.92, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "haku_t1", "seed": 22, "seconds": 6.95, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "haku_t1", "seed": 33, "seconds": 6.97, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "daura_suruwal", "seed": 11, "seconds": 6.98, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "daura_suruwal", "seed": 22, "seconds": 6.99, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "prompt": "daura_suruwal", "seed": 33, "seconds": 7.03, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2", "summary": true, "load_s": 19.1, "peak_gib": 2.89, "median_s": 6.97, "n": 9, "gpu": "Tesla T4"}
+{"config": "sd15_v2_hyper8", "prompt": "newar", "seed": 11, "seconds": 2.9, "warmup": true, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "newar", "seed": 22, "seconds": 2.52, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "newar", "seed": 33, "seconds": 2.52, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "haku_t1", "seed": 11, "seconds": 2.52, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "haku_t1", "seed": 22, "seconds": 2.53, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "haku_t1", "seed": 33, "seconds": 2.56, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "daura_suruwal", "seed": 11, "seconds": 2.53, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "daura_suruwal", "seed": 22, "seconds": 2.53, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "prompt": "daura_suruwal", "seed": 33, "seconds": 2.53, "warmup": false, "size": "512x768"}
+{"config": "sd15_v2_hyper8", "summary": true, "load_s": 9.0, "peak_gib": 3.02, "median_s": 2.53, "n": 9, "gpu": "Tesla T4"}
+{"config": "klein4b", "prompt": "newar", "seed": 11, "seconds": 24.41, "warmup": true, "size": "768x1152"}
+{"config": "klein4b", "prompt": "newar", "seed": 22, "seconds": 23.26, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "prompt": "newar", "seed": 33, "seconds": 21.51, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "prompt": "haku_t1", "seed": 11, "seconds": 20.92, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "prompt": "haku_t1", "seed": 22, "seconds": 20.87, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "prompt": "haku_t1", "seed": 33, "seconds": 20.84, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "prompt": "daura_suruwal", "seed": 11, "seconds": 20.91, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "prompt": "daura_suruwal", "seed": 22, "seconds": 20.71, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "prompt": "daura_suruwal", "seed": 33, "seconds": 20.71, "warmup": false, "size": "768x1152"}
+{"config": "klein4b", "summary": true, "load_s": 42.6, "peak_gib": 7.75, "median_s": 20.91, "n": 9, "gpu": "Tesla T4"}

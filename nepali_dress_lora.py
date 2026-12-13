@@ -674,7 +674,9 @@ print("Quick start ready. Now run the next cell (the app).")
 # %%
 import gradio as gr
 import threading
-from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+# Import the translator classes here, in the main thread: imports inside a background thread can
+# deadlock with the imports of the SD 1.5 load (Python 3.13 _DeadlockError).
+from transformers import AutoTokenizer, M2M100ForConditionalGeneration
 
 NLLB_DEVICE = "cuda" if DEVICE == "cuda" else "cpu"   # on a TPU, text generation recompiles per prompt
 nllb_name = "facebook/nllb-200-distilled-600M"
@@ -685,21 +687,16 @@ nllb_ready, nllb_error = threading.Event(), []
 
 
 def load_nllb():
-    """Load the translator in the background, so the app starts while it downloads (2.5 GB)."""
-    global nllb_tok, nllb
+    """Load the translator model in the background, so the app starts while it downloads (2.5 GB)."""
+    global nllb
     try:
-        nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)
-        nllb = AutoModelForSeq2SeqLM.from_pretrained(
+        nllb = M2M100ForConditionalGeneration.from_pretrained(
             nllb_name, revision=NLLB_REVISION, use_safetensors=True,
             torch_dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32).to(NLLB_DEVICE).eval()
     except Exception as e:
         nllb_error.append(e)
     finally:
         nllb_ready.set()
-
-
-if SOURCE_LANG:
-    threading.Thread(target=load_nllb, daemon=True).start()
 
 
 def to_english(text):
@@ -728,7 +725,10 @@ if (FINETUNED_DIR / "pytorch_lora_weights.safetensors").exists():
 if (V2_DIR / "pytorch_lora_weights.safetensors").exists():
     app_adapters.append(("finetuned_v2", V2_DIR))
 app_pipe = load_pipeline(adapters=app_adapters)
-MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
+if SOURCE_LANG:   # after the SD 1.5 load, so that the two loads do not import modules at the same time
+    nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
+    threading.Thread(target=load_nllb, daemon=True).start()
+MODEL_CHOICES ={"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
 if any(n == "finetuned" for n, _ in app_adapters):
     MODEL_CHOICES["Fine-tuned v1 (ours)"] = "finetuned"
 if any(n == "finetuned_v2" for n, _ in app_adapters):

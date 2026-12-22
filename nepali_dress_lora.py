@@ -850,12 +850,12 @@ TUNED_NEG = ("portrait, headshot, half body, lehenga, pink, magenta, purple, gol
 
 
 def negative_for(category):
-    """Tuned negative prompt (Haku Patasi test) with gender words that fit the dress."""
+    """Tuned negative prompt (Haku Patasi test) with gender words that fit the dress, for pictures of adults."""
     if category in WOMENS_DRESSES:
-        return "man, male, boy, cap, hat, " + TUNED_NEG
+        return "child, teenager, man, male, boy, cap, hat, " + TUNED_NEG
     if category in MENS_DRESSES:
-        return "woman, female, " + TUNED_NEG
-    return TUNED_NEG
+        return "child, teenager, woman, female, " + TUNED_NEG
+    return "child, teenager, " + TUNED_NEG
 
 
 # ---- prompt words: English, Devanagari, romanized Nepali and a mix of them
@@ -1022,12 +1022,27 @@ def romanized_to_english(text):
     return ", ".join(out)
 
 
+# Small words and verb endings of romanized Nepali. One of them alone can be English or a name ("Ma", "hai").
+_NEPALI_GRAMMAR = re.compile(r"\b(?:[a-z]+(?:dai|dei|eki|eko|ideu|ichhin|inchhin)|chha|chhan|chhin|chaiyo|hos|ra|ma|ko|ki|lai|le|bata|"
+                             r"sanga|jasto|pani|hai|euta|euti|mero|meri)\b", re.I)
+
+
+def looks_nepali(text):
+    """Devanagari, a known romanized word, or two different words of Nepali grammar."""
+    return (bool(re.search(r"[ऀ-ॿ]", text)) or romanized_to_english(text) != text
+            or len({w.lower() for w in _NEPALI_GRAMMAR.findall(text)}) > 1)
+
+
 def prompt_to_english(text, translate):
     """Any mix of English, Devanagari and romanized Nepali -> an English prompt. translate: a function that
-    translates Devanagari text (None: Devanagari text stays as it is). Dress names never go missing."""
+    translates Devanagari text (None: Devanagari text stays as it is). With the attribute "word_list", it reads
+    romanized Nepali and mixed text too, and gets the whole prompt. Dress names never go missing."""
     found = []
     text = canonical_names(text, found)
-    text = romanized_to_english(text)
+    if hasattr(translate, "word_list"):
+        text = translate(text) if looks_nepali(text) or len(translate.word_list(text)) > 1 else text
+    else:
+        text = romanized_to_english(text)
     if translate and re.search(r"[ऀ-ॿ]", text):
         text = re.sub(r"लगाए(?=(?:की|को|का)(?![ऀ-ॿ]))", "पहिरे", text)     # NLLB reads लगाएकी (wears) as "planted"
         rest = text
@@ -1324,19 +1339,21 @@ print("Quick start ready. Now run the next cell (the app).")
 # | Model | FLUX.2 klein 4B, 4 steps | Stable Diffusion 1.5 with the LoRAs of this project |
 # | How it knows the dress | a fixed description of each garment | training on photos |
 # | Time for one image on a T4 | about 8 to 9 s (640x960), 6 s (512x768) | about 2.5 s (Fast), 7 to 8.5 s (Standard) (512x768) |
-# | First download | 17 GB, then the translator (5.5 GB) | 2.7 GB, then the translator (2.5 GB) |
+# | First download | 17 GB, then the translator (5 GB) | 2.7 GB, then the translator (5 GB) |
 #
-# The translator loads in the background, so English prompts work first. An image waits while the
-# translator goes to the GPU (about 20 seconds with klein on a T4).
+# The translator loads in the background, so English prompts work first. A prompt with Nepali words needs
+# some seconds more than an English prompt, because the translator goes to the GPU before the image starts.
 #
 # **What to expect from klein:** it does not know the names Haku Patasi, Gunyu Cholo and Bakkhu. The app
 # adds a description of the garment to your prompt, and klein draws that description. The result is not
 # perfect: small parts of a dress can be wrong. The other dresses have only a short description, and we
 # did not test them with klein. AI makes the people in the images. They are not real people.
 #
-# - **Prompt:** English, Nepali (Devanagari), romanized Nepali, or a mix. NLLB-200 translates
-#   Devanagari, because the image models understand only English well. A glossary knows the dress and
-#   ornament names in many spellings and never loses them. The app shows the full English prompt.
+# - **Prompt:** English, Nepali (Devanagari), romanized Nepali, or a mix. A small version of Gemma 4 E4B
+#   with a list of 1,400 everyday Nepali words translates the prompt, because the image models understand
+#   only English well. A glossary knows the dress and ornament names in many spellings and never loses
+#   them. The app shows the full English prompt. Read it: the translator can still make mistakes. Without
+#   a GPU, NLLB-200 translates only Devanagari, with more mistakes.
 # - **From noise to image:** the app shows the image while it forms. After that, a slider goes
 #   through every step, from pure noise to the final image.
 # - **Dress (optional):** adds the description of that dress to the prompt. With no choice, the app
@@ -1361,7 +1378,7 @@ import time
 import traceback
 # Import the translator classes here, in the main thread: imports inside a background thread can
 # deadlock with the imports of the image model load (Python 3.13 _DeadlockError).
-from transformers import AutoTokenizer, BitsAndBytesConfig, M2M100ForConditionalGeneration
+from transformers import AutoTokenizer, Gemma4ForCausalLM, M2M100ForConditionalGeneration
 from diffusers import AutoencoderTiny, DDIMScheduler
 from huggingface_hub import hf_hub_download, snapshot_download
 
@@ -1378,7 +1395,7 @@ def release_app(error=None):
     if "demo" in globals():
         demo.close()
     with GPU_LOCK:
-        free_gpu("demo", "app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker")
+        free_gpu("demo", "app_pipe", "tiny_vae", "translator", "SCHEDULERS", "safety_checker")
 
 
 release_app()                                         # a second run of this cell
@@ -1389,50 +1406,144 @@ logging.getLogger("diffusers.pipelines.stable_diffusion.safety_checker").setLeve
 APP_CLOSED = threading.Event()                        # set when this cell stops
 GPU_LOCK = threading.Lock()                           # one pipeline: one image at a time, on every route
 
-NLLB_DEVICE = "cuda" if DEVICE == "cuda" else "cpu"   # on a TPU, text generation recompiles per prompt
-nllb_name = "facebook/nllb-200-distilled-600M"
-# The main branch has only pytorch_model.bin, and transformers then also downloads Hugging Face's
-# safetensors conversion (PR 45, by SFconvertbot): 2 x 2.5 GB. Load that pinned conversion only.
-NLLB_REVISION = "a3e77be725cf30383f1faeb8d2f0b0ea98ac554e"
-if KLEIN:       # the larger model translates scene words clearly better; in 8 bits it fits next to klein
-    nllb_name, NLLB_REVISION = "facebook/nllb-200-distilled-1.3B", "7be3e24664b38ce1cac29b8aeed6911aa0cf0576"
-nllb_ready, nllb_error = threading.Event(), []
+# The translator for a GPU: Gemma 4 E4B with a vocabulary for Nepali and English only, in 4 bits (training/make_translator.py).
+# Without a GPU it is too slow, and NLLB-200 600M translates the Devanagari words on the CPU. The main branch of NLLB has
+# only pytorch_model.bin, so this is Hugging Face's pinned safetensors conversion (PR 45, by SFconvertbot).
+TRANSLATOR_REPO, TRANSLATOR_REVISION = (
+    ("HFprasha/nepali-prompt-translator", "main") if DEVICE == "cuda"
+    else ("facebook/nllb-200-distilled-600M", "a3e77be725cf30383f1faeb8d2f0b0ea98ac554e"))
+translator_ready, translator_error = threading.Event(), []
 
 
-def load_nllb(name, revision, klein, closed, lock, ready, error):
-    """Load the translator model in the background, so the app starts while it downloads (2.5 GB, klein: 5.5 GB).
+class StaysOnCpu(torch.nn.Module):
+    """A table of token vectors that .to("cuda") does not move: the list hides it from torch."""
+    def __init__(self, table):
+        super().__init__()
+        self.table = [table]
+
+    def forward(self, ids):
+        return self.table[0](ids.cpu()).to(ids.device)
+
+
+class GemmaTranslator:
+    """A prompt in Nepali, romanized Nepali or a mix -> an English prompt. The model waits in normal memory and goes to the
+    GPU for one translation, because klein needs the GPU memory for the image. Its largest table never goes there."""
+    CASE =r"(?:maa?|ko|ka|ki|le|lai|sanga|bata)?"
+    VERB = (r"(?:d*[ae]i|y?ek[oai]|y?era|ne|nu|na|nus|nuhos|ira[hk]*e(?:k[oai])?|irakh?e(?:k[oai])?|i|ch+a|ch+e|ch+an|ch+in|in|os|eu)")
+
+    def __init__(self, folder, lock, closed):
+        self.lock, self.closed = lock, closed
+        read = lambda name: json.loads((Path(folder) / name).read_text(encoding="utf-8"))
+        self.tok = AutoTokenizer.from_pretrained(folder)
+        self.ids = read("token_ids.json")                       # the original id of each row in the small vocabulary
+        self.rows = {t: i for i, t in enumerate(self.ids)}
+        self.pieces = {p: i for i, p in enumerate(self.tok.convert_ids_to_tokens(self.ids))}
+        prompt = read("prompt.json")                            # the rules, two examples and a word list
+        self.messages = prompt["messages"]
+        self.words = [([(f, re.compile(self.pattern(f), re.I)) for f in w["ne"] + w["roman"]], w["en"]) for w in prompt["words"]]
+        self.model = Gemma4ForCausalLM.from_pretrained(folder, dtype=torch.float16, device_map={"": "cpu"}).eval()
+        self.model.model.embed_tokens_per_layer = StaysOnCpu(self.model.model.embed_tokens_per_layer)
+
+    def pattern(self, form):
+        """Devanagari: the start of a word. Latin letters: a word with a case ending, or a verb stem ("tip*") with a verb ending."""
+        if re.search(r"[ऀ-ॿ]", form):
+            return rf"(?<![ऀ-ॿ]){re.escape(form)}"
+        return rf"(?<![A-Za-z]){re.escape(form.rstrip('*'))}{self.VERB if form.endswith('*') else self.CASE}(?![A-Za-z])"
+
+    def encode(self, text):
+        """The rows for a text. A token that the small vocabulary does not have is written with shorter ones."""
+        out = []
+        for t in self.tok(text, add_special_tokens=False)["input_ids"]:
+            if t in self.rows:
+                out.append(self.rows[t])
+                continue
+            piece = self.tok.convert_ids_to_tokens(t)
+            while piece:
+                n = next((n for n in range(len(piece), 0, -1) if piece[:n] in self.pieces), 0)
+                if n:
+                    out.append(self.pieces[piece[:n]])
+                piece = piece[max(n, 1):]
+        return out
+
+    def word_list(self, text):
+        """The entries of the word list that are in the text. A longer match hides the shorter ones in it."""
+        found, used, out = [], [], []
+        for forms, en in self.words:
+            for form, pattern in forms:
+                found += [(m.end() - m.start(), -m.start(), m.end(), m.group(), en) for m in pattern.finditer(text)]
+        for _, start, end, form, en in sorted(found, reverse=True):
+            if not any(-start < b and a < end for a, b, _ in used):
+                used.append((-start, end, f"{form} = {en}"))
+        for _, _, line in sorted(used):
+            if line not in out:
+                out.append(line)
+        return out
+
+    def __call__(self, text):
+        words = self.word_list(text)
+        ask = {"role": "user", "content": text + ("\n\nWord list: " + "; ".join(words) if words else "")}
+        rows = self.encode(self.tok.apply_chat_template(self.messages + [ask], add_generation_prompt=True, tokenize=False))
+        with self.lock, torch.no_grad():
+            if self.closed.is_set():
+                raise gr.Error("The app is stopped.")
+            try:
+                self.model.to("cuda")
+                x = torch.tensor([rows], device="cuda")
+                y = self.model.generate(input_ids=x, attention_mask=torch.ones_like(x), max_new_tokens=400, do_sample=False)
+            finally:
+                self.model.to("cpu")
+                torch.cuda.empty_cache()
+        # The answer has two lines: the prompt in clean Devanagari, which helps the model to understand it, and in English.
+        answer = self.tok.decode([self.ids[i] for i in y[0, len(rows):].tolist()], skip_special_tokens=True)
+        out = answer.partition("English:")[2].strip().strip('"')
+        meaning = lambda m: next((line.partition(" = ")[2] for line in self.word_list(m.group())), "")
+        out = re.sub(r"\s+", " ", re.sub(r"[ऀ-ॿ]+", meaning, out)).strip()       # a word that the model left in Devanagari
+        if not re.search(r"[A-Za-z]{2}", out):
+            raise gr.Error("The translator found no English words for this prompt. Please write it in a different way.")
+        return out
+
+
+class NllbTranslator:
+    """Devanagari -> English, on the CPU."""
+
+    def __init__(self, folder, lock, closed):
+        self.tok = AutoTokenizer.from_pretrained(folder, src_lang=SOURCE_LANG)
+        self.model = M2M100ForConditionalGeneration.from_pretrained(folder, use_safetensors=True, dtype=torch.float32).eval()
+
+    def __call__(self, text):
+        with torch.no_grad():
+            y = self.model.generate(**self.tok(text, return_tensors="pt", truncation=True), max_length=200,
+                                    forced_bos_token_id=self.tok.convert_tokens_to_ids("eng_Latn"))
+        return self.tok.batch_decode(y, skip_special_tokens=True)[0]
+
+
+def load_translator(name, revision, make, closed, lock, ready, error):
+    """Load the translator in the background, so the app starts while it downloads (3.3 GB).
     The arguments belong to one run of this cell: a thread that is still downloading must not change a newer app."""
-    global nllb
+    global translator
     try:
-        folder = snapshot_download(name, revision=revision,
-                                   allow_patterns=["*.json", "pytorch_model.bin" if klein else "*.safetensors"])
+        folder = snapshot_download(name, revision=revision, allow_patterns=["*.json", "*.jinja", "*.safetensors"])
         with lock:               # from_pretrained changes the default dtype of torch: make no image at the same time
-            if closed.is_set():
-                return
-            if klein:
-                nllb = M2M100ForConditionalGeneration.from_pretrained(
-                    folder, dtype=torch.float16, device_map={"": 0},
-                    quantization_config=BitsAndBytesConfig(load_in_8bit=True)).eval()
-            else:
-                nllb = M2M100ForConditionalGeneration.from_pretrained(
-                    folder, use_safetensors=True,
-                    dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32).to(NLLB_DEVICE).eval()
+            if not closed.is_set():
+                translator = make(folder, lock, closed)
     except Exception as e:
         error.append(f"{type(e).__name__}: {e}")      # the text only: a traceback keeps a half loaded model in memory
     finally:
         ready.set()
 
 
-def nllb_translate(text):
-    if not nllb_ready.is_set():          # do not wait here: other people wait for the same queue
+def no_translator(text):
+    """Stands in while there is no translator. Romanized Nepali still works, word by word."""
+    if not translator_ready.is_set():    # do not wait here: other people wait for the same queue
         raise gr.Error("The Nepali translator is still loading. Try again in a minute, or write in English.")
-    if nllb_error:
-        print("The Nepali translator did not load:", nllb_error[0])
-        raise gr.Error("The Nepali translator did not load. Please write in English or romanized Nepali.")
-    inp = nllb_tok(text, return_tensors="pt", truncation=True).to(NLLB_DEVICE)
-    with torch.no_grad():
-        out = nllb.generate(**inp, max_length=200, forced_bos_token_id=nllb_tok.convert_tokens_to_ids("eng_Latn"))
-    return nllb_tok.batch_decode(out, skip_special_tokens=True)[0]
+    print("The Nepali translator did not load:", translator_error[0] if translator_error else "no translator")
+    raise gr.Error("The Nepali translator did not load. Please write in English or romanized Nepali.")
+
+
+def prompt_translator():
+    if not SOURCE_LANG:
+        return None
+    return translator if translator_ready.is_set() and "translator" in globals() else no_translator
 
 
 tiny_vae = None
@@ -1491,14 +1602,9 @@ try:
     # Start the translator load only now, after the model loads above: their imports must not run at the
     # same time as the imports of the background thread. Without the translator, English prompts still work.
     if SOURCE_LANG:
-        try:
-            nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
-            threading.Thread(target=load_nllb, daemon=True, args=(nllb_name, NLLB_REVISION, KLEIN, APP_CLOSED, GPU_LOCK,
-                                                                  nllb_ready, nllb_error)).start()
-        except Exception as e:
-            print("The Nepali translator did not load. The app works in English and romanized Nepali:", e)
-            nllb_error.append(f"{type(e).__name__}: {e}")
-            nllb_ready.set()
+        threading.Thread(target=load_translator, daemon=True, args=(
+            TRANSLATOR_REPO, TRANSLATOR_REVISION, GemmaTranslator if DEVICE == "cuda" else NllbTranslator,
+            APP_CLOSED, GPU_LOCK, translator_ready, translator_error)).start()
 except BaseException as e:           # a failed download, or a stop of this cell: do not keep half an app on the GPU
     release_app(e)
     raise
@@ -1542,7 +1648,7 @@ def build_prompt(user_prompt, category_label, negative):
     """Returns (English prompt, negative prompt, note for the status line). With no category chosen, a dress named in
     the prompt selects the category; its negative prompt is used if the box was not edited.
     klein has no negative prompt, and its dress description comes after the user's words."""
-    prompt_en = prompt_to_english((user_prompt or "").strip()[:MAX_PROMPT_CHARS], nllb_translate if SOURCE_LANG else None)
+    prompt_en = prompt_to_english((user_prompt or "").strip()[:MAX_PROMPT_CHARS], prompt_translator())
     if not re.search(r"\w", prompt_en):           # nothing was written, or nothing is left after the translation
         raise gr.Error("Please describe the image first.")
     cat, note = LABEL_TO_CAT.get(category_label), ""
@@ -1559,7 +1665,7 @@ def build_prompt(user_prompt, category_label, negative):
         whole = lambda words: klein_prompt(words, cat, info["phrase"])
     else:
         dress = info.get("app_phrase", info["phrase"])
-        whole = lambda words: f"a photo of a {dress}, {words}" if dress else words
+        whole = lambda words: f"a photo of an adult {dress}, {words}" if dress else words     # without "adult": some look young
     prompt_en = describe_ornaments(prompt_en, dress)
     short = fit_prompt(prompt_en, whole)
     if short != prompt_en:
@@ -1697,14 +1803,16 @@ def generate_steps(mode, **job):
 def app_generate(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size,
                  mode=DEFAULT_MODE):
     steps = KLEIN_STEPS if KLEIN else min(max(int(steps), 1), MAX_STEPS)
-    yield {out_status: "Reading your prompt.", step_in: gr.update(interactive=False), out_frames: []}
+    nepali = SOURCE_LANG and looks_nepali(canonical_names(user_prompt or "", []))
+    yield {out_status: "Translating your prompt into English." if nepali else "Reading your prompt.",
+           step_in: gr.update(interactive=False), out_frames: []}
     try:
         (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
     except gr.Error as e:
         yield {out_status: e.message}             # the message stays after the error box closes
         raise
     w, h = SIZES[size]
-    wait = SOURCE_LANG and not nllb_ready.is_set() and GPU_LOCK.locked()      # klein: for about 20 seconds
+    wait = SOURCE_LANG and not translator_ready.is_set() and GPU_LOCK.locked()      # for a few seconds
     status = note + ("The Nepali translator is loading. Your image starts after that." if wait else "Starting from noise.")
     yield {out_status: status, out_prompt: prompt_en, out_seed: seed}
     checked = 0.0

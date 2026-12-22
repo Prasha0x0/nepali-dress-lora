@@ -61,7 +61,7 @@ def run_engine(ns, engine, share):
         out["app_open_s"] = round(time.time() - start)
         size, modes = list(ns["SIZES"])[0], list(ns["MODES"])            # the largest portrait size
         out["english"] = {m: make(ns, ENGLISH, size, m) for m in modes}
-        assert ns["nllb_ready"].wait(1200) and not ns["nllb_error"], ns["nllb_error"]
+        assert ns["translator_ready"].wait(1200) and not ns["translator_error"], ns["translator_error"]
         out["translator_ready_s"] = round(time.time() - start)
         out["nepali"] = {m: make(ns, NEPALI, size, m) for m in modes}
         out["other_sizes"] = {s: make(ns, ENGLISH, s, modes[0]) for s in list(ns["SIZES"])[1:]}

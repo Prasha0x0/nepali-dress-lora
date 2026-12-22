@@ -212,7 +212,8 @@ def test_prompt_building(app):
     assert "Bakkhu" in note and "wearing a bakkhu" in text
     assert build("a woman", label, "x")[1] == "x"
     text, negative, _ = build("a woman in हाकु पटासी", app["ANY_DRESS"], app["negative_for"](None))
-    assert app["CATEGORIES"]["newar"]["phrase"] in text and negative.startswith("man, male")
+    assert app["CATEGORIES"]["newar"]["phrase"] in text and negative.startswith("child, teenager, man, male")
+    assert text.startswith("a photo of an adult ")
     assert "girl" not in build("गुन्यु चोलो", app["ANY_DRESS"], "")[0]
 
 
@@ -431,7 +432,7 @@ def fresh(tmp_path, monkeypatch):
     return setup
 
 
-HEAVY = {"app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker", "demo"}
+HEAVY = {"app_pipe", "tiny_vae", "translator", "SCHEDULERS", "safety_checker", "demo"}
 
 
 def until(condition, seconds=10):
@@ -516,12 +517,13 @@ def test_english_works_without_the_translator(fresh, monkeypatch, part):
     def fail(*a, **k):
         raise OSError("no connection")
     translator(ns, monkeypatch, **{part: fail})
-    run_app_cell(ns, during=lambda: until(ns["nllb_ready"].is_set))
+    run_app_cell(ns, during=lambda: until(ns["translator_ready"].is_set))
     assert ns["build_prompt"]("a red temple", ns["ANY_DRESS"], "")[0] == "a red temple"
     assert "wearing bakkhu" in ns["build_prompt"]("bakkhu lagayeki mahila", ns["ANY_DRESS"], "")[0]
     with pytest.raises(gr.Error, match="did not load"):
         ns["build_prompt"]("रातो मन्दिर", ns["ANY_DRESS"], "")
-    assert all(isinstance(e, str) for e in ns["nllb_error"])      # an exception keeps a half loaded model in memory
+    assert ns["translator_error"] and all(isinstance(e, str) for e in ns["translator_error"])   # no exception: it keeps
+    # a half loaded model in memory
 
 
 @pytest.mark.parametrize("engine", ["klein", "sd15"])
@@ -533,10 +535,10 @@ def test_an_old_translator_never_enters_a_new_app(fresh, monkeypatch, engine):
     old = [t for t in set(threading.enumerate()) - threads if t.is_alive()]
     ns = fresh("klein")
     run_app_cell(ns)                                              # a new app, without a translator
-    ns.pop("nllb", None)
+    ns.pop("translator", None)
     go.set()
     [t.join(10) for t in old]
-    assert old and "nllb" not in ns and not loaded
+    assert old and "translator" not in ns and not loaded
 
 
 @pytest.mark.parametrize("engine", ["klein", "sd15"])
@@ -574,13 +576,137 @@ def test_nepali_prompt_does_not_block_the_queue(klein, monkeypatch):
     """The translator is still loading: the visitor gets a message at once, and the next visitor can start."""
     import gradio as gr
     monkeypatch.setitem(klein, "SOURCE_LANG", "npi_Deva")
-    monkeypatch.setitem(klein, "nllb_ready", threading.Event())
+    monkeypatch.setitem(klein, "translator_ready", threading.Event())
     status, begin, seen = klein["out_status"], time.time(), []
     with pytest.raises(gr.Error, match="still loading"):
         for e in klein["app_generate"]("रातो मन्दिर", klein["ANY_DRESS"], klein["DEFAULT_MODEL"], 1.0, 4, 1, 7, "",
                                        "Square 768x768", "4 steps"):
             seen.append(e.get(status))
     assert time.time() - begin < 5 and "still loading" in seen[-1]
+
+
+class LetterTokenizer:
+    """One token for each character, and one token for the word "photo" that the small vocabulary does not have."""
+    WORD = 9999
+
+    def __call__(self, text, **k):
+        out = []
+        for i, part in enumerate(text.split("photo")):
+            out += ([self.WORD] if i else []) + [ord(c) for c in part]
+        return {"input_ids": out}
+
+    def convert_ids_to_tokens(self, ids):
+        one = lambda i: "photo" if i == self.WORD else chr(i)
+        return one(ids) if isinstance(ids, int) else [one(i) for i in ids]
+
+    def apply_chat_template(self, messages, **k):
+        return messages[-1]["content"]
+
+    def decode(self, ids, **k):
+        return "".join(self.convert_ids_to_tokens(ids))
+
+
+class GemmaStandIn(torch.nn.Module):
+    """Answers with fixed text, and keeps the device of its parts at that moment."""
+    def __init__(self, answer, rows):
+        super().__init__()
+        self.model = torch.nn.Module()
+        self.model.embed_tokens_per_layer = torch.nn.Embedding(4, 2)
+        self.answer, self.rows, self.moves, self.asked, self.lock = answer, rows, [], None, None
+
+    def to(self, device):
+        self.moves.append(device)
+        return self
+
+    def generate(self, input_ids, **k):
+        assert self.moves[-1] == "cuda" and self.lock.locked()
+        self.asked = input_ids[0].tolist()
+        return torch.tensor([self.asked + [self.rows[ord(c)] for c in self.answer]])
+
+
+@pytest.fixture
+def gemma(klein, monkeypatch, tmp_path):
+    """The translator of the app with a stand-in for the model and the tokenizer. The word list is the released one."""
+    import transformers
+    letters = sorted({ord(c) for c in map(chr, [*range(32, 127), *range(0x900, 0x980), 10, 0x200c, 0x200d])})
+    rows = {t: i for i, t in enumerate(letters)}
+    (tmp_path / "token_ids.json").write_text(json.dumps(letters))
+    (tmp_path / "prompt.json").write_text((ROOT / "training" / "translator_prompt.json").read_text(encoding="utf-8"), encoding="utf-8")
+    real_tensor = torch.tensor
+    monkeypatch.setattr(torch, "tensor", lambda data, device=None, **k: real_tensor(data, **k))     # no GPU here
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", lambda *a, **k: LetterTokenizer())
+
+    def make(answer="Nepali: क\nEnglish: a red temple"):
+        model = GemmaStandIn(answer, rows)
+        monkeypatch.setattr(transformers.Gemma4ForCausalLM, "from_pretrained", lambda *a, **k: model)
+        model.lock = threading.Lock()
+        return klein["GemmaTranslator"](tmp_path, model.lock, threading.Event())
+    return make
+
+
+def test_the_translator_visits_the_gpu_for_one_prompt(gemma):
+    t = gemma()
+    asked = "rato mandir ko photo"
+    assert t(asked) == "a red temple"
+    assert t.model.moves == ["cuda", "cpu"] and not t.lock.locked()
+    sent = "".join(chr(t.ids[i]) for i in t.model.asked)          # "photo" has no token there: it is written with letters
+    assert sent.startswith(asked + "\n\nWord list: ") and "mandir ko" not in sent.split("Word list: ")[1]
+    assert "embed_tokens_per_layer" not in dict(t.model.model.named_parameters())      # the large table stays in normal memory
+
+
+def test_the_translator_leaves_the_gpu_after_an_error(gemma):
+    t = gemma()
+
+    def fail(**k):
+        raise torch.cuda.OutOfMemoryError("full")
+    t.model.generate = fail
+    with pytest.raises(torch.cuda.OutOfMemoryError):
+        t("rato mandir")
+    assert t.model.moves == ["cuda", "cpu"] and not t.lock.locked()
+
+
+@pytest.mark.parametrize("answer", ["", "Nepali: रातो मन्दिर", "Nepali: क\nEnglish: ", "Nepali: क\nEnglish: क ख"])
+def test_a_broken_translation_gives_a_message(gemma, answer):
+    import gradio as gr
+    with pytest.raises(gr.Error, match="different way"):
+        gemma(answer)("रातो मन्दिर")
+
+
+def test_a_word_left_in_devanagari_gets_its_meaning(gemma):
+    assert gemma("Nepali: क\nEnglish: an old मन्दिर, soft light")("पुरानो मन्दिर") == "an old temple, soft light"
+
+
+def test_a_closed_app_translates_nothing(gemma):
+    import gradio as gr
+    t = gemma()
+    t.closed.set()
+    with pytest.raises(gr.Error, match="stopped"):
+        t("रातो मन्दिर")
+    assert not t.model.moves
+
+
+def test_the_word_list_finds_spellings_and_endings(gemma):
+    words = lambda text: dict(line.split(" = ") for line in gemma().word_list(text))
+    assert "umbrella" in words("chhata").get("chhata", "") and "umbrella" in words("भिजेको छाता")["छाता"]
+    assert "marigold" in " ".join(words("sayapatri tipdai").values()) and "picking" in words("sayapatri tipdai")["tipdai"]
+    assert not gemma().word_list("a portrait of a woman in soft light near the window, high detail")
+
+
+def test_the_translator_gets_the_whole_prompt(klein, gemma):
+    calls = []
+
+    def whole(text):
+        calls.append(text)
+        return "a grandmother near a temple"
+    whole.word_list = gemma().word_list
+    to_en = klein["prompt_to_english"]
+    assert to_en("gunyu cholo lagayeki hajuraama mandir najikai", whole) == "a grandmother near a temple, gunyu cholo"
+    assert calls == ["gunyu cholo lagayeki hajuraama mandir najikai"]
+    for english in ("A young woman in Haku Patasi, white background", "a portrait of my Ma in Patan", "a woman in a red bakkhu",
+                    "keta salmon in a river", "a woman who plays the madal at a festival, wide view"):
+        assert to_en(english, whole) == klein["canonical_names"](english, []) and len(calls) == 1, english
+    to_en("haku patasi ma kumale didi, overhead shot", whole)     # no Nepali verb: the word list knows these words
+    assert len(calls) == 2
 
 
 class ColourKlein(FakeKlein):

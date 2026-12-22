@@ -27,6 +27,7 @@ A setup that needs reference photos can be added as a report-only row. It does n
 - 13:00 UTC: the description text `final` is now the third version for Haku Patasi and Gunyu Cholo and the first version for Bakkhu, after development test 3.
 - 2026-12-22, about 14:05 UTC: the training list lost three more photos (two show a child, one probably a young teenager), and the trained candidates started again from step 0. The held-out reference photos were screened too and stay.
 - 2026-12-22, decided 14:32 UTC, written here at about 14:35 UTC: rule 5 (`sd15_v3` against the klein winner). The plan had no rule for this case. At this time the test images of `app_fast` and 13 of `klein_detail` had been made (from 13:20 UTC), but nobody had looked at them or rated them.
+- 2026-12-22, about 15:20 UTC: `klein_lora` can have a different LoRA strength for each dress (also 0), chosen on the development prompts only. Reason: in development test 4 an earlier LoRA helped Bakkhu (+0.31 [0.06, 0.62]) and not Gunyu Cholo (-0.31 [-0.62, 0.00]). Where the strength is 0, `klein_lora` and `klein_detail` make the same image. That image is rated one time and counts for both. No test image had been seen or rated at this time.
 
 The times above are approximate. The git history has the exact times.
 

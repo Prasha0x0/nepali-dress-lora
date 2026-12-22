@@ -1,4 +1,4 @@
-"""Blender: beauty renders of build/<id>.blend. python args: <id> [poster|wide|details|sheet ...] [samples=N] [only=part,part]"""
+"""Blender: beauty renders of build/<id>.blend, written to out/ so that pack.mjs lists them. python args: <id> [poster|wide|details|sheet ...] [samples=N] [only=part,part]"""
 from common import *
 import catalog as CT
 import materials as MT
@@ -8,8 +8,9 @@ KEY = a[0]
 MT.skin(KEY)
 WHAT = [x for x in a[1:] if "=" not in x] or ["poster", "wide", "details"]
 SAMPLES = int(next((x[8:] for x in a if x.startswith("samples=")), 160))
-OUT = os.path.join(WORK, "posters")
+OUT = os.path.join(WORK, "out")
 AZ = {"haku-patasi": -16, "gunyu-cholo": 14, "bakkhu": 14}[KEY]
+# no close-up: the figure is on each picture, and the tika is a plain dot
 SKIP = ("mannequin", "tika")
 ONLY = next((x[5:].split(",") for x in a if x.startswith("only=")), None)
 # other camera for a close-up: target, side, distance
@@ -28,7 +29,7 @@ def main():
     f = lambda n: os.path.join(OUT, f"{KEY}_{n}.jpg")
     if "sheet" in WHAT:
         v = [dict(az=0), dict(az=-38), dict(az=38), dict(az=180)]
-        sheet(turn(f"/tmp/ps_{KEY}", v, res=(600, 960), samples=SAMPLES), f("views"))
+        turn(v, os.path.join(WORK, "build", f"{KEY}_views.jpg"), res=(600, 960), samples=SAMPLES)
     if "poster" in WHAT:
         studio(res=(1600, 2400), samples=SAMPLES, az=AZ, el=3, dist=4.15)
         render(f("poster"))

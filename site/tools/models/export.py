@@ -159,7 +159,7 @@ def main():
     js = dict(id=KEY, **m, height=round(float(hi[2]), 3), bounds=dict(min=g2([lo[0], hi[1], lo[2]]), max=g2([hi[0], lo[1], hi[2]])),
               orbit=dict(target=[0, round(zc, 3), 0], distance=3.4, azimuth=-0.32, polar=1.47, minDistance=0.55, maxDistance=4.8, fov=32), **pinfo, parts=parts)
     json.dump(js, open(os.path.join(OUT, KEY + ".parts.json"), "w", encoding="utf8"), ensure_ascii=False, indent=1)
-    MT.dump(os.path.join(OUT, "materials.json"))
+    MT.dump(os.path.join(OUT, KEY + ".materials.json"))
 
 
 main()

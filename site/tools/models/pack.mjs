@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const [id, build, tex, out] = process.argv.slice(2);
-const MATS = JSON.parse(fs.readFileSync(path.join(build, 'materials.json'), 'utf8'));
+const MATS = JSON.parse(fs.readFileSync(path.join(build, id + '.materials.json'), 'utf8'));
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 
@@ -100,5 +100,5 @@ const { parts: P, ...rest } = PARTS;
 const entry = { ...rest, glb: desktop.file, lite: lite.file, points: id + '-points.bin', files: { desktop, lite, points: { bytes: fs.statSync(path.join(out, id + '-points.bin')).size, stride: 12 } }, posters: fs.existsSync(out) ? fs.readdirSync(out).filter(f => f.startsWith(id + '_') && /\.(jpg|webp|avif)$/.test(f)).sort() : [], parts: P };
 all.models = all.models.filter(m => m.id !== id); all.models.push(entry);
 all.models.sort((a, b) => ['haku-patasi', 'gunyu-cholo', 'bakkhu'].indexOf(a.id) - ['haku-patasi', 'gunyu-cholo', 'bakkhu'].indexOf(b.id));
-all.updated = new Date().toISOString();
+delete all.updated; // an old field: the same input gives the same file
 fs.writeFileSync(mj, JSON.stringify(all, null, 1));

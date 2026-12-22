@@ -55,6 +55,10 @@ MATS = {
 }
 
 
+# Medians in the reference photos, linear: lit cheek, then hand (number of photos). The photos are not in this repository.
+#   haku-patasi  0.871 0.451 0.323 (104)   0.723 0.323 0.220 (52)
+#   gunyu-cholo  0.651 0.342 0.242 (118)   0.662 0.331 0.200 (66)
+#   bakkhu       0.710 0.371 0.234 (110)   0.644 0.328 0.188 (53)
 # Skin of each figure, linear. Mean of the median cheek and the median hand in the reference photos of the same dress
 # (middle band of the luminance, no shadow, no highlight). The Haku Patasi photos have warm light and gave a pink skin,
 # so this figure has the hue of the other two and a luminance of 0.44 (median of its photos: 0.40 hand, 0.53 cheek).

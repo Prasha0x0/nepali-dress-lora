@@ -1,6 +1,7 @@
 ---
 import { decision, tie, final, groupIds, rows, signed, text, two, verdict } from "../../data/final";
 import { put } from "../../data/text";
+import notes from "../../data/round1-notes.json";
 const compared = rows.filter((row) => row.paired);
 const means = put(text.paper_means, Object.fromEntries(rows.map((row) => [row.id, two(row.score.all)])));
 const dressIds = groupIds.filter((id) => id !== "all");
@@ -20,3 +21,4 @@ const dressIds = groupIds.filter((id) => id !== "all");
 }))}
 <p>{decision}</p>
 {tie && <p>{tie}</p>}
+{final!.chosen === "klein_text" && <p>{notes.release}</p>}

@@ -3,6 +3,7 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import { trainingSet as data, training as t, v1, v2, dresses, benchmark as b, prompts, klein, paper } from "../../data/results";
 import { abstract, final, now, text } from "../../data/final";
+import notes from "../../data/round1-notes.json";
 import FinalSection from "./FinalSection.astro";
 import rights from "../../data/rights.json";
 import { links } from "../../data/links";
@@ -27,7 +28,11 @@ const [standard, fast, flux, turbo] = b.rows;
 const [withCategory, withoutCategory] = v2.paired;
 const [, finalNewar] = v2.rows;
 const sheets = import.meta.glob<ImageMetadata>("/src/assets/**/{t1_newar,compare_seed22}.jpg", { eager: true, import: "default" });
-const sheet = (name: string) => Object.entries(sheets).find(([path]) => path.endsWith(`/${name}.jpg`))?.[1];
+const sheet = (name: string) => {
+  const found = Object.entries(sheets).find(([path]) => path.endsWith(`/${name}.jpg`));
+  if (!found) throw new Error(`No picture sheet: ${name}.jpg`);
+  return found[1];
+};
 const newarImage = sheet("t1_newar");
 const benchImage = sheet("compare_seed22");
 const refs = [
@@ -181,7 +186,7 @@ const bibtex = `@misc{tuladhar${paper.month.slice(0, 4)}dress,
       <p>Because I changed the captions, framing, sampling and text encoder adapter together in v2, I cannot say how much any one change contributed to the gain. In the benchmark I matched the positive prompt and numerical seed across setups. Models from different families use noise differently, so the same seed can give them different starting conditions.</p>
       <p>The newer models drew pictures at {flux.size} pixels. Some of their finer detail could have survived resizing for review. Each setup contributed only {b.perSetup} benchmark pictures, and two prompts asked for Haku Patasi. The benchmark p-values have no correction for the {b.comparisons} comparisons with Standard. The ranking of average scores applies only to the requests I tested. I did not test other communities, other spellings or group portraits.</p>
       <p>The reader’s comments cover the opening README gallery. I have no judgment from them on the selected v2 Gunyu Cholo and Chaubandi Cholo pictures, which each averaged {v2.selectedImages.gunyu.toFixed(1)}, or on the full test set or the other setups.</p>
-      {final && <p>{text.paper_limits}</p>}
+      {final && (final.chosen === "klein_text" ? notes.paper.map((line) => <p>{line}</p>) : <p>{text.paper_limits}</p>)}
     </section>
     <section id="ethics">
       <h2>{heading("ethics")}</h2>

@@ -104,6 +104,16 @@
 .final-table th:nth-child(n+2) { width: 17.5%; }
 .final-table [data-chosen] { background: var(--card); }
 .final-interval { display: block; }
+.final-test h4 { margin-top: var(--s-6); }
+.final-examples { margin-block: var(--s-6); }
+.final-examples details { border-top: 1px solid var(--border); padding-block: var(--s-3); }
+.final-examples details:last-child { border-bottom: 1px solid var(--border); }
+.final-examples summary { cursor: pointer; padding-block: var(--s-2); font-weight: 600; }
+.final-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); max-width: 44rem; margin-top: var(--s-4); }
+.final-row-name { grid-column: 1 / -1; margin: 0; }
+.final-row figure { margin: 0; min-width: 0; }
+.final-row img { display: block; width: 100%; height: auto; }
+.final-row figcaption { margin-top: var(--s-2); font-size: .8125rem; line-height: 1.35; }
 .review-list { list-style: disc; max-width: var(--prose); margin-top: var(--s-3); padding-inline-start: 1.1em; }
 .review-list li + li { margin-top: var(--s-3); }
 .bench-detail { display: block; font-size: var(--small); color: var(--muted); font-weight: 450; }

@@ -1,1 +1,75 @@
-null
+{
+  "prompts": 72,
+  "chosen": "klein_text",
+  "scores": {
+    "app": {
+      "all": 2.743,
+      "haku_patasi": 3.062,
+      "gunyu_cholo": 3,
+      "bakkhu": 2.167
+    },
+    "sd15": {
+      "all": 3.215,
+      "haku_patasi": 3.625,
+      "gunyu_cholo": 3.5,
+      "bakkhu": 2.521
+    },
+    "klein_text": {
+      "all": 4.521,
+      "haku_patasi": 4.458,
+      "gunyu_cholo": 4.75,
+      "bakkhu": 4.354
+    }
+  },
+  "fromApp": {
+    "sd15": {
+      "all": [
+        0.472,
+        0.347,
+        0.597
+      ],
+      "haku_patasi": [
+        0.562,
+        0.396,
+        0.708
+      ],
+      "gunyu_cholo": [
+        0.5,
+        0.229,
+        0.792
+      ],
+      "bakkhu": [
+        0.354,
+        0.167,
+        0.542
+      ]
+    },
+    "klein_text": {
+      "all": [
+        1.778,
+        1.618,
+        1.938
+      ],
+      "haku_patasi": [
+        1.396,
+        1.208,
+        1.583
+      ],
+      "gunyu_cholo": [
+        1.75,
+        1.479,
+        2.021
+      ],
+      "bakkhu": [
+        2.188,
+        1.917,
+        2.438
+      ]
+    }
+  },
+  "tie": [
+    1.306,
+    1.146,
+    1.465
+  ]
+}

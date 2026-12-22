@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "check": "astro check",
     "fonts": "node scripts/subset-fonts.mjs",
-    "build": "node scripts/subset-fonts.mjs && astro build && node scripts/build-headers.mjs && node scripts/render-pdf.mjs",
+    "test": "node --test tests/",
+    "build": "node scripts/subset-fonts.mjs && astro build && node scripts/licenses.mjs && node scripts/build-headers.mjs && node scripts/render-pdf.mjs",
     "verify": "npm run check && npm run build && node scripts/check-links.mjs",
     "preview": "wrangler dev --ip 127.0.0.1",
     "deploy": "wrangler deploy"

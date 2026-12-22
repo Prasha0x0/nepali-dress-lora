@@ -1,0 +1,46 @@
+---
+// The first, the middle and the last picture of each setup and dress in round 1. The order comes from a fixed rule.
+import type { ImageMetadata } from 'astro';
+import { text } from '../data/final';
+import notes from '../data/round1-notes.json';
+
+const files = import.meta.glob<ImageMetadata>('../assets/final/*.webp', { eager: true, import: 'default' });
+const picture = (name: string) => {
+  const file = files[`../assets/final/${name}.webp`];
+  if (!file) throw new Error(`No example picture: ${name}`);
+  return file;
+};
+const setups = [
+  { id: 'klein', name: text.setups.klein_text.name },
+  { id: 'app', name: text.setups.app.name },
+  { id: 'sd15', name: text.setups.sd15.name },
+] as const;
+const dresses = ['haku_patasi', 'gunyu_cholo', 'bakkhu'] as const;
+const places = ['best', 'middle', 'worst'] as const;
+const { title, rule, places: labels, scores } = notes.examples;
+---
+
+<div class="final-examples">
+  <h4>{title}</h4>
+  <p class="small">{rule}</p>
+  {dresses.map((dress, i) => (
+    <details open={i === 0}>
+      <summary>{text.groups[dress]}</summary>
+      {setups.map(setup => (
+        <div class="final-row" role="group" aria-label={`${text.groups[dress]}, ${setup.name}`}>
+          <p class="final-row-name">{setup.name}</p>
+          {places.map((place, k) => {
+            const image = picture(`${dress}-${setup.id}-${place}`), score = scores[dress][setup.id][k]!.toFixed(1);
+            return (
+              <figure>
+                <img src={image.src} width={image.width} height={image.height} loading="lazy" decoding="async"
+                  alt={`${text.groups[dress]}, ${setup.name}, ${labels[place]}`} />
+                <figcaption>{labels[place]}<span class="bench-detail">{score}</span></figcaption>
+              </figure>
+            );
+          })}
+        </div>
+      ))}
+    </details>
+  ))}
+</div>

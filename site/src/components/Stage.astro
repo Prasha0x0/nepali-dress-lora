@@ -115,12 +115,12 @@ const prefix = `stage-${id}`;
                 <dl>
                   {parts.map((part) => (
                     <div data-entry={part.id}>
-                      {closeup(part.id) && <dd class="closeup"><Image src={closeup(part.id)!} alt="" width={240} height={240} loading="lazy" quality={74} /></dd>}
                       <dt>
                         <strong>{part.en}</strong>
                         {part.ne && <span lang="ne">{part.ne}</span>}
                         {part.roman && <i lang="ne-Latn">{part.roman}</i>}
                       </dt>
+                      {closeup(part.id) && <dd class="closeup"><Image src={closeup(part.id)!} alt="" width={240} height={240} loading="lazy" quality={74} /></dd>}
                       <dd>{part.sentence}</dd>
                     </div>
                   ))}

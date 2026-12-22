@@ -1,6 +1,8 @@
 ---
 import { decision, tie, final, rows, signed, text, two, verdict, groupIds } from '../data/final';
 import { put } from '../data/text';
+import notes from '../data/round1-notes.json';
+import FinalExamples from './FinalExamples.astro';
 ---
 
 {final && (
@@ -35,6 +37,14 @@ import { put } from '../data/text';
     {rows.filter(row => row.paired).map(row => <p>{verdict(row.id)}</p>)}
     <p><strong>{decision}</strong></p>
     {tie && <p>{tie}</p>}
+    {final.chosen === 'klein_text' && (
+      <>
+        <p>{notes.app_note}</p>
+        <FinalExamples />
+        <h4>{notes.limits_title}</h4>
+        <ul class="review-list">{notes.limits.map(line => <li>{line}</li>)}</ul>
+      </>
+    )}
     <p class="small">{text.limits}</p>
   </div>
 )}

@@ -4,7 +4,7 @@ import Body from "../components/paper/Body.astro";
 import { paper } from "../data/results";
 import "../styles/paper.css";
 ---
-<Base title={paper.title} description={paper.description} route="/paper">
+<Base title={paper.title} description={paper.description} route="/paper/">
   <article class="study-paper" aria-labelledby="paper-title">
     <header class="paper-head">
       <h1 id="paper-title">{paper.title}</h1>

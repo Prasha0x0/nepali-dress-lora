@@ -1,0 +1,336 @@
+{
+ "counts_yes_of_visible": {
+  "claude": {
+   "bakkhu.ankle_length": {
+    "sd15_v3": [
+     20,
+     22
+    ],
+    "app_fast": [
+     8,
+     13
+    ],
+    "klein_detail": [
+     14,
+     15
+    ]
+   },
+   "bakkhu.apron_separate": {
+    "klein_detail": [
+     12,
+     24
+    ]
+   },
+   "bakkhu.crossed_collar": {
+    "klein_detail": [
+     2,
+     24
+    ],
+    "sd15_v3": [
+     23,
+     23
+    ],
+    "app_fast": [
+     18,
+     22
+    ]
+   },
+   "bakkhu.face_ok": {
+    "klein_detail": [
+     24,
+     24
+    ],
+    "sd15_v3": [
+     14,
+     23
+    ],
+    "app_fast": [
+     15,
+     23
+    ]
+   },
+   "bakkhu.shirt_collar": {
+    "klein_detail": [
+     13,
+     24
+    ],
+    "sd15_v3": [
+     0,
+     23
+    ],
+    "app_fast": [
+     0,
+     23
+    ]
+   },
+   "gunyu_cholo.beads_at_neck": {
+    "klein_detail": [
+     24,
+     24
+    ],
+    "app_fast": [
+     18,
+     23
+    ],
+    "sd15_v3": [
+     23,
+     23
+    ]
+   },
+   "gunyu_cholo.crossover_front": {
+    "klein_detail": [
+     19,
+     24
+    ],
+    "app_fast": [
+     13,
+     18
+    ],
+    "sd15_v3": [
+     9,
+     17
+    ]
+   },
+   "gunyu_cholo.face_ok": {
+    "klein_detail": [
+     24,
+     24
+    ],
+    "app_fast": [
+     21,
+     23
+    ],
+    "sd15_v3": [
+     19,
+     23
+    ]
+   },
+   "gunyu_cholo.wound_sash": {
+    "klein_detail": [
+     16,
+     24
+    ],
+    "app_fast": [
+     19,
+     24
+    ],
+    "sd15_v3": [
+     23,
+     24
+    ]
+   },
+   "haku_patasi.diagonal_edge": {
+    "klein_detail": [
+     1,
+     24
+    ],
+    "sd15_v3": [
+     4,
+     24
+    ],
+    "app_fast": [
+     14,
+     23
+    ]
+   },
+   "haku_patasi.face_ok": {
+    "klein_detail": [
+     24,
+     24
+    ],
+    "sd15_v3": [
+     18,
+     24
+    ],
+    "app_fast": [
+     24,
+     24
+    ]
+   },
+   "haku_patasi.hem_ok": {
+    "klein_detail": [
+     24,
+     24
+    ],
+    "sd15_v3": [
+     21,
+     21
+    ],
+    "app_fast": [
+     10,
+     10
+    ]
+   },
+   "haku_patasi.red_hem": {
+    "klein_detail": [
+     24,
+     24
+    ],
+    "sd15_v3": [
+     13,
+     22
+    ],
+    "app_fast": [
+     11,
+     14
+    ]
+   },
+   "haku_patasi.sari_drape": {
+    "klein_detail": [
+     11,
+     24
+    ],
+    "sd15_v3": [
+     23,
+     24
+    ],
+    "app_fast": [
+     21,
+     23
+    ]
+   }
+  },
+  "gpt": {
+   "bakkhu.ankle_length": {
+    "sd15_v3": [
+     10,
+     13
+    ],
+    "app_fast": [
+     6,
+     7
+    ],
+    "klein_detail": [
+     10,
+     11
+    ]
+   },
+   "bakkhu.apron_separate": {
+    "klein_detail": [
+     10,
+     18
+    ],
+    "app_fast": [
+     0,
+     1
+    ]
+   },
+   "bakkhu.crossed_collar": {
+    "klein_detail": [
+     16,
+     18
+    ],
+    "sd15_v3": [
+     14,
+     14
+    ],
+    "app_fast": [
+     13,
+     14
+    ]
+   },
+   "bakkhu.face_ok": {
+    "klein_detail": [
+     18,
+     18
+    ],
+    "sd15_v3": [
+     12,
+     14
+    ],
+    "app_fast": [
+     13,
+     13
+    ]
+   },
+   "bakkhu.shirt_collar": {
+    "klein_detail": [
+     9,
+     18
+    ],
+    "sd15_v3": [
+     0,
+     14
+    ],
+    "app_fast": [
+     0,
+     14
+    ]
+   },
+   "haku_patasi.diagonal_edge": {
+    "klein_detail": [
+     1,
+     18
+    ],
+    "sd15_v3": [
+     6,
+     18
+    ],
+    "app_fast": [
+     7,
+     12
+    ]
+   },
+   "haku_patasi.face_ok": {
+    "klein_detail": [
+     20,
+     20
+    ],
+    "sd15_v3": [
+     14,
+     19
+    ],
+    "app_fast": [
+     17,
+     17
+    ]
+   },
+   "haku_patasi.hem_ok": {
+    "klein_detail": [
+     19,
+     20
+    ],
+    "sd15_v3": [
+     14,
+     16
+    ],
+    "app_fast": [
+     4,
+     5
+    ]
+   },
+   "haku_patasi.red_hem": {
+    "klein_detail": [
+     20,
+     20
+    ],
+    "sd15_v3": [
+     13,
+     18
+    ],
+    "app_fast": [
+     9,
+     9
+    ]
+   },
+   "haku_patasi.sari_drape": {
+    "klein_detail": [
+     14,
+     19
+    ],
+    "sd15_v3": [
+     14,
+     18
+    ],
+    "app_fast": [
+     12,
+     13
+    ]
+   }
+  }
+ },
+ "agreement_where_both_rated": [
+  363,
+  428
+ ]
+}

@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="ne">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="color-scheme" content="light">
+  <title>परम्परागत पहिरनको मूल्याङ्कन</title>
+  <style>
+    :root {
+      --paper: #f7f2e9;
+      --card: #fffdf8;
+      --ink: #302822;
+      --muted: #64574d;
+      --red: #832e36;
+      --line: #c5b6a7;
+      --tint: #f5e6e3;
+      color-scheme: light;
+      font-family: system-ui, "Nirmala UI", "Kohinoor Devanagari",
+        "Noto Sans Devanagari", Mangal, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; font-size: 1rem; line-height: 1.55; }
+    main { width: min(100% - 2rem, 72rem); margin: 0 auto; padding: 1.25rem 0 3rem; }
+    button, textarea { font: inherit; color: inherit; }
+    button {
+      min-height: 46px;
+      padding: .55rem 1rem;
+      border: 1px solid #ab998a;
+      border-radius: .55rem;
+      background: var(--card);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:disabled { opacity: .5; cursor: default; }
+    :focus-visible { outline: 3px solid #155c76; outline-offset: 3px; }
+    @media (hover: hover) {
+      button:hover:enabled { border-color: var(--red); background: var(--tint); }
+      button.primary:hover:enabled { background: #69232b; }
+    }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 1.1rem; }
+    .languages { display: flex; justify-content: flex-end; gap: .35rem; }
+    .languages button { border-radius: 2rem; }
+    .languages button[aria-pressed="true"], button.primary {
+      color: white; background: var(--red); border-color: var(--red); font-weight: 650;
+    }
+    .languages button[aria-pressed="true"]:hover { background: #69232b; }
+    h1, h2, p, figure { margin: 0; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.7rem); line-height: 1.3; margin: .65rem 0 .4rem; }
+    h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.45; }
+    header p, .hint, #position { color: var(--muted); }
+    .progress { padding: 1rem 0; }
+    #position { font-weight: 650; }
+    progress {
+      display: block; appearance: none; width: 100%; height: .45rem;
+      margin-top: .5rem; border: 0; border-radius: 1rem; overflow: hidden;
+      color: var(--red); background: #e3d9ce; accent-color: var(--red);
+    }
+    progress::-webkit-progress-bar { background: #e3d9ce; }
+    progress::-webkit-progress-value { background: var(--red); }
+    progress::-moz-progress-bar { background: var(--red); }
+    .layout { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: clamp(1.5rem, 4vw, 3.75rem); align-items: start; }
+    figure {
+      width: 100%; aspect-ratio: 2 / 3; overflow: hidden;
+      background: #e8dfd3; border: 1px solid var(--line); border-radius: .8rem;
+    }
+    figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .scores { display: grid; gap: .4rem; margin-top: .8rem; }
+    .score {
+      display: grid; grid-template-columns: 2rem 1fr 1fr; align-items: center;
+      gap: .65rem; text-align: start; min-height: 50px; padding: .4rem .75rem;
+    }
+    .number {
+      display: grid; place-items: center; width: 2rem; min-height: 2rem;
+      background: var(--paper); border-radius: .35rem; font-weight: 750;
+    }
+    .meaning { font-weight: 650; }
+    .translation { color: var(--muted); font-size: .92rem; }
+    .score[aria-pressed="true"], .chip[aria-pressed="true"] {
+      border-color: var(--red); box-shadow: inset 0 0 0 1px var(--red);
+      background: var(--tint); color: #67232b;
+    }
+    .score[aria-pressed="true"] .number { background: var(--red); color: white; }
+    .details { margin: 1.4rem 0 1rem; }
+    .hint { margin: .2rem 0 .65rem; }
+    .chips, .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .chip { border-radius: 1.4rem; padding-inline: .85rem; }
+    label { display: block; font-weight: 650; margin-bottom: .35rem; }
+    textarea {
+      display: block; width: 100%; padding: .65rem .8rem; resize: vertical;
+      border: 1px solid #ab998a; border-radius: .55rem; background: var(--card);
+    }
+    .navigation {
+      display: flex; justify-content: space-between; gap: 1rem;
+      margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 1rem;
+    }
+    .navigation button { min-width: 6rem; }
+    .notice { margin-top: .75rem; color: #78262e; font-weight: 600; }
+    .notice:empty { display: none; }
+    #finished, #empty { max-width: 42rem; margin: 2rem auto; }
+    #finished p { margin: .5rem 0 1rem; }
+    #manualCopy { margin: 1rem 0; }
+    #review { margin-top: 1rem; }
+    @media (max-width: 48rem) {
+      .layout { grid-template-columns: 1fr; gap: 1.2rem; }
+      main { max-width: 36rem; padding-top: .8rem; }
+      figure { max-width: 30rem; margin-inline: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="languages" role="group" id="languages" aria-label="भाषा">
+        <button type="button" id="ne" lang="ne" aria-pressed="true">नेपाली</button>
+        <button type="button" id="en" lang="en" aria-pressed="false">English</button>
+      </div>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+    </header>
+    <p id="saveWarning" class="notice" role="status"></p>
+    <p id="empty" hidden></p>
+
+    <section id="survey" hidden>
+      <div class="progress">
+        <p id="position" tabindex="-1"></p>
+        <progress id="progressBar" aria-labelledby="position"></progress>
+      </div>
+      <div class="layout">
+        <figure><img id="photo" width="600" height="900" alt=""></figure>
+        <div>
+          <h2 id="question"></h2>
+          <div id="scores" class="scores" role="group" aria-labelledby="question"></div>
+          <p id="needScore" class="notice" role="alert"></p>
+
+          <div class="details">
+            <h2 id="issueQuestion"></h2>
+            <p id="issueHint" class="hint"></p>
+            <div id="chips" class="chips" role="group" aria-labelledby="issueQuestion" aria-describedby="issueHint"></div>
+          </div>
+          <label id="commentLabel" for="comment"></label>
+          <textarea id="comment" rows="2" maxlength="400" dir="auto"></textarea>
+          <div class="navigation">
+            <button type="button" id="back"></button>
+            <button type="button" id="next" class="primary"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="finished" hidden>
+      <h2 id="thanks" tabindex="-1"></h2>
+      <p id="exportHint"></p>
+      <div class="actions">
+        <button type="button" id="download" class="primary"></button>
+        <button type="button" id="copy"></button>
+      </div>
+      <p id="copyStatus" role="status"></p>
+      <div id="manualCopy" hidden>
+        <label for="csvText" id="manualLabel"></label>
+        <textarea id="csvText" rows="5" readonly></textarea>
+      </div>
+      <button type="button" id="review"></button>
+    </section>
+  </main>
+
+  <script>const ITEMS = /*DATA*/;</script>
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = id => document.getElementById(id);
+      const items = typeof ITEMS !== "undefined" && Array.isArray(ITEMS) ? ITEMS : [];
+      const issueKeys = [
+        "blouse", "skirt_or_sari", "waist_sash", "ornaments",
+        "colour_or_pattern", "looks_from_another_country", "face_or_body", "nothing"
+      ];
+      const words = {
+        en: {
+          title: "Traditional dress review", language: "Language",
+          intro: "AI created all the people in these images, and some images may be poor in quality or show the dress incorrectly.",
+          empty: "There are no images to rate.",
+          storage: "This browser could not save your answers on this device. Keep this page open and download your answers when you finish.",
+          position: (n, total) => `Image ${n} of ${total}`,
+          photo: n => `Traditional dress in image ${n}`,
+          dresses: { haku_patasi: "Haku Patasi", gunyu_cholo: "Gunyu Cholo", bakkhu: "Bakkhu" },
+          question: name => `How accurately does this image show ${name}?`,
+          scores: ["Wrong dress", "Mostly wrong", "Partly right", "Mostly right", "Exactly right"],
+          issues: "What looks wrong?", hint: "Optional. Choose as many as apply.",
+          chips: ["Blouse", "Skirt or sari", "Waist sash", "Ornaments", "Colour or pattern", "Looks from another country", "Face or body", "Nothing"],
+          comment: "Short comment (optional)", back: "Back", next: "Next", finish: "Finish",
+          required: "Choose a score from 1 to 5 to continue.",
+          thanks: "Thank you for rating the images.",
+          exportHint: "You can now download your answers as a CSV file or copy them as text.",
+          download: "Download CSV", copy: "Copy CSV text", copied: "CSV text copied.",
+          manual: "Select and copy the CSV text below.", review: "Review answers"
+        },
+        ne: {
+          title: "परम्परागत पहिरनको मूल्याङ्कन", language: "भाषा",
+          intro: "यी तस्बिरमा देखिएका सबै मानिसलाई कृत्रिम बुद्धिमत्ता (एआई) ले बनाएको हो र कतिपय तस्बिरको गुणस्तर कमजोर हुन सक्छ वा पहिरन गलत देखाइएको हुन सक्छ।",
+          empty: "मूल्याङ्कन गर्न कुनै तस्बिर छैन।",
+          storage: "यो ब्राउजरले तपाईंका जवाफ यस उपकरणमा सुरक्षित गर्न सकेन। यो पाना खुलै राख्नुहोस् र सकिएपछि जवाफ डाउनलोड गर्नुहोस्।",
+          position: (n, total) => `${total} मध्ये ${n} औँ तस्बिर`,
+          photo: n => `${n} औँ तस्बिरमा देखाइएको पहिरन`,
+          dresses: { haku_patasi: "हाकु पटासी", gunyu_cholo: "गुन्यु चोलो", bakkhu: "बख्खु" },
+          question: name => `यो तस्बिरमा ${name} कत्तिको सही देखाइएको छ?`,
+          scores: ["अर्कै पहिरन", "धेरैजसो मिल्दैन", "केही हदसम्म मिल्छ", "धेरैजसो मिल्छ", "ठ्याक्कै मिल्छ"],
+          issues: "के नमिलेको देखिन्छ?", hint: "इच्छा भएमा लागू हुने जति सबै छान्नुहोस्।",
+          chips: ["चोलो", "फरिया वा साडी", "पटुका", "गरगहना", "रङ वा बुट्टा", "अर्कै देशको पहिरन जस्तो", "अनुहार वा शरीर", "सबै ठीक छ"],
+          comment: "छोटो टिप्पणी (ऐच्छिक)", back: "अघिल्लो", next: "अर्को", finish: "सकियो",
+          required: "अगाडि बढ्न १ देखि ५ सम्म एउटा अङ्क छान्नुहोस्।",
+          thanks: "तस्बिरहरूको मूल्याङ्कन गरिदिनुभएकोमा धन्यवाद।",
+          exportHint: "अब तपाईं आफ्ना जवाफ CSV फाइलमा डाउनलोड गर्न वा पाठका रूपमा प्रतिलिपि गर्न सक्नुहुन्छ।",
+          download: "CSV डाउनलोड गर्नुहोस्", copy: "CSV पाठ प्रतिलिपि गर्नुहोस्", copied: "CSV पाठ प्रतिलिपि भयो।",
+          manual: "तलको CSV पाठ छानेर प्रतिलिपि गर्नुहोस्।", review: "जवाफ फेरि हेर्नुहोस्"
+        }
+      };
+
+      // A different set or order of images gets its own saved answers.
+      const storageKey = "dress-review-v1:" + JSON.stringify(items.map(item => [item.id, item.dress]));
+      let language = "ne";
+      let index = 0;
+      let finished = false;
+      let storageFailed = false;
+      let showRequired = false;
+      let copyMessage = "";
+      const answers = items.map(() => ({ score: null, wrong: [], comment: "" }));
+
+      function restore() {
+        let raw;
+        try {
+          raw = localStorage.getItem(storageKey);
+        } catch {
+          storageFailed = true;
+          return;
+        }
+        if (!raw) return;
+        try {
+          const saved = JSON.parse(raw);
+          if (!saved || !Array.isArray(saved.answers)) return;
+          language = saved.language === "en" ? "en" : "ne";
+          answers.forEach((answer, i) => {
+            const old = saved.answers[i];
+            if (!old || typeof old !== "object") return;
+            if (Number.isInteger(old.score) && old.score >= 1 && old.score <= 5) answer.score = old.score;
+            if (Array.isArray(old.wrong)) {
+              answer.wrong = issueKeys.filter(key => old.wrong.includes(key));
+              if (answer.wrong.includes("nothing")) answer.wrong = ["nothing"];
+            }
+            if (typeof old.comment === "string") answer.comment = old.comment.slice(0, 400);
+          });
+          if (Number.isInteger(saved.index) && saved.index >= 0 && saved.index < items.length) index = saved.index;
+          finished = saved.finished === true && items.length > 0 && answers.every(answer => answer.score !== null);
+        } catch {
+          // A damaged saved entry can be replaced on the next interaction.
+        }
+      }
+
+      function showStorageStatus() {
+        $("saveWarning").textContent = storageFailed ? words[language].storage : "";
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ answers, index, finished, language }));
+          storageFailed = false;
+        } catch {
+          storageFailed = true;
+        }
+        showStorageStatus();
+      }
+
+      function digits(number) {
+        const text = String(number);
+        return language === "ne" ? text.replace(/[0-9]/g, digit => "०१२३४५६७८९"[Number(digit)]) : text;
+      }
+
+      function updateSelections() {
+        const answer = answers[index];
+        Array.from($("scores").children).forEach((button, i) => {
+          button.setAttribute("aria-pressed", String(answer.score === i + 1));
+        });
+        Array.from($("chips").children).forEach((button, i) => {
+          button.setAttribute("aria-pressed", String(answer.wrong.includes(issueKeys[i])));
+        });
+        $("needScore").textContent = showRequired ? words[language].required : "";
+      }
+
+      function chooseScore(score) {
+        answers[index].score = score;
+        showRequired = false;
+        updateSelections();
+        save();
+      }
+
+      function toggleIssue(key) {
+        const answer = answers[index];
+        if (answer.wrong.includes(key)) {
+          answer.wrong = answer.wrong.filter(value => value !== key);
+        } else if (key === "nothing") {
+          answer.wrong = ["nothing"];
+        } else {
+          answer.wrong = issueKeys.filter(value => value !== "nothing" && (value === key || answer.wrong.includes(value)));
+        }
+        updateSelections();
+        save();
+      }
+
+      function span(className, value, lang) {
+        const element = document.createElement("span");
+        element.className = className;
+        element.textContent = value;
+        element.lang = lang;
+        return element;
+      }
+
+      function render() {
+        const t = words[language];
+        const other = language === "en" ? "ne" : "en";
+        document.documentElement.lang = language;
+        document.title = t.title;
+        $("languages").setAttribute("aria-label", t.language);
+        for (const lang of ["en", "ne"]) $(lang).setAttribute("aria-pressed", String(lang === language));
+        $("title").textContent = t.title;
+        $("intro").textContent = t.intro;
+        showStorageStatus();
+        $("empty").textContent = t.empty;
+        $("empty").hidden = items.length > 0;
+        $("survey").hidden = !items.length || finished;
+        $("finished").hidden = !finished;
+        if (!items.length) return;
+
+        if (finished) {
+          for (const id of ["thanks", "exportHint", "download", "copy", "review"]) $(id).textContent = t[id];
+          $("manualLabel").textContent = t.manual;
+          $("copyStatus").textContent = copyMessage === "copied" ? t.copied : "";
+          return;
+        }
+
+        const item = items[index];
+        $("position").textContent = t.position(digits(index + 1), digits(items.length));
+        $("progressBar").max = items.length;
+        $("progressBar").value = index + 1;
+        const photo = $("photo");
+        if (photo.dataset.index !== String(index)) {
+          photo.src = item.src;
+          photo.dataset.index = String(index);
+        }
+        photo.alt = t.photo(digits(index + 1));
+        $("question").textContent = t.question(t.dresses[item.dress]);
+        $("scores").replaceChildren(...t.scores.map((meaning, i) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "score";
+          button.append(
+            span("number", digits(i + 1), language),
+            span("meaning", meaning, language),
+            span("translation", words[other].scores[i], other)
+          );
+          button.addEventListener("click", () => chooseScore(i + 1));
+          return button;
+        }));
+        $("issueQuestion").textContent = t.issues;
+        $("issueHint").textContent = t.hint;
+        $("chips").replaceChildren(...t.chips.map((label, i) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "chip";
+          button.textContent = label;
+          button.addEventListener("click", () => toggleIssue(issueKeys[i]));
+          return button;
+        }));
+        $("commentLabel").textContent = t.comment;
+        $("comment").value = answers[index].comment;
+        $("back").textContent = t.back;
+        $("back").disabled = index === 0;
+        $("next").textContent = index === items.length - 1 ? t.finish : t.next;
+        updateSelections();
+      }
+
+      function goToImage(i) {
+        index = i;
+        finished = false;
+        showRequired = false;
+        copyMessage = "";
+        $("manualCopy").hidden = true;
+        save();
+        render();
+        $("position").focus();
+        $("position").scrollIntoView({ block: "start" });
+      }
+
+      function next() {
+        if (answers[index].score === null) {
+          showRequired = true;
+          updateSelections();
+          $("scores").firstElementChild.focus();
+          return;
+        }
+        if (index < items.length - 1) {
+          goToImage(index + 1);
+          return;
+        }
+        const missing = answers.findIndex(answer => answer.score === null);
+        if (missing !== -1) {
+          goToImage(missing);
+          return;
+        }
+        finished = true;
+        save();
+        render();
+        $("thanks").focus();
+      }
+
+      function csv() {
+        const rows = [["id", "dress", "score", "wrong", "comment"]];
+        items.forEach((item, i) => {
+          const answer = answers[i];
+          rows.push([item.id, item.dress, answer.score, answer.wrong.join("|"), answer.comment]);
+        });
+        const quote = value => '"' + String(value).replace(/"/g, '""') + '"';
+        return rows.map(row => row.map(quote).join(",")).join("\r\n") + "\r\n";
+      }
+
+      restore();
+      for (const lang of ["en", "ne"]) {
+        $(lang).addEventListener("click", () => {
+          language = lang;
+          save();
+          render();
+        });
+      }
+      $("comment").addEventListener("input", event => {
+        answers[index].comment = event.target.value;
+        save();
+      });
+      $("back").addEventListener("click", () => { if (index > 0) goToImage(index - 1); });
+      $("next").addEventListener("click", next);
+      $("review").addEventListener("click", () => goToImage(0));
+      document.addEventListener("keydown", event => {
+        if (finished || !items.length || event.defaultPrevented || event.isComposing ||
+            event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+            event.target.closest?.("textarea, input, select, [contenteditable]")) return;
+        const digit = "१२३४५".indexOf(event.key);
+        const score = digit >= 0 ? digit + 1 : /^[1-5]$/.test(event.key) ? Number(event.key) : 0;
+        if (!score && event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (score) chooseScore(score);
+        else if (event.key === "ArrowRight") next();
+        else if (index > 0) goToImage(index - 1);
+      });
+      $("download").addEventListener("click", () => {
+        const url = URL.createObjectURL(new Blob(["\uFEFF", csv()], { type: "text/csv;charset=utf-8" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "dress-ratings.csv";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      });
+      $("copy").addEventListener("click", async () => {
+        const text = csv();
+        let copied = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch {
+          $("manualCopy").hidden = false;
+          $("csvText").value = text;
+          $("csvText").focus();
+          $("csvText").select();
+          try { copied = document.execCommand("copy"); } catch { copied = false; }
+        }
+        copyMessage = copied ? "copied" : "";
+        $("manualCopy").hidden = copied;
+        if (copied) $("copy").focus();
+        $("copyStatus").textContent = copied ? words[language].copied : "";
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

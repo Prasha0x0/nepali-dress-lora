@@ -19,6 +19,7 @@ async function open(width, height, scale) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, bypassCSP: true });
   const page = await context.newPage();
   await page.goto(`${server.origin}/?gl=software&tier=${tier}`);
+  await page.evaluate(() => scrollTo(0, innerHeight * 0.3)); // The other dresses load when the visitor starts to walk.
   await page.waitForFunction(() => document.documentElement.dataset.world === 'ready'
     && document.querySelectorAll('.stage[data-ready]').length === 3, null, { timeout: 300_000 });
   return page;

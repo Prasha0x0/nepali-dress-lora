@@ -260,6 +260,7 @@ export class World {
     void (async () => {
       try {
         await this.loadDress(queue[0]![1]);
+        await this.walked();
         for (const [places, dress] of queue.slice(1)) {
           for (const p of places) await this.loadPlate(p);
           await this.loadDress(dress);
@@ -268,6 +269,19 @@ export class World {
         if (import.meta.env.DEV) console.warn(e);
       }
     })();
+  }
+
+  /** Resolves when the visitor starts to walk. Before that, only the first dress loads. */
+  private walked(): Promise<void> {
+    return new Promise((done) => {
+      const look = () => {
+        if (scrollY < this.h * 0.2) return;
+        removeEventListener('scroll', look);
+        done();
+      };
+      addEventListener('scroll', look, { passive: true });
+      look();
+    });
   }
 
   // ---------- layout and scroll

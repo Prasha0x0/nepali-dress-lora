@@ -87,7 +87,7 @@ export class Dress {
           float edge = 1.0 - smoothstep(0.0, 0.1, uReveal * 1.08 - dn);
           totalEmissiveRadiance += diffuseColor.rgb * edge * step(uReveal, 0.99) * 0.9;
           float rimLit = pow(1.0 - saturate(dot(normalize(vNormal), normalize(vViewPosition))), 2.5);
-          totalEmissiveRadiance += uLitColor * uLit * (0.035 + rimLit * 0.5);`);
+          totalEmissiveRadiance += uLitColor * uLit * (diffuseColor.rgb * 0.22 + rimLit * 0.16);`);
     };
     m.customProgramCacheKey = () => 'dress';
     m.needsUpdate = true;

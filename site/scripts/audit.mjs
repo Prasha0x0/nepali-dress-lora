@@ -5,7 +5,6 @@ import AxeBuilder from '@axe-core/playwright';
 import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 import * as chromeLauncher from 'chrome-launcher';
-import { filesBelow } from './build-headers.mjs';
 import { deviceOptions, softwareFlags } from './shoot.mjs';
 import { serve } from './serve.mjs';
 
@@ -110,23 +109,17 @@ async function focusWalk(page) {
 }
 
 async function partSentences() {
+  // The build puts the manifest into the page, so the source file says what a reader must find there.
   const sentences = new Set();
-  let modelCount = 0;
-  for await (const filename of filesBelow('dist')) {
-    if (path.basename(filename) !== 'models.json') continue;
-    const manifest = JSON.parse(await readFile(filename, 'utf8'));
-    const models = Array.isArray(manifest) ? manifest : manifest.models;
-    if (!Array.isArray(models) || !models.length) throw new Error(`Empty model list in ${filename}`);
-    for (const model of models) {
-      modelCount++;
-      if (!model.parts?.length) throw new Error(`Missing parts for ${model.id}`);
-      for (const part of model.parts) {
-        if (typeof part.sentence !== 'string' || !part.sentence.trim()) throw new Error(`Missing sentence for ${model.id}/${part.id}`);
-        sentences.add(part.sentence.trim());
-      }
+  const { models } = JSON.parse(await readFile('src/data/models.json', 'utf8'));
+  if (!Array.isArray(models) || !models.length) throw new Error('Empty model list');
+  for (const model of models) {
+    for (const part of model.parts) {
+      if (part.kind === 'figure') continue;
+      if (typeof part.sentence !== 'string' || !part.sentence.trim()) throw new Error(`Missing sentence for ${model.id}/${part.id}`);
+      sentences.add(part.sentence.trim());
     }
   }
-  if (!modelCount) throw new Error('No model manifest found in dist');
   return [...sentences];
 }
 

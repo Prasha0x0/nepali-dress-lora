@@ -72,7 +72,7 @@ const groups = languages.map(lang => ({
                 aria-labelledby={`noise-dress-${index}`}>
                 <figure class="noise-stage js-only">
                   <div class="noise-mount">
-                    <img data-main width={run.width} height={run.height}
+                    <img data-main loading="lazy" width={run.width} height={run.height}
                       alt={`Decoded starting noise for ${run.dress}`} decoding="async" />
                   </div>
                   <figcaption data-caption class="small"></figcaption>

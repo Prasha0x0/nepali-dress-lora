@@ -253,6 +253,7 @@
 }
 
 .stage .btn.tiny {
+  transition: none;
   min-width: 44px;
   min-height: 44px;
   padding: 7px 10px;

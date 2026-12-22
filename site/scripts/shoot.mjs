@@ -104,6 +104,7 @@ async function main() {
             }
             await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
             if (route === '/') {
+              await page.evaluate(() => scrollTo(0, innerHeight * 0.3)); // The other dresses load when the visitor starts to walk.
               await page.waitForFunction(() => document.documentElement.dataset.world === 'ready'
                 && document.querySelectorAll('.stage[data-ready]').length === 3, null, { timeout: 240_000 });
             }

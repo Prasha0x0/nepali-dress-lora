@@ -1,13 +1,13 @@
-// node check_light.mjs <modelsDir> <outDir> <id...> : light each figure as the site does and measure the skin of the cheeks and the hands
+// node check_light.mjs <modelsDir> <outDir> <id...> : light each figure like its place on the site and print the rendered colour of the cheeks, the brow and the chin
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright'; import { serve } from './serve.mjs'; import sharp from 'sharp';
 const [dir, out, ...ids] = process.argv.slice(2);
 const nm = process.env.NODE_MODULES ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'node_modules');
 // the light of the places of the site (places.ts)
 const RIG = {
-  courtyard: { sky: '#b0a8c0', ground: '#5a3222', hemi: 1.15, key: '#ffe6c8', keyFrom: [-2.6, 3.0, 3.2], keyPower: 3.4, rim: '#a9b4ff', rimFrom: [2.8, 3.2, -2.6], rimPower: 3.4, fill: '#e8dcdc', fillPower: 1.1, env: 0.55, exposure: 1.08 },
-  terraces: { sky: '#cfe5f5', ground: '#8a8a52', hemi: 1.5, key: '#fff0d2', keyFrom: [-3.4, 3.6, 2.4], keyPower: 3.3, rim: '#fff7e4', rimFrom: [2.6, 2.8, -3], rimPower: 2.2, fill: '#dfeeff', fillPower: 0.5, env: 0.8, exposure: 1.0 },
-  highland: { sky: '#9fb8ee', ground: '#a9bbe0', hemi: 1.55, key: '#ffe0c0', keyFrom: [-2.8, 2.6, 3.4], keyPower: 2.4, rim: '#b9d0ff', rimFrom: [2.8, 3.4, -2.6], rimPower: 3.2, fill: '#cddcff', fillPower: 0.6, env: 0.7, exposure: 1.06 },
+  courtyard: { sky: '#b0a8c0', ground: '#5a3222', hemi: 1.15, key: '#ffe6c8', keyFrom: [-2.6, 3.0, 3.2], keyPower: 3.4, rim: '#a9b4ff', rimFrom: [2.8, 3.2, -2.6], rimPower: 3.4, fill: '#e8dcdc', fillPower: 1.1, soft: '#ffdfc0', softPower: 0.5, env: 0.55, exposure: 1.08 },
+  terraces: { sky: '#cfe5f5', ground: '#8a8a52', hemi: 1.5, key: '#fff0d2', keyFrom: [-3.4, 3.6, 2.4], keyPower: 3.3, rim: '#fff7e4', rimFrom: [2.6, 2.8, -3], rimPower: 2.2, fill: '#dfeeff', fillPower: 0.5, soft: '#fff0de', softPower: 0.25, env: 0.8, exposure: 1.0 },
+  highland: { sky: '#9fb8ee', ground: '#a9bbe0', hemi: 1.55, key: '#ffe0c0', keyFrom: [-2.8, 2.6, 3.4], keyPower: 2.4, rim: '#b9d0ff', rimFrom: [2.8, 3.4, -2.6], rimPower: 3.2, fill: '#cddcff', fillPower: 0.6, soft: '#ffdfc4', softPower: 0.5, env: 0.7, exposure: 1.06 },
 };
 if (process.env.RIG) for (const [k, v] of Object.entries(JSON.parse(process.env.RIG))) Object.assign(RIG[k], v);
 const PLACE = { 'haku-patasi': 'courtyard', 'gunyu-cholo': 'terraces', bakkhu: 'highland' };
@@ -23,7 +23,7 @@ window.go=async(f,l)=>{ const s=new T.Scene(); s.background=C('#4a4550');
  s.environment=new T.PMREMGenerator(r).fromScene(S,.02).texture; s.environmentIntensity=l.env; r.toneMappingExposure=l.exposure;
  s.add(new T.HemisphereLight(C(l.sky),C(l.ground),l.hemi),new T.AmbientLight(C(l.fill),l.fillPower));
  const k=new T.DirectionalLight(C(l.key),l.keyPower); k.position.copy(V(l.keyFrom)); k.target.position.set(0,.8,0); k.castShadow=true; k.shadow.mapSize.set(2048,2048); Object.assign(k.shadow.camera,{left:-1.2,right:1.2,top:1.4,bottom:-1.4,near:.5,far:9}); k.shadow.bias=-.0006; k.shadow.normalBias=.012; k.shadow.radius=5;
- const m=new T.DirectionalLight(C(l.rim),l.rimPower); m.position.copy(V(l.rimFrom)); m.target.position.set(0,1,0); s.add(k,k.target,m,m.target);
+ const m=new T.DirectionalLight(C(l.rim),l.rimPower); m.position.copy(V(l.rimFrom)); m.target.position.set(0,1,0); const w=new T.DirectionalLight(C(l.soft),l.softPower); w.position.set(-1.1,1.9,4); w.target.position.set(0,1.25,0); s.add(k,k.target,m,m.target,w,w.target);
  const g=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/m/'+f)).scene; g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true}); s.add(g); g.updateMatrixWorld(true);
  cam.position.set(0,1.42,1.5); cam.lookAt(0,1.36,0); cam.updateMatrixWorld(true); r.render(s,cam);
  const R=new T.Raycaster(), pts=[]; const own=o=>{while(o){if(o.name==='mannequin')return true;o=o.parent}return false};
@@ -32,12 +32,13 @@ window.go=async(f,l)=>{ const s=new T.Scene(); s.background=C('#4a4550');
 </script>`;
 const srv = await serve(page0, { '/nm/': nm, '/m/': dir });
 const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const pg = await br.newPage({ viewport: { width: 720, height: 720 } }); pg.on('pageerror', e => console.log('PAGE ERROR', String(e).slice(0, 300)));
+const pg = await br.newPage({ viewport: { width: 720, height: 720 } }); pg.on('pageerror', e => { console.log('PAGE ERROR', String(e).slice(0, 300)); process.exitCode = 1; });
 await pg.goto(srv.url); await pg.waitForFunction('window.ready');
 const lin = c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 fs.mkdirSync(out, { recursive: true });
 for (const id of ids) {
   const pl = PLACE[id], pts = await pg.evaluate(([f, l]) => window.go(f, l), [id + '.glb', RIG[pl]]);
+  if (pts.length !== 4) throw new Error(`${id}: only ${pts.length} of 4 points hit the skin: ${pts.map(p => p[0]).join(', ')}`);
   const png = await pg.screenshot(); await sharp(png).jpeg({ quality: 88 }).toFile(path.join(out, `light_${id}.jpg`));
   const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   for (const [n, x, y] of pts) {

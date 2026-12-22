@@ -12,10 +12,16 @@ Which setup draws Haku Patasi, Gunyu Cholo and Bakkhu most correctly from prompt
 |---|---|
 | `app_fast` | The present app (commit 02732d5): SD 1.5 + v2 LoRA + Hyper-SD, 8 steps, with the app's own prompt steps (translation, dress words, negative prompt), 512x768 |
 | `sd15_v3` | The same app path with the v3 LoRA (only if v3 is trained) |
-| `klein_detail` | FLUX.2 klein 4B, 4 steps, no training, prompt plus the fixed garment description (`training/dress_text.py`) |
+| `klein_detail` | FLUX.2 klein 4B, 4 steps, no training, prompt plus the fixed garment description (look `final` in `training/details.json`), 640x960. Nepali and mixed prompts are translated first (the glossary of the app, then NLLB-200 1.3B; `training/to_english.py`) |
 | `klein_lora` | The same as `klein_detail`, plus the chosen v3 LoRA |
 
 A setup that needs reference photos can be added as a report-only row. It does not take part in the decision.
+
+## Changes before the first test image
+
+- 11:22 UTC: a rating batch has one dress and one reference sheet.
+- 12:00 UTC: the present app is commit 02732d5.
+- 12:35 UTC: the description text and the translation step of the klein setups are named, after two tests on the development prompts (`dev/`).
 
 ## Prompts and seeds
 

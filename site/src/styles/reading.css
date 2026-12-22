@@ -210,6 +210,9 @@
 }
 
 @media (max-width: 640px) {
+  .benchmark-table:not(.final-table) th:nth-child(1) { width: 28%; }
+  .benchmark-table:not(.final-table) th:nth-child(2) { width: 18%; }
+  .benchmark-table:not(.final-table) th:nth-child(3) { width: 27%; }
   .score-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .score-table, .score-table tbody { display: block; }
   .score-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding-block: 12px; border-bottom: 1px solid var(--border); }

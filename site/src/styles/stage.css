@@ -400,6 +400,12 @@ html[data-flat] .closeup {
   }
 }
 
+@media (max-width: 899.98px), (max-height: 520px) {
+  .stage-scroll::after {
+    height: 30px;
+  }
+}
+
 /* On a phone each group is one row that moves sideways. */
 @media (max-width: 899.98px), (max-height: 520px) {
   html.js .stage-chips {
@@ -574,7 +580,19 @@ html:not(.js) .stage .plate {
   margin-inline: auto;
 }
 
+/* The figure of the poster stays in view next to the text. */
+@media (min-width: 900px) {
+  html:not(.js) .stage .plate {
+    width: 44%;
+    margin-inline: auto 0;
+  }
+
+  html:not(.js) .stage[data-dress='gunyu-cholo'] .plate {
+    margin-inline: 0 auto;
+  }
+}
+
 /* Leave room for the path rule at the right edge. */
 @media (min-width: 1100px) {
-  html.js .stage:not([data-dress='gunyu-cholo']) { padding-inline-end: calc(var(--gutter) + 26px); }
+  html:is(.js, :not(.js)) .stage:not([data-dress='gunyu-cholo']) { padding-inline-end: calc(var(--gutter) + 26px); }
 }

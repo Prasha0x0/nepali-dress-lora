@@ -1119,5 +1119,4 @@ def finish(key, views=None, res=(640, 960), samples=40, previews=True):
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, key + ".blend"), compress=True)
     if previews:
         views = views or [dict(az=0), dict(az=-38), dict(az=150), dict(az=-14, target=(0, 0, 1.30), dist=1.75)]
-        ps = turn(f"/tmp/{key}", views, res=res, samples=samples)
-        sheet(ps, os.path.join(out, key + "_sheet.jpg"))
+        turn(views, os.path.join(out, key + "_sheet.jpg"), res=res, samples=samples)

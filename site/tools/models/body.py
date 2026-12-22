@@ -3,6 +3,7 @@
 The face sets of the base mesh are the body segments. A one-hot mask of each segment,
 smoothed over the mesh graph, gives the skin weights. No armature is necessary.
 """
+import hashlib
 from common import *
 
 # segment -> face set ids (left side = +X). Right side ids are found by mirroring.
@@ -127,6 +128,9 @@ def smooth_field(f, e, deg, it, lam=0.5):
 
 def load():
     reset()
+    with open(HBM, "rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != HBM_SHA256:
+            raise RuntimeError(f"{HBM} is not the file of the Human Base Meshes bundle 1.4.1")
     with bpy.data.libraries.load(HBM) as (a, b):
         b.objects = [n for n in a.objects if n.startswith("GEO-body_female_realistic")]
     o = [x for x in b.objects if x.name == "GEO-body_female_realistic"][0]
@@ -342,5 +346,4 @@ if __name__ == "__main__":
     for k in ("uarm.L", "farm.L", "hand.L", "head", "thigh.L", "shin.L", "foot.L"):
         print("J", k, info["joints"][k].round(3))
     o.data.materials.append(simple_mat("clay", (0.42, 0.22, 0.14), 0.62))
-    ps = turn("/tmp/b", [dict(az=0), dict(az=60), dict(az=0, target=(0, -.05, 1.5), dist=1.1), dict(az=50, target=(0, -.05, 1.5), dist=1.1)], res=(480, 720), samples=24)
-    sheet(ps, os.path.join(WORK, "body1.jpg"))
+    turn([dict(az=0), dict(az=60), dict(az=0, target=(0, -.05, 1.5), dist=1.1), dict(az=50, target=(0, -.05, 1.5), dist=1.1)], os.path.join(WORK, "body1.jpg"), res=(480, 720), samples=24)

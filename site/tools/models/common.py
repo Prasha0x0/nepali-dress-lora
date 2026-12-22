@@ -1,5 +1,5 @@
 """Shared Blender helpers. Blender axes: Z up, the figure looks to -Y, X is the wearer's left."""
-import bpy, os, sys, math
+import bpy, os, sys, math, tempfile
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
@@ -7,6 +7,7 @@ from mathutils.bvhtree import BVHTree
 ROOT = os.environ.get("NDL_ROOT", os.path.expanduser("~/work/nepali-dress"))
 WORK = os.path.join(ROOT, "3d")
 HBM = os.path.join(ROOT, "tools/hbm/human-base-meshes-bundle-v1.4.1/human_base_meshes_bundle.blend")
+HBM_SHA256 = "3c121505651140ceb4d69fd1d8923f7788ffadd81672f5be14845a5f2c75c137"
 
 
 def args():
@@ -176,18 +177,23 @@ def render(path):
     sc = bpy.context.scene
     sc.render.image_settings.file_format = "JPEG" if path.endswith("jpg") else "PNG"
     sc.render.image_settings.quality = 90
+    # no file path, date or host name in the metadata of the picture
+    for k in dir(sc.render):
+        if k.startswith("use_stamp"):
+            setattr(sc.render, k, False)
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
 
 
-def turn(prefix, views, **kw):
+def turn(views, path, **kw):
+    """Render the views and join them to one contact sheet."""
     out = []
-    for i, v in enumerate(views):
-        studio(**{**kw, **v})
-        p = f"{prefix}_{i}.jpg"
-        render(p)
-        out.append(p)
-    return out
+    with tempfile.TemporaryDirectory() as tmp:
+        for i, v in enumerate(views):
+            studio(**{**kw, **v})
+            out.append(os.path.join(tmp, f"{i}.jpg"))
+            render(out[-1])
+        sheet(out, path)
 
 
 def sheet(paths, out, cols=None, h=900):

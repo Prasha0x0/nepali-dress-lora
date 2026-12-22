@@ -70,5 +70,5 @@ The models use `EXT_meshopt_compression`, `KHR_mesh_quantization`, `KHR_texture_
 ## Licences
 
 - The mannequin uses `GEO-body_female_realistic` from Blender Studio's Human Base Meshes 1.4.1. The base mesh has a CC0 licence. The scripts change its pose, face and hands.
-- The Gunyu Cholo and Bakkhu figures use median skin colours measured in their reference photos. Because the Haku Patasi photos have warm lighting, that figure uses the brightness from its own photos and the hue from the other two figures. The files contain no photos or faces from those photos.
+- For Gunyu Cholo and Bakkhu, I measured the median cheek colour and the median hand colour in each dress’s reference photos, leaving out shadows and highlights. I averaged the two colours for each figure. The warm light in the Haku Patasi photos gave the skin a pink cast, so I used the hue from the other two figures and set the luminance to 0.44, between the hand measurement of 0.40 and the cheek measurement of 0.53. The model files contain no reference photos or faces copied from them.
 - The garments, ornaments, textures, texts and pictures are original work of this repository. No photo was copied into a texture.

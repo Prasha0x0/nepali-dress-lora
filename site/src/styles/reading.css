@@ -239,7 +239,7 @@
   .final-table, .final-table caption, .final-table tbody { display: block; }
   .final-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .final-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--border); }
-  .final-table tr th:first-child { grid-column: 1 / -1; width: auto; }
+  .final-table tr th:first-child, .round2-table td:last-child { grid-column: 1 / -1; width: auto; }
   .final-table th, .final-table td { padding: 0; border: 0; }
   .final-table td::before { content: attr(data-label); display: block; color: var(--muted); }
 }

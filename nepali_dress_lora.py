@@ -1410,7 +1410,7 @@ GPU_LOCK = threading.Lock()                           # one pipeline: one image 
 # Without a GPU it is too slow, and NLLB-200 600M translates the Devanagari words on the CPU. The main branch of NLLB has
 # only pytorch_model.bin, so this is Hugging Face's pinned safetensors conversion (PR 45, by SFconvertbot).
 TRANSLATOR_REPO, TRANSLATOR_REVISION = (
-    ("HFprasha/nepali-prompt-translator", "main") if DEVICE == "cuda"
+    ("HFprasha/nepali-prompt-translator", "f116a7b10c8f4e51f79c34676ac3356b918abab7") if DEVICE == "cuda"
     else ("facebook/nllb-200-distilled-600M", "a3e77be725cf30383f1faeb8d2f0b0ea98ac554e"))
 translator_ready, translator_error = threading.Event(), []
 

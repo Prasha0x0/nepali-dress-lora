@@ -412,6 +412,11 @@
   min-width: 3rem;
 }
 
+/* On a phone, the small pictures come directly below the slider that they belong to. */
+.noise[data-ready] .noise-klein {
+  grid-template-areas: "stage" "controls" "strip" "notes";
+}
+
 .noise[data-ready] .noise-klein .noise-strip {
   flex-wrap: nowrap;
 }

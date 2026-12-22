@@ -133,7 +133,10 @@ def main():
     MT.flush(bpy.data.objects["mannequin"])
     order = [k for k in CT.PARTS[KEY] if k in bpy.data.objects]
     miss = [o.name for o in bpy.data.objects if o.type == "MESH" and o.name not in CT.PARTS[KEY]]
-    print("order", order, "not in the catalog:", miss, "not built:", [k for k in CT.PARTS[KEY] if k not in bpy.data.objects])
+    print("order", order, "not in the catalog:", miss)
+    lost = [k for k in CT.PARTS[KEY] if k not in order or not len(bpy.data.objects[k].data.polygons)]
+    if lost:
+        raise RuntimeError(f"{KEY}: parts of the catalog that are not in the Blender file, or that are empty: {lost}")
     objs = [bpy.data.objects[k] for k in order]
     write_glb(objs, os.path.join(OUT, KEY + ".raw.glb"), lambda n: KEEP.get(n, (1, 1))[0])
     write_glb(objs, os.path.join(OUT, KEY + "-lite.raw.glb"), lambda n: KEEP.get(n, (1, CT.LITE.get(n, LITE_DEFAULT)))[1])

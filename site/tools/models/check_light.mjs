@@ -1,6 +1,6 @@
 // node check_light.mjs <modelsDir> <outDir> <id...> : light each figure as the site does and measure the skin of the cheeks and the hands
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright'; import sharp from 'sharp';
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright'; import { serve } from './serve.mjs'; import sharp from 'sharp';
 const [dir, out, ...ids] = process.argv.slice(2);
 const nm = process.env.NODE_MODULES ?? path.join(path.dirname(fileURLToPath(import.meta.url)), 'node_modules');
 // the light of the places of the site (places.ts)
@@ -11,7 +11,7 @@ const RIG = {
 };
 if (process.env.RIG) for (const [k, v] of Object.entries(JSON.parse(process.env.RIG))) Object.assign(RIG[k], v);
 const PLACE = { 'haku-patasi': 'courtyard', 'gunyu-cholo': 'terraces', bakkhu: 'highland' };
-const page0 = `<!doctype html><meta charset=utf8><style>body{margin:0}</style><script type=importmap>{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/"}}</script>
+const page0 = `<!doctype html><meta charset=utf8><link rel=icon href="data:,"><style>body{margin:0}</style><script type=importmap>{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/"}}</script>
 <script type=module>
 import * as T from 'three'; import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'; import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); r.toneMapping=T.NeutralToneMapping; r.shadowMap.enabled=true; r.shadowMap.type=T.PCFShadowMap; document.body.append(r.domElement);
@@ -30,12 +30,10 @@ window.go=async(f,l)=>{ const s=new T.Scene(); s.background=C('#4a4550');
  for(const [n,x,y] of [['cheekR',-.036,1.492],['cheekL',.036,1.492],['brow',0,1.575],['chin',.0,1.435]]){ R.set(new T.Vector3(x,y,1),new T.Vector3(0,0,-1)); const h=R.intersectObject(g,true)[0]; if(h&&own(h.object)){const q=h.point.clone().project(cam); pts.push([n,(q.x+1)/2*innerWidth,(1-q.y)/2*innerHeight,h.point.z])} }
  return pts; }; window.ready=1;
 </script>`;
-const types = { '.js': 'text/javascript' };
-const srv = http.createServer((q, a) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = u.startsWith('/nm/') ? path.join(nm, u.slice(4)) : u.startsWith('/m/') ? path.join(dir, u.slice(3)) : null; if (!f) { a.setHeader('content-type', 'text/html'); return a.end(page0); } if (!fs.existsSync(f)) { a.statusCode = 404; return a.end(); } a.setHeader('content-type', types[path.extname(f)] ?? 'application/octet-stream'); fs.createReadStream(f).pipe(a); });
-await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const srv = await serve(page0, { '/nm/': nm, '/m/': dir });
 const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const pg = await br.newPage({ viewport: { width: 720, height: 720 } }); pg.on('pageerror', e => console.log('PAGE ERROR', String(e).slice(0, 300)));
-await pg.goto(`http://127.0.0.1:${srv.address().port}/`); await pg.waitForFunction('window.ready');
+await pg.goto(srv.url); await pg.waitForFunction('window.ready');
 const lin = c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 fs.mkdirSync(out, { recursive: true });
 for (const id of ids) {

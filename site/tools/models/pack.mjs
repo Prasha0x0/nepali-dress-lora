@@ -13,6 +13,8 @@ const MATS = JSON.parse(fs.readFileSync(path.join(build, 'materials.json'), 'utf
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder });
 
+const PARTS = JSON.parse(fs.readFileSync(path.join(build, id + '.parts.json'), 'utf8'));
+
 async function one(lite) {
   const name = id + (lite ? '-lite' : '');
   const doc = await io.read(path.join(build, name + '.raw.glb'));
@@ -75,23 +77,26 @@ async function one(lite) {
   }
   await doc.transform(dedup(), prune({ keepAttributes: true, keepLeaves: true }), weld());
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10, quantizeTexcoord: 14, quantizeColor: 8 }));
-  const file = path.join(out, name + '.glb');
-  await io.write(file, doc);
-  const bytes = fs.readFileSync(file);
-  const rep = await validator.validateBytes(new Uint8Array(bytes), { maxIssues: 50 });
+  const solid = new Set(root.listNodes().filter(n => n.getMesh()?.listPrimitives().some(p => p.getIndices()?.getCount() > 0)).map(n => n.getName()));
+  const lost = PARTS.parts.map(p => p.node).filter(n => !solid.has(n));
+  if (lost.length) throw new Error(`${name}: parts without geometry: ${lost.join(', ')}`);
+  const bytes = await io.writeBinary(doc);
+  const rep = await validator.validateBytes(bytes, { maxIssues: 50 });
   let tris = 0; for (const m of root.listMeshes()) for (const p of m.listPrimitives()) tris += (p.getIndices()?.getCount() ?? p.getAttribute('POSITION').getCount()) / 3;
   const texBytes = root.listTextures().reduce((a, t) => a + t.getImage().byteLength, 0);
   const codes = {}; for (const m of rep.issues.messages) codes[m.code] = (codes[m.code] ?? 0) + 1;
   console.log(name, 'bytes', bytes.length, 'textures', texBytes, root.listTextures().length, 'tris', tris, 'draws', root.listMeshes().reduce((a, m) => a + m.listPrimitives().length, 0), 'validator', JSON.stringify({ e: rep.issues.numErrors, w: rep.issues.numWarnings, i: rep.issues.numInfos, codes }));
-  return { file: name + '.glb', bytes: bytes.length, triangles: tris, validator: { errors: rep.issues.numErrors, warnings: rep.issues.numWarnings } };
+  if (rep.issues.numErrors) throw new Error(`${name}: ${rep.issues.numErrors} glTF errors: ${JSON.stringify(rep.issues.messages.filter(m => m.severity === 0).slice(0, 5))}`);
+  return { data: bytes, file: name + '.glb', bytes: bytes.length, triangles: tris, validator: { errors: rep.issues.numErrors, warnings: rep.issues.numWarnings } };
 }
 fs.mkdirSync(out, { recursive: true });
 const desktop = await one(false), lite = await one(true);
+// both files are good: now replace the old ones
+for (const x of [desktop, lite]) { const f = path.join(out, x.file); fs.writeFileSync(f + '.tmp', x.data); fs.renameSync(f + '.tmp', f); delete x.data; }
 fs.copyFileSync(path.join(build, id + '-points.bin'), path.join(out, id + '-points.bin'));
-const parts = JSON.parse(fs.readFileSync(path.join(build, id + '.parts.json'), 'utf8'));
 const mj = path.join(out, 'models.json');
 const all = fs.existsSync(mj) ? JSON.parse(fs.readFileSync(mj, 'utf8')) : { version: 1, units: 'm', up: '+Y', front: '+Z', compression: 'EXT_meshopt_compression, KHR_mesh_quantization', textures: 'WebP', models: [] };
-const { parts: P, ...rest } = parts;
+const { parts: P, ...rest } = PARTS;
 const entry = { ...rest, glb: desktop.file, lite: lite.file, points: id + '-points.bin', files: { desktop, lite, points: { bytes: fs.statSync(path.join(out, id + '-points.bin')).size, stride: 12 } }, posters: fs.existsSync(out) ? fs.readdirSync(out).filter(f => f.startsWith(id + '_') && /\.(jpg|webp|avif)$/.test(f)).sort() : [], parts: P };
 all.models = all.models.filter(m => m.id !== id); all.models.push(entry);
 all.models.sort((a, b) => ['haku-patasi', 'gunyu-cholo', 'bakkhu'].indexOf(a.id) - ['haku-patasi', 'gunyu-cholo', 'bakkhu'].indexOf(b.id));

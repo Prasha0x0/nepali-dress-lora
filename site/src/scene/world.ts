@@ -1,0 +1,556 @@
+// The director. One fixed canvas behind the page. The scroll position decides the place, the light, the camera,
+// how far the reverse diffusion of the points is, and the woven cloth between two places.
+import {
+  ACESFilmicToneMapping, AmbientLight, BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping,
+  PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry, SRGBColorSpace, TextureLoader,
+  Vector2, Vector3, WebGLRenderer, type Texture, type WebGLRenderTarget,
+} from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { artUrl, cloudUrl, depthUrl, model, modelUrl } from './assets';
+import { Backdrop, preparePlate, type Plate } from './backdrop';
+import { Dress } from './dress';
+import { Flurry } from './flurry';
+import { cloneRig, mixRig, PLACES, type Place } from './places';
+import { ThreadCloud } from './points';
+import { createHighland } from './props/highland';
+import { createPlinth } from './props/plinth';
+import { createTerrace } from './props/terrace';
+import { createNewarWindow } from './props/window';
+import type { DressId, LightRig, PlaceId, Tier } from './types';
+import { WeaveTransition } from './weave';
+
+const FOV = 28;
+const TAN = Math.tan((FOV * Math.PI) / 360);
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = (a: number, b: number, v: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const damp = (dt: number, k: number) => 1 - Math.exp(-dt * k);
+
+export type ActId = 'opening' | 'haku' | 'walk1' | 'gunyu' | 'walk2' | 'bakkhu';
+export const ACTS: ActId[] = ['opening', 'haku', 'walk1', 'gunyu', 'walk2', 'bakkhu'];
+const DRESS_OF: Partial<Record<ActId, DressId>> = { opening: 'haku-patasi', haku: 'haku-patasi', gunyu: 'gunyu-cholo', bakkhu: 'bakkhu' };
+export const DRESSES: DressId[] = ['haku-patasi', 'gunyu-cholo', 'bakkhu'];
+
+interface ActState { el: HTMLElement; enter: number; q: number; top: number; height: number }
+interface View { yaw: number; yawTo: number; pitch: number; pitchTo: number; zoom: number; zoomTo: number; focus: Vector3; focusTo: Vector3 }
+interface Slot { dress?: Dress; cloud?: ThreadCloud; loading?: Promise<void>; view: View; override: number | null; replay: number }
+interface SetPiece { group: Group; update?(t: number, wind: number): void; dispose(): void }
+
+export interface HotspotView { id: string; x: number; y: number; front: boolean }
+export interface WorldEvents {
+  frame?(dress: DressId, spots: HotspotView[], form: number, live: boolean): void;
+  ready?(dress: DressId): void;
+}
+
+const newView = (): View => ({ yaw: 0.28, yawTo: 0.28, pitch: 0.05, pitchTo: 0.05, zoom: 1, zoomTo: 1, focus: new Vector3(0, 0.9, 0), focusTo: new Vector3(0, 0.9, 0) });
+
+export class World {
+  readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly overlay = new Scene();
+  private readonly camera = new PerspectiveCamera(FOV, 1, 0.08, 80);
+  private readonly backdrop: Backdrop;
+  private readonly flurry: Flurry;
+  private readonly weave: WeaveTransition;
+  private readonly hemi = new HemisphereLight();
+  private readonly key = new DirectionalLight();
+  private readonly rim = new DirectionalLight();
+  private readonly fill = new AmbientLight();
+  private readonly fog = new Fog('#000', 8, 30);
+  private readonly rig: LightRig = cloneRig(PLACES.courtyard.light);
+  private readonly veil = new Color();
+  private readonly plates = new Map<PlaceId, Plate>();
+  private readonly plateJobs = new Map<PlaceId, Promise<void>>();
+  private readonly envs = new Map<PlaceId, WebGLRenderTarget>();
+  private readonly pieces = new Map<PlaceId, SetPiece[]>();
+  private readonly slots = new Map<DressId, Slot>();
+  private readonly acts = new Map<ActId, ActState>();
+  private readonly stageRect = new Map<DressId, { cx: number; cy: number; h: number }>();
+  private readonly shadowCatcher: Mesh;
+  private readonly pointer = new Vector2();
+  private readonly pointerTo = new Vector2();
+  private readonly gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  private readonly tex = new TextureLoader();
+  private window?: ReturnType<typeof createNewarWindow>;
+  private w = 1;
+  private h = 1;
+  private dpr = 1;
+  private time = 0;
+  private last = 0;
+  private raf = 0;
+  private running = false;
+  private dirty = 3;
+  private slow = 0;
+  private samples: number[] = [];
+  private covered = false;
+  private disposed = false;
+  still = false;
+  private readonly tmp = new Vector3();
+
+  constructor(readonly host: HTMLElement, canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, readonly tier: Tier, private readonly on: WorldEvents) {
+    const r = (this.renderer = new WebGLRenderer({ canvas, context: gl, antialias: tier.antialias, alpha: false }));
+    r.debug.checkShaderErrors = import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
+    r.autoClear = false;
+    r.outputColorSpace = SRGBColorSpace;
+    r.toneMapping = NeutralToneMapping;
+    void ACESFilmicToneMapping;
+    if (tier.shadows) { r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; }
+    this.dpr = Math.min(devicePixelRatio || 1, tier.dpr);
+
+    this.backdrop = new Backdrop(tier.detail);
+    this.flurry = new Flurry([260, 700, 1400][tier.detail]!);
+    this.weave = new WeaveTransition(tier.detail);
+    this.overlay.add(this.weave.mesh);
+    this.scene.fog = this.fog;
+    this.scene.add(this.hemi, this.key, this.key.target, this.rim, this.rim.target, this.fill, this.flurry.object);
+    this.key.target.position.set(0, 0.8, 0);
+    this.rim.target.position.set(0, 1, 0);
+    if (tier.shadows) {
+      this.key.castShadow = true;
+      this.key.shadow.mapSize.set(1024, 1024);
+      this.key.shadow.radius = 5;
+      this.key.shadow.bias = -0.0006;
+      this.key.shadow.normalBias = 0.012;
+      const s = this.key.shadow.camera;
+      s.left = -1.5; s.right = 1.5; s.top = 1.6; s.bottom = -1.5; s.near = 0.5; s.far = 9;
+    }
+    this.shadowCatcher = new Mesh(new PlaneGeometry(9, 9), tier.shadows ? new ShadowMaterial({ opacity: 0.34, color: '#0c0a16', fog: false }) : this.blobMaterial());
+    this.shadowCatcher.rotation.x = -Math.PI / 2;
+    this.shadowCatcher.position.y = 0.004;
+    this.shadowCatcher.receiveShadow = true;
+    this.scene.add(this.shadowCatcher);
+
+    for (const id of DRESSES) this.slots.set(id, { view: newView(), override: null, replay: -1 });
+    for (const id of ACTS) {
+      const el = document.querySelector<HTMLElement>(`[data-act="${id}"]`);
+      if (el) this.acts.set(id, { el, enter: 0, q: 0, top: 0, height: 1 });
+    }
+    this.resize();
+    const ro = new ResizeObserver(() => this.resize());
+    ro.observe(document.body);
+    addEventListener('resize', () => this.resize());
+    addEventListener('scroll', () => this.wake(), { passive: true });
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      this.pointerTo.set((e.clientX / this.w) * 2 - 1, (e.clientY / this.h) * 2 - 1);
+      this.wake();
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.wake()));
+  }
+
+  private blobMaterial(): ShaderMaterial {
+    return new ShaderMaterial({
+      transparent: true, depthWrite: false, toneMapped: false, uniforms: { uA: { value: 1 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying vec2 vUv; uniform float uA; void main(){ float d = length((vUv - 0.5) * vec2(9.0, 11.0)); gl_FragColor = vec4(0.05, 0.04, 0.09, 0.5 * uA * (1.0 - smoothstep(0.1, 0.95, d))); }',
+    });
+  }
+
+  // ---------- loading
+
+  private async loadPlate(id: PlaceId): Promise<void> {
+    if (!this.plateJobs.has(id)) {
+      this.plateJobs.set(id, (async () => {
+        const small = this.tier.id === 'low' || (this.w < 700 && this.dpr * this.h < 1500);
+        const [map, depth] = await Promise.all([this.tex.loadAsync(artUrl(id, small)), this.tex.loadAsync(depthUrl(id))]);
+        this.plates.set(id, preparePlate(map, depth, Math.min(4, this.renderer.capabilities.getMaxAnisotropy())));
+        this.renderer.initTexture(map);
+        this.buildPiece(id);
+        this.env(id);
+        this.wake();
+      })());
+    }
+    return this.plateJobs.get(id);
+  }
+
+  private buildPiece(id: PlaceId): void {
+    const d = this.tier.detail;
+    const list: SetPiece[] = [];
+    if (id === 'courtyard') {
+      this.window = createNewarWindow({ detail: d });
+      list.push({ group: this.window.group, dispose: () => this.window?.dispose() }, createPlinth('brick', { detail: d }));
+    } else if (id === 'terraces') list.push(createPlinth('earth', { detail: d }), createTerrace({ detail: d }));
+    else if (id === 'highland') list.push(createPlinth('snow', { detail: d }), createHighland({ detail: d }));
+    for (const p of list) { p.group.visible = false; this.scene.add(p.group); }
+    this.pieces.set(id, list);
+  }
+
+  /** A small light room for reflections, made from the light of the place. */
+  private env(id: PlaceId): WebGLRenderTarget {
+    let e = this.envs.get(id);
+    if (e) return e;
+    const l = PLACES[id].light;
+    const s = new Scene();
+    const m = new ShaderMaterial({
+      side: BackSide,
+      uniforms: { a: { value: l.sky }, b: { value: l.ground }, k: { value: l.key }, d: { value: l.keyFrom.clone().normalize() }, r: { value: l.rim }, f: { value: l.rimFrom.clone().normalize() } },
+      vertexShader: 'varying vec3 p; void main(){ p = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'varying vec3 p; uniform vec3 a, b, k, d, r, f; void main(){ vec3 n = normalize(p); vec3 c = mix(b * 0.5, a, smoothstep(-0.25, 0.5, n.y)); c += k * 9.0 * pow(max(dot(n, d), 0.0), 40.0); c += r * 5.0 * pow(max(dot(n, f), 0.0), 30.0); gl_FragColor = vec4(c, 1.0); }',
+    });
+    const ball = new Mesh(new SphereGeometry(5, 32, 24), m);
+    s.add(ball);
+    const gen = new PMREMGenerator(this.renderer);
+    e = gen.fromScene(s, 0.02);
+    gen.dispose();
+    ball.geometry.dispose();
+    m.dispose();
+    this.envs.set(id, e);
+    return e;
+  }
+
+  private loadDress(id: DressId): Promise<void> {
+    const slot = this.slots.get(id)!;
+    slot.loading ??= (async () => {
+      const m = model(id);
+      const cloudJob = fetch(cloudUrl(id)).then(async (r) => {
+        slot.cloud = new ThreadCloud(await r.arrayBuffer(), this.tier.points);
+        this.scene.add(slot.cloud.object);
+        this.wake();
+      });
+      const g = await this.gltf.loadAsync(modelUrl(m, this.tier.lite));
+      const dress = new Dress(m, g.scene, this.tier.shadows);
+      dress.setReveal(1);
+      dress.object.visible = false;
+      this.scene.add(dress.object);
+      await this.renderer.compileAsync(dress.object, this.camera, this.scene);
+      slot.dress = dress;
+      await cloudJob;
+      this.wake();
+      this.on.ready?.(id);
+    })();
+    return slot.loading;
+  }
+
+  /** Loads the first place, shows it, then the others one after the other. */
+  async begin(): Promise<void> {
+    const order: [PlaceId[], DressId][] = [[['courtyard'], 'haku-patasi'], [['trail', 'terraces'], 'gunyu-cholo'], [['pass', 'highland'], 'bakkhu']];
+    this.measure();
+    const at = this.current();
+    const first = at === 'opening' || at === 'haku' ? 0 : at === 'walk1' || at === 'gunyu' ? 1 : 2;
+    const queue = [order[first]!, ...order.filter((_, i) => i !== first)];
+    await Promise.all(queue[0]![0].map((p) => this.loadPlate(p)));
+    this.wake();
+    void (async () => {
+      try {
+        await this.loadDress(queue[0]![1]);
+        for (const [places, dress] of queue.slice(1)) {
+          for (const p of places) await this.loadPlate(p);
+          await this.loadDress(dress);
+        }
+      } catch (e) {
+        if (import.meta.env.DEV) console.warn(e);
+      }
+    })();
+  }
+
+  // ---------- layout and scroll
+
+  resize(): void {
+    this.w = innerWidth;
+    this.h = this.host.clientHeight || innerHeight;
+    this.renderer.setPixelRatio(this.dpr);
+    this.renderer.setSize(this.w, this.h, false);
+    for (const s of this.acts.values()) {
+      const r = s.el.getBoundingClientRect();
+      s.top = r.top + scrollY;
+      s.height = r.height;
+    }
+    for (const id of DRESSES) {
+      const el = document.querySelector<HTMLElement>(`[data-stage="${id}"]`);
+      const pin = el?.closest<HTMLElement>('[data-pin]');
+      if (!el || !pin) continue;
+      const a = el.getBoundingClientRect(), b = pin.getBoundingClientRect();
+      this.stageRect.set(id, { cx: a.left - b.left + a.width / 2, cy: a.top - b.top + a.height / 2, h: a.height });
+    }
+    this.wake();
+  }
+
+  private measure(): void {
+    const y = scrollY;
+    for (const s of this.acts.values()) {
+      s.enter = clamp((y + this.h - s.top) / this.h);
+      s.q = clamp((y - s.top) / Math.max(1, s.height - this.h));
+    }
+    const last = this.acts.get('bakkhu');
+    this.covered = !!last && y > last.top + last.height + 4;
+  }
+
+  current(): ActId {
+    let now: ActId = 'opening';
+    for (const id of ACTS) if ((this.acts.get(id)?.enter ?? 0) >= 0.5) now = id;
+    return now;
+  }
+
+  // ---------- controls
+
+  view(id: DressId): View { return this.slots.get(id)!.view; }
+  dress(id: DressId): Dress | undefined { return this.slots.get(id)?.dress; }
+
+  turn(id: DressId, yaw: number, pitch = 0): void {
+    const v = this.view(id);
+    v.yawTo += yaw;
+    v.pitchTo = clamp(v.pitchTo + pitch, -0.12, 0.62);
+    this.wake();
+  }
+
+  zoom(id: DressId, by: number): void {
+    const v = this.view(id);
+    v.zoomTo = clamp(v.zoomTo * by, 1, 4.2);
+    if (v.zoomTo < 1.02) v.focusTo.set(0, this.middle(id), 0);
+    this.wake();
+  }
+
+  private middle(id: DressId): number { return model(id).height * 0.5; }
+
+  focus(id: DressId, part: string | null): void {
+    const v = this.view(id);
+    const d = this.dress(id);
+    d?.select(part);
+    const p = model(id).parts.find((x) => x.id === part);
+    if (!p) { v.focusTo.set(0, this.middle(id), 0); v.zoomTo = 1; this.wake(); return; }
+    const az = p.view?.azimuth ?? Math.atan2(p.hotspot[0], p.hotspot[2]);
+    const turns = Math.round((v.yawTo + az) / (Math.PI * 2));
+    v.yawTo = -az + turns * Math.PI * 2;
+    v.zoomTo = clamp(p.view?.distance ? 3.2 / p.view.distance : 2, 1.25, 3.4);
+    v.focusTo.set(p.hotspot[0] * 0.35, p.hotspot[1], 0);
+    this.wake();
+  }
+
+  reset(id: DressId): void {
+    const v = this.view(id);
+    const n = newView();
+    v.yawTo = n.yaw + Math.round((v.yawTo - n.yaw) / (Math.PI * 2)) * Math.PI * 2;
+    v.pitchTo = n.pitch; v.zoomTo = 1; v.focusTo.set(0, this.middle(id), 0);
+    this.dress(id)?.select(null);
+    this.dress(id)?.isolate(false);
+    this.dress(id)?.pull(0);
+    this.wake();
+  }
+
+  /** null gives the control back to the scroll. */
+  form(id: DressId, v: number | null): void { const s = this.slots.get(id)!; s.override = v; s.replay = -1; this.wake(); }
+  replay(id: DressId): void { const s = this.slots.get(id)!; s.override = 0; s.replay = 0; this.wake(); }
+
+  pick(id: DressId, x: number, y: number): string | null {
+    return this.dress(id)?.pick(new Vector2((x / this.w) * 2 - 1, 1 - (y / this.h) * 2), this.camera) ?? null;
+  }
+
+  setStill(on: boolean): void { this.still = on; this.wake(); }
+
+  // ---------- frame
+
+  wake(): void {
+    this.dirty = 3;
+    if (!this.running && !document.hidden && !this.disposed) {
+      this.running = true;
+      this.last = 0;
+      this.raf = requestAnimationFrame(this.frame);
+    }
+  }
+
+  private stop(): void { this.running = false; cancelAnimationFrame(this.raf); }
+
+  private readonly frame = (now: number): void => {
+    if (!this.running) return;
+    this.raf = requestAnimationFrame(this.frame);
+    if (this.last && now - this.last < 1000 / this.tier.fps - 3) return;
+    const dt = this.last ? Math.min((now - this.last) / 1000, 0.1) : 0.016;
+    if (this.last) this.adapt(now - this.last);
+    this.last = now;
+    this.measure();
+    if (this.covered) { this.stop(); return; }
+    if (!this.still) this.time += dt;
+    const busy = this.draw(dt);
+    if (this.still) {
+      this.dirty = busy ? 3 : this.dirty - 1;
+      if (this.dirty <= 0) this.stop();
+    }
+  };
+
+  /** Lower the resolution when frames stay slow, then stop the shadows. */
+  private adapt(ms: number): void {
+    if (ms > 400) return;
+    this.samples.push(ms);
+    if (this.samples.length < 45) return;
+    this.samples.sort((a, b) => a - b);
+    const mid = this.samples[22]!;
+    this.samples = [];
+    if (mid < 1000 / this.tier.fps + 9) { this.slow = 0; return; }
+    if (++this.slow < 2) return;
+    this.slow = 0;
+    if (this.dpr > 0.75) { this.dpr = Math.max(0.7, this.dpr * 0.8); this.resize(); }
+    else if (this.key.castShadow) { this.key.castShadow = false; this.shadowCatcher.visible = false; }
+  }
+
+  /** Draw one frame now, for screenshots and tests. */
+  snapshot(): void { this.measure(); this.draw(10); }
+
+  private draw(dt: number): boolean {
+    const r = this.renderer;
+    const A = (id: ActId) => this.acts.get(id) ?? { enter: 0, q: 0 };
+    const still = this.still;
+
+    // Which place, and how far into the change.
+    const weave1 = A('walk1').enter, mist1 = A('gunyu').enter, weave2 = A('walk2').enter, mist2 = A('bakkhu').enter;
+    let from: PlaceId = 'courtyard', to: PlaceId | null = null, mix = 0, weave = 0, act: ActId = 'opening';
+    if (weave1 < 0.5) { act = A('haku').enter > 0.5 ? 'haku' : 'opening'; weave = weave1; }
+    else if (weave2 < 0.5) {
+      from = 'trail'; act = mist1 > 0.5 ? 'gunyu' : 'walk1'; weave = mist1 > 0 ? weave2 : weave1;
+      if (mist1 > 0) { to = 'terraces'; mix = mist1; }
+    } else {
+      from = 'pass'; act = mist2 > 0.5 ? 'bakkhu' : 'walk2'; weave = mist2 > 0 ? 0 : weave2;
+      if (mist2 > 0) { to = 'highland'; mix = mist2; }
+    }
+    if (still) { mix = mix > 0.5 ? 1 : 0; if (weave > 0 && weave < 1) weave = 0; }
+    if (mix >= 1 && to) { from = to; to = null; mix = 0; }
+    const near: PlaceId = to && mix > 0.5 ? to : from;
+    const pf = PLACES[from], pt = to ? PLACES[to] : pf;
+    const plateA = this.plates.get(from) ?? this.plates.get('courtyard') ?? [...this.plates.values()][0];
+    if (!plateA) return true;
+    const plateB = to ? this.plates.get(to) : undefined;
+
+    mixRig(pf.light, pt.light, to ? mix : 0, this.rig);
+    this.fog.color.lerpColors(pf.fog, pt.fog, to ? mix : 0);
+    const l = this.rig;
+    this.hemi.color.copy(l.sky); this.hemi.groundColor.copy(l.ground); this.hemi.intensity = l.hemi;
+    this.key.color.copy(l.key); this.key.position.copy(l.keyFrom); this.key.intensity = l.keyPower;
+    this.rim.color.copy(l.rim); this.rim.position.copy(l.rimFrom); this.rim.intensity = l.rimPower;
+    this.fill.color.copy(l.fill); this.fill.intensity = l.fillPower;
+    this.scene.environment = this.env(near).texture;
+    this.scene.environmentIntensity = l.env;
+    r.toneMappingExposure = l.exposure;
+
+    // Which dress is on the path now.
+    const id: DressId = act === 'opening' || act === 'haku' ? 'haku-patasi' : act === 'walk1' || act === 'gunyu' ? 'gunyu-cholo' : 'bakkhu';
+    const onStage = !!DRESS_OF[act] || (to !== null && mix > 0.2);
+    const slot = this.slots.get(id)!;
+    const v = slot.view;
+    const rect = this.stageRect.get(id) ?? { cx: this.w / 2, cy: this.h / 2, h: this.h };
+
+    // Formation: 0 is noise, 1 is the finished dress.
+    let form: number;
+    if (id === 'haku-patasi') form = act === 'haku' ? 1 : smooth(0.1, 0.94, A('opening').q) * 0.98 + (A('opening').q > 0.94 ? 0.02 : 0);
+    else form = clamp(A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q / 0.42);
+    if (still) form = 1;
+    if (slot.override !== null) {
+      if (slot.replay >= 0) {
+        slot.replay += dt / 8.5;
+        slot.override = clamp(slot.replay);
+        if (slot.replay >= 1) { slot.override = null; slot.replay = -1; }
+      }
+      if (slot.override !== null) form = slot.override;
+    }
+    if (!slot.cloud) form = slot.dress ? form : 0;
+
+    // Camera.
+    const k = still ? 1 : damp(dt, 5.5);
+    v.yaw += (v.yawTo - v.yaw) * k; v.pitch += (v.pitchTo - v.pitch) * k; v.zoom += (v.zoomTo - v.zoom) * k; v.focus.lerp(v.focusTo, k);
+    this.pointer.lerp(this.pointerTo, still ? 1 : damp(dt, 2.6));
+    const H = model(id).height;
+    const fit = clamp((rect.h * 0.88) / this.h, 0.2, 1);
+    const base = (H * 0.54) / TAN / fit;
+    const arrive = act === 'opening' && !still ? smooth(0, 0.62, A('opening').q) : 1;
+    const settle = act === 'opening' && !still ? smooth(0.5, 0.98, A('opening').q) : 1;
+    const windowZ = base + 1.15;
+    const aspect = this.w / this.h;
+    const lead = Math.max(6.6, 2.2 / 0.8 / (2 * TAN * aspect)) + 1.15;
+    const dist = base / v.zoom + (1 - arrive) * lead;
+    const px = still ? 0 : this.pointer.x, py = still ? 0 : this.pointer.y;
+    const walkPush = act === 'walk1' ? A('walk1').q : act === 'walk2' ? A('walk2').q : 0;
+    const fy = v.focus.y + (1 - arrive) * 0.35;
+    this.camera.position.set(v.focus.x + px * 0.1, Math.max(0.1, fy + Math.sin(v.pitch) * dist - py * 0.05), v.focus.z + Math.cos(v.pitch) * dist);
+    this.camera.lookAt(v.focus.x, fy, v.focus.z);
+    const dx = (rect.cx - this.w / 2) * settle, dy = (rect.cy - this.h / 2) * settle;
+    this.camera.aspect = aspect;
+    this.camera.setViewOffset(this.w, this.h, -dx, -dy, this.w, this.h);
+    this.camera.updateProjectionMatrix();
+    this.camera.updateMatrixWorld();
+    this.fog.near = dist + 2.2; this.fog.far = dist + 26;
+
+    // The painting: a slow walk forward, and parallax with the pointer.
+    const go = act === 'opening' ? arrive * 0.55 : act === 'walk1' || act === 'walk2' ? walkPush * 1.5 : 0.55;
+    this.backdrop.fit(this.w, this.h, dy * 0.85);
+    this.backdrop.camera.position.set(px * 0.12 + Math.sin(this.time * 0.05) * (still ? 0 : 0.05), 0.06 * v.pitch - py * 0.05, -go - (v.zoom - 1) * 0.12);
+
+    const px2 = (this.h * this.dpr) / (2 * TAN);
+    const wind = Math.sin(this.time * 0.37) * 0.5 + Math.sin(this.time * 0.83) * 0.3;
+
+    // Things of the place.
+    for (const [pid, list] of this.pieces) for (const p of list) { p.group.visible = pid === near && (pid !== 'courtyard' || act === 'opening' || act === 'haku'); if (p.group.visible) p.update?.(this.time, wind); }
+    if (this.window) {
+      this.window.group.position.z = windowZ;
+      this.window.group.visible = act === 'opening' && arrive < 0.995 && !still;
+      if (this.window.group.visible) this.window.update(this.time);
+    }
+
+    // Dress and points.
+    let busy = false;
+    for (const [did, s] of this.slots) {
+      const mine = did === id && onStage;
+      const shown = mine ? (s.dress ? smooth(0.8, 0.98, form) : 0) : 0;
+      if (s.dress) {
+        s.dress.setReveal(shown);
+        if (mine) {
+          s.dress.turntable.rotation.y = v.yaw + (still ? 0 : Math.sin(this.time * 0.22) * 0.05 + px * 0.05);
+          s.dress.object.updateMatrixWorld(true);
+          busy = s.dress.update(dt, still) || busy;
+        }
+      }
+      if (s.cloud) {
+        const fade = mine ? (s.dress ? 1 - smooth(0.9, 0.995, form) : 1) : 0;
+        const appear = act === 'opening' || did === 'haku-patasi' ? 1 : smooth(0.35, 1, to ? mix : 1);
+        s.cloud.object.rotation.y = v.yaw * smooth(0.5, 0.9, form);
+        s.cloud.set(clamp(form / 0.86), fade * appear, this.time, px2, act === 'opening' ? 1.5 : 1.1, wind);
+      }
+    }
+    this.shadowCatcher.visible = onStage && form > 0.6 && (this.key.castShadow || !this.tier.shadows);
+    const sm = this.shadowCatcher.material;
+    if (sm instanceof ShaderMaterial) sm.uniforms.uA!.value = smooth(0.6, 1, form);
+    else (sm as ShadowMaterial).opacity = 0.36 * smooth(0.7, 1, form);
+
+    const snow = pf.snow + (pt.snow - pf.snow) * (to ? mix : 0), motes = pf.motes + (pt.motes - pf.motes) * (to ? mix : 0);
+    this.flurry.set(this.time, px2, snow, motes, dist + 3);
+
+    // The courtyard starts dark. The lamps come up as the dress forms.
+    const dim = act === 'opening' ? 0.5 + 0.5 * smooth(0.15, 0.95, still ? 1 : A('opening').q) : 1;
+    this.veil.copy(this.fog.color);
+    r.setClearColor(this.fog.color, 1);
+    r.clear();
+    this.backdrop.render(r, this.time, [pf, plateA], to && plateB ? [pt, plateB] : null, mix, 0, this.veil, dim);
+    r.render(this.scene, this.camera);
+    if (weave > 0.001 && weave < 0.999) {
+      const th = (weave1 < 1 ? PLACES.terraces : PLACES.highland).thread;
+      const first = (weave1 < 1 ? PLACES.courtyard : PLACES.terraces).thread;
+      const c = weave < 0.5 ? first : th;
+      this.weave.set(weave, c[0], c[1], c[2], aspect, this.time);
+      r.clearDepth();
+      r.render(this.overlay, this.camera);
+    }
+
+    // Report to the page.
+    const spots: HotspotView[] = [];
+    if (slot.dress && onStage) {
+      for (const s of slot.dress.slots) {
+        const front = slot.dress.hotspot(s, this.camera, this.tmp);
+        const p = this.tmp.project(this.camera);
+        spots.push({ id: s.part.id, x: ((p.x + 1) / 2) * this.w, y: ((1 - p.y) / 2) * this.h, front });
+      }
+    }
+    this.on.frame?.(id, spots, form, onStage && form > 0.97);
+    const moving = Math.abs(v.yawTo - v.yaw) + Math.abs(v.zoomTo - v.zoom) + v.focus.distanceTo(v.focusTo) > 0.002;
+    return busy || moving;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.stop();
+    for (const s of this.slots.values()) { s.dress?.dispose(); s.cloud?.dispose(); }
+    for (const l of this.pieces.values()) for (const p of l) p.dispose();
+    for (const e of this.envs.values()) e.dispose();
+    for (const p of this.plates.values()) { p.map.dispose(); p.depth.dispose(); }
+    this.backdrop.dispose(); this.flurry.dispose(); this.weave.dispose();
+    this.renderer.dispose();
+  }
+}
+void MeshBasicMaterial;
+export type { Texture, Place };

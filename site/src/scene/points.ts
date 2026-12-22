@@ -1,0 +1,116 @@
+// The cloud of thread points. Its path from noise to the dress is computed before the build with the exact
+// denoiser of the point cloud (scripts/diffuse_points.py). Each point carries 8 saved states: position and colour.
+import { AdditiveBlending, BufferAttribute, BufferGeometry, InterleavedBuffer, InterleavedBufferAttribute, NormalBlending, Points, ShaderMaterial, Vector3 } from 'three';
+
+export const STATES = 8;
+const HEADER = 32;
+
+const vert = /* glsl */ `
+attribute vec4 s0, s1, s2, s3, s4, s5, s6, s7;
+attribute float aSeed;
+uniform float uT, uTime, uSize, uScale, uSpread, uWind, uShow;
+uniform vec3 uMin, uRange;
+varying vec3 vCol;
+varying float vA, vAng, vLong;
+vec3 col565(float v) {
+  float n = floor(v * 65535.0 + 0.5);
+  float r = floor(n / 2048.0), g = floor(mod(n, 2048.0) / 32.0), b = mod(n, 32.0);
+  return vec3(r / 31.0, g / 63.0, b / 31.0);
+}
+vec4 st(int i) {
+  if (i <= 0) return s0; if (i == 1) return s1; if (i == 2) return s2; if (i == 3) return s3;
+  if (i == 4) return s4; if (i == 5) return s5; if (i == 6) return s6; return s7;
+}
+void main() {
+  float x = clamp(uT, 0.0, 1.0) * 7.0;
+  int i = int(min(floor(x), 6.0));
+  float f = x - float(i);
+  vec4 a = st(i), b = st(i + 1);
+  vec3 p = uMin + mix(a.xyz, b.xyz, f) * uRange;
+  vCol = mix(col565(a.w), col565(b.w), f);
+  float loose = 1.0 - smoothstep(0.35, 0.95, uT);
+  // Before the first step the points only drift, like snow and loose thread.
+  float s = aSeed * 6.2831;
+  vec3 drift = vec3(sin(uTime * 0.21 + s * 7.0) + sin(uTime * 0.13 + s * 3.0), sin(uTime * 0.17 + s * 5.0), cos(uTime * 0.19 + s * 9.0));
+  p += drift * 0.11 * loose;
+  p.xz *= 1.0 + uSpread * loose;
+  p.y += (p.y - 0.9) * uSpread * 0.45 * loose;
+  p.x += uWind * loose * 0.2;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float sz = uSize * mix(1.0, 2.6 + 2.4 * fract(aSeed * 91.7), loose);
+  gl_PointSize = clamp(sz * uScale / -mv.z, 1.0, 42.0);
+  vAng = s * 4.0 + uTime * 0.25 * loose * (fract(aSeed * 13.0) - 0.5);
+  vLong = loose;
+  vA = uShow * smoothstep(0.2, 1.2, -mv.z);
+}`;
+
+const frag = /* glsl */ `
+varying vec3 vCol;
+varying float vA, vAng, vLong;
+uniform float uLift;
+void main() {
+  vec2 q = gl_PointCoord - 0.5;
+  float c = cos(vAng), s = sin(vAng);
+  q = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+  q.y += vLong * 0.35 * q.x * q.x;
+  // A short thread while it is loose, a round stitch when it arrives.
+  float half_ = 0.36 * vLong;
+  float r = mix(0.46, 0.085, vLong);
+  float d = length(vec2(max(abs(q.x) - half_, 0.0), q.y)) - r;
+  float a = 1.0 - smoothstep(-0.05, 0.03, d);
+  if (a < 0.02) discard;
+  gl_FragColor = vec4(vCol * (1.0 + uLift * vLong) + uLift * 0.12 * vLong, a * vA);
+}`;
+
+export class ThreadCloud {
+  readonly object: Points;
+  readonly count: number;
+  private readonly material: ShaderMaterial;
+  private readonly geometry = new BufferGeometry();
+
+  /** File: 32 byte header (count, states, min xyz, range xyz), then for each point 8 x (uint16 x, y, z, rgb565). */
+  constructor(data: ArrayBuffer, limit: number) {
+    const head = new DataView(data, 0, HEADER);
+    const total = head.getUint32(0, true);
+    if (head.getUint32(4, true) !== STATES) throw new Error('Unexpected number of saved states');
+    const f = (o: number) => head.getFloat32(o, true);
+    const min = new Vector3(f(8), f(12), f(16));
+    const range = new Vector3(f(20), f(24), f(28));
+    this.count = Math.min(total, limit);
+    const raw = new Uint16Array(data, HEADER, this.count * STATES * 4);
+    const buf = new InterleavedBuffer(raw, STATES * 4);
+    for (let i = 0; i < STATES; i++) this.geometry.setAttribute(`s${i}`, new InterleavedBufferAttribute(buf, 4, i * 4, true));
+    const seed = new Float32Array(this.count);
+    for (let i = 0; i < this.count; i++) seed[i] = (i * 0.61803398875) % 1;
+    this.geometry.setAttribute('aSeed', new BufferAttribute(seed, 1));
+    this.geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.count * 3), 3));
+    this.material = new ShaderMaterial({
+      vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: NormalBlending, toneMapped: false,
+      uniforms: {
+        uT: { value: 0 }, uTime: { value: 0 }, uSize: { value: 0.0105 }, uScale: { value: 800 }, uSpread: { value: 0.9 }, uWind: { value: 0 },
+        uShow: { value: 0 }, uMin: { value: min }, uRange: { value: range }, uLift: { value: 0.4 },
+      },
+    });
+    void AdditiveBlending;
+    this.object = new Points(this.geometry, this.material);
+    this.object.frustumCulled = false;
+    this.object.renderOrder = 5;
+  }
+
+  set(t: number, show: number, time: number, scale: number, spread: number, wind: number): void {
+    const u = this.material.uniforms;
+    u.uT!.value = t;
+    u.uShow!.value = show;
+    u.uTime!.value = time;
+    u.uScale!.value = scale;
+    u.uSpread!.value = spread;
+    u.uWind!.value = wind;
+    this.object.visible = show > 0.004;
+  }
+
+  dispose(): void {
+    this.geometry.dispose();
+    this.material.dispose();
+  }
+}

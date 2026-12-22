@@ -9,7 +9,7 @@ const art = import.meta.glob<ImageMetadata>('../assets/art/*.webp', { eager: tru
 const key = dress ?? place;
 const plain = art[`../assets/art/${place}.webp`];
 const wide = files[`../assets/posters/${key}-wide.jpg`] ?? plain;
-const tall = files[`../assets/posters/${key}-tall.jpg`] ?? wide;
+const tall = files[`../assets/posters/${key}-tall.jpg`] ?? (files[`../assets/posters/${key}-wide.jpg`] ? undefined : art[`../assets/art/${place}-tall.webp`]) ?? wide;
 if (!wide || !tall) throw new Error(`No poster for ${key}`);
 const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
   (await Promise.all(widths.filter((w) => w <= src.width).map(async (w) => `${(await getImage({ src, width: w, format, quality: format === 'avif' ? 52 : 74 })).src} ${w}w`))).join(', ');

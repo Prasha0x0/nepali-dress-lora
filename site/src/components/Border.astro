@@ -7,7 +7,9 @@ interface Props {
 }
 
 const { pattern, class: className } = Astro.props;
-const band = `band-${crypto.randomUUID()}`;
+const counter = globalThis as typeof globalThis & { bandCount?: number };
+counter.bandCount = (counter.bandCount ?? 0) + 1;
+const band = `band-${pattern}-${counter.bandCount}`;
 const grain = `${band}-threads`;
 const width = pattern === 'bakkhu' ? 96 : 32;
 const stripes = [

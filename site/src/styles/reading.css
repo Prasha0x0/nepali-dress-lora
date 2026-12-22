@@ -68,8 +68,10 @@
   vertical-align: middle;
   border-bottom: 1px solid var(--border);
 }
-.score-table th:first-child { width: 36%; padding-left: 0; text-align: start; }
-.score-table th:nth-child(n+3) { width: 3.2rem; }
+.score-table th:first-child { width: 32%; padding-left: 0; text-align: start; }
+.score-table th:nth-child(2) { width: 11.5rem; }
+.score-pair { white-space: nowrap; }
+.score-pair strong { color: var(--brick); }
 .score-table thead th, .benchmark-table thead th {
   color: var(--ink);
   border-bottom: 3px double var(--rule);
@@ -198,4 +200,15 @@
   .print-pair .gallery-print { grid-column: span 6; margin-top: 0; }
   .print-pair .print-wall { column-gap: var(--s-7); }
   .source-entry { grid-template-columns: minmax(11rem, 1fr) minmax(0, 2.2fr); padding-block: var(--s-6); }
+}
+
+@media (max-width: 640px) {
+  .score-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .score-table, .score-table tbody { display: block; }
+  .score-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding-block: 12px; border-bottom: 1px solid var(--border); }
+  .score-table tbody :is(th, td) { display: block; width: auto; border: 0; padding: 0; }
+  .score-table tbody th { font-weight: 600; color: var(--ink); }
+  .score-table .score-pair { font-size: 1rem; text-align: end; }
+  .score-table .score-plot { grid-column: 1 / -1; }
+  .score-plot svg { max-height: none; }
 }

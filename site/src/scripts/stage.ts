@@ -4,9 +4,13 @@ import type { World, HotspotView } from '../scene/world';
 interface StageBinding {
   ready(): void;
   live(value: boolean): void;
+  tour(q: number): void;
   position(spots: readonly HotspotView[]): void;
   measure(): void;
 }
+
+/** The part of the stage scroll where the tour of details starts. */
+const TOUR_FROM = 0.46;
 
 function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding {
   function element<T extends HTMLElement>(selector: string): T {
@@ -21,6 +25,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   const pull = element<HTMLInputElement>('[data-pull]');
   const isolate = element<HTMLButtonElement>('[data-action="isolate"]');
   const about = element<HTMLDetailsElement>('.stage-about');
+  const scroller = element<HTMLElement>('.stage-scroll');
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-part]'));
   const controls = Array.from(root.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input'));
   const pins = new Map<string, HTMLButtonElement>();
@@ -51,6 +56,23 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     inertia = 0;
   }
 
+  // After the dress is complete, the scroll shows three details. The first action of the visitor ends this tour.
+  const stops: readonly string[] = dresses[id].tour.filter((part) => labels.has(part));
+  let guided = true;
+  let stop = -1;
+  function tour(q: number): void {
+    if (!guided || !live || !stops.length) return;
+    const next = q < TOUR_FROM || q > 0.97 ? -1 : Math.min(stops.length - 1, Math.floor(((q - TOUR_FROM) / (0.97 - TOUR_FROM)) * stops.length));
+    if (next === stop) return;
+    stop = next;
+    select(next < 0 ? null : stops[next] ?? null);
+  }
+  function lead(): void {
+    guided = false;
+  }
+  root.addEventListener('pointerdown', lead);
+  root.addEventListener('keydown', lead);
+
   function select(part: string | null): void {
     const entry = part === null ? undefined : labels.get(part);
     selected = entry ? part : null;
@@ -66,6 +88,13 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       const list = document.createElement('dl');
       for (const child of entry.children) list.append(child.cloneNode(true));
       detail.replaceChildren(list);
+      const chip = chips.find((c) => c.dataset.part === selected && !c.classList.contains('spot'));
+      const group = chip?.closest<HTMLDetailsElement>('details');
+      if (chip && group) {
+        group.open = true;
+        const box = scroller.getBoundingClientRect(), at = chip.getBoundingClientRect();
+        if (at.top < box.top || at.bottom > box.bottom) scroller.scrollTop += at.top - box.top - box.height / 3;
+      }
     } else {
       const prompt = document.createElement('p');
       prompt.className = 'small';
@@ -134,6 +163,9 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     }
     event.preventDefault();
   });
+
+  layer.addEventListener('pointerover', (event) => { world.hold = event.target instanceof Element && !!event.target.closest('.spot'); });
+  layer.addEventListener('pointerout', () => { world.hold = false; });
 
   view.addEventListener('wheel', (event) => {
     if (!ready || !event.ctrlKey || !event.cancelable) return;
@@ -241,6 +273,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   view.addEventListener('lostpointercapture', cancel);
 
   return {
+    tour,
     measure() {
       rect = view.getBoundingClientRect();
     },
@@ -287,7 +320,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
 }
 
 export function connectStages(world: World): {
-  frame(dress: DressId, spots: readonly HotspotView[], form: number, live: boolean): void;
+  frame(dress: DressId, spots: readonly HotspotView[], form: number, live: boolean, q: number): void;
   ready(dress: DressId): void;
 } {
   const stages = new Map<DressId, StageBinding>();
@@ -311,12 +344,12 @@ export function connectStages(world: World): {
     ready(dress) {
       stages.get(dress)?.ready();
     },
-    frame(dress, spots, _form, live) {
+    frame(dress, spots, _form, live, q) {
       if (previous && previous !== dress) stages.get(previous)?.live(false);
       previous = dress;
       const stage = stages.get(dress);
       stage?.live(live);
-      if (live) stage?.position(spots);
+      if (live) { stage?.position(spots); stage?.tour(q); }
     },
   };
 }

@@ -9,7 +9,6 @@ import type { Detail } from './types';
 
 const FOV = 46;
 const TAN = Math.tan((FOV * Math.PI) / 360);
-export const PAINT_ASPECT = 16 / 9;
 
 const vert = /* glsl */ `
 uniform sampler2D uDepth;
@@ -81,7 +80,7 @@ function grid(nx: number, ny: number): BufferGeometry {
   return g;
 }
 
-export interface Plate { map: Texture; depth: Texture }
+export interface Plate { map: Texture; depth: Texture; aspect: number }
 
 class Layer {
   readonly scene = new Scene();
@@ -90,7 +89,7 @@ class Layer {
     this.material = new ShaderMaterial({
       vertexShader: vert, fragmentShader: frag, transparent: true, toneMapped: false,
       uniforms: {
-        uMap: { value: blank }, uDepth: { value: blank }, uTan: { value: TAN }, uAspect: { value: PAINT_ASPECT }, uTime: { value: 0 },
+        uMap: { value: blank }, uDepth: { value: blank }, uTan: { value: TAN }, uAspect: { value: 16 / 9 }, uTime: { value: 0 },
         uMix: { value: 1 }, uMist: { value: 0 }, uLamps: { value: 0 }, uVeil: { value: 0 }, uGrain: { value: 0.035 }, uDim: { value: 1 },
         uMistColor: { value: new Color() }, uVeilColor: { value: new Color() },
       },
@@ -117,10 +116,10 @@ export class Backdrop {
   }
 
   /** Cover the viewport with the painting. dy moves the picture down in CSS pixels. */
-  fit(w: number, h: number, dy: number): void {
+  fit(w: number, h: number, dy: number, paint: number): void {
     const over = 1.1 + (2 * Math.abs(dy)) / h;
     const aspect = w / h;
-    const halfH = Math.min(TAN, (TAN * PAINT_ASPECT) / aspect) / over;
+    const halfH = Math.min(TAN, (TAN * paint) / aspect) / over;
     this.camera.fov = (Math.atan(halfH) * 360) / Math.PI;
     this.camera.aspect = aspect;
     this.shift.set(0, dy);
@@ -132,6 +131,7 @@ export class Backdrop {
     const u = layer.material.uniforms;
     u.uMap!.value = plate.map;
     u.uDepth!.value = plate.depth;
+    u.uAspect!.value = plate.aspect;
     u.uTime!.value = time;
     u.uMix!.value = mix;
     u.uMist!.value = place.mistAmount;
@@ -166,5 +166,6 @@ export function preparePlate(map: Texture, depth: Texture, anisotropy: number): 
   map.colorSpace = '' as typeof SRGBColorSpace;
   map.anisotropy = anisotropy;
   depth.generateMipmaps = false;
-  return { map, depth };
+  const size = map.image as { width: number; height: number };
+  return { map, depth, aspect: size.width / size.height };
 }

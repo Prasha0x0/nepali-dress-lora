@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import records from './denoise-runs.json';
+import notes from './denoise-notes.json';
 
 export type PromptLanguage = 'en' | 'ne' | 'mix';
 
@@ -101,18 +102,14 @@ if (Array.isArray(source)) {
   }
 }
 
-const percent = new Intl.NumberFormat('en', {
-  style: 'percent',
-  maximumSignificantDigits: 3,
-});
+const percent = new Intl.NumberFormat('en', { style: 'percent', maximumSignificantDigits: 2 });
 
-export function stepSentence(step: number, total: number, signalLeft: number): string {
-  if (step === 0) return 'The starting image shows the decoded noise from the seed.';
-  const progress = step / total;
-  const detail = progress <= 1 / 3
-    ? 'large shapes and areas of colour may begin to show'
-    : progress <= 2 / 3
-      ? 'the shape and folds of the garment may be easier to see'
-      : 'fine edges and threads may look clearer';
-  return `At step ${step} of ${total}, the signal share is ${percent.format(signalLeft)}, and ${detail}.`;
+/** What a person saw in each saved step, written after a look at the pictures. */
+const seen = notes as Record<string, readonly string[]>;
+
+export function stepSentence(run: DenoiseRun, step: number): string {
+  const said = seen[run.id]?.[step];
+  const signal = run.steps[step - 1]?.signal_left;
+  const share = signal === undefined ? '' : ` The signal is now ${percent.format(signal)} of the state.`;
+  return `${said ?? (step === 0 ? 'Only noise. The seed decides this pattern.' : `Step ${step} of ${run.steps.length}.`)}${share}`;
 }

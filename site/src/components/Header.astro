@@ -4,7 +4,7 @@ import { nav } from '../data/links';
 interface Props { route: string }
 const { route } = Astro.props;
 ---
-<header class="site-head">
+<header class="site-head" data-glass={route === '/' ? '' : undefined}>
   <a class="brand" href="/"><Mark /><span>Nepali dress</span> <span lang="ne">नेपाली पोशाक</span></a>
   <nav id="site-nav" aria-label="Site">
     <ul>{nav.map((n) => <li><a href={n.href} aria-current={n.href === route ? 'page' : undefined}>{n.label}</a></li>)}</ul>

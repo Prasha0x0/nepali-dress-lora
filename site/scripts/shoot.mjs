@@ -17,7 +17,7 @@ const stops = [
   { name: 'opening-65', selector: opening, progress: 0.65 },
   { name: 'opening-90', selector: opening, progress: 0.9 },
   { name: 'haku-30', selector: haku, progress: 0.3 },
-  { name: 'haku-part', selector: haku, progress: 0.3, click: '.stage [data-part]:visible' },
+  { name: 'haku-part', selector: haku, progress: 0.3, click: '.stage-chips [data-part]:visible' },
   { name: 'walk1-enter', selector: walk1, enter: 0.5 },
   { name: 'walk1-60', selector: walk1, progress: 0.6 },
   { name: 'gunyu-20', selector: gunyu, progress: 0.2 },
@@ -104,7 +104,8 @@ async function main() {
             }
             await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
             if (route === '/') {
-              await page.waitForFunction(() => document.documentElement.dataset.world === 'ready', null, { timeout: 120_000 });
+              await page.waitForFunction(() => document.documentElement.dataset.world === 'ready'
+                && document.querySelectorAll('.stage[data-ready]').length === 3, null, { timeout: 240_000 });
             }
             await page.evaluate(() => document.fonts.ready.then(() => true));
             previous = route;

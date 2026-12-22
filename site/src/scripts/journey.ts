@@ -52,15 +52,15 @@ async function start(): Promise<void> {
   const opening = document.querySelector<HTMLElement>('[data-act="opening"]');
   let lastForm = -1, lastOut = -1;
   world = new World(host, canvas, gl, tier, {
-    frame(dress, spots, form, live) {
-      ui?.frame(dress, spots, form, live);
+    frame(dress, spots, form, live, q) {
+      ui?.frame(dress, spots, form, live, q);
       if (dress !== 'haku-patasi') return;
       const v = Math.round(form * 100);
       if (range && v !== lastForm && document.activeElement !== range) range.value = String(v);
       lastForm = v;
       // The title leaves as the points gather.
-      const q = opening ? Math.min(1, scrollY / Math.max(1, opening.offsetHeight - innerHeight)) : 0;
-      const out = Math.round(Math.max(0, Math.min(1, 1 - (q - 0.1) / 0.16)) * 50) / 50;
+      const gone = opening ? Math.min(1, scrollY / Math.max(1, opening.offsetHeight - innerHeight)) : 0;
+      const out = Math.round(Math.max(0, Math.min(1, 1 - (gone - 0.1) / 0.16)) * 50) / 50;
       if (out !== lastOut && text) { text.style.setProperty('--text-out', String(out)); text.inert = out < 0.05; lastOut = out; }
     },
     ready(dress: DressId) { ui?.ready(dress); if (dress === 'haku-patasi' && former) former.hidden = false; },
@@ -82,7 +82,9 @@ const stops = [...document.querySelectorAll<HTMLAnchorElement>('[data-path-stop]
 const seen = new Map<string, HTMLElement>();
 for (const s of stops) { const el = document.getElementById(s.dataset.pathStop ?? ''); if (el) seen.set(el.id, el); }
 let mark = '';
+const sheet = document.getElementById('sheet');
 const track = () => {
+  root.toggleAttribute('data-past', !!sheet && sheet.getBoundingClientRect().top < 60);
   let now = '';
   for (const [id, el] of seen) if (el.getBoundingClientRect().top <= innerHeight * 0.45) now = id;
   if (now === mark) return;

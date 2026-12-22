@@ -24,7 +24,7 @@ const plates = await Promise.all(runs.map(async (run, index) => {
     ]);
     return {
       ...item, heldThumb, expectedThumb,
-      sentence: stepSentence(item.step, run.steps.length, item.signal_left),
+      sentence: stepSentence(run, item.step),
     };
   }));
   return { run, index, frames };

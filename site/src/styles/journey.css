@@ -8,8 +8,8 @@ html[data-world='ready'] .poster { visibility: hidden; }
 .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
 .act-opening { height: 420svh; }
 .act-walk { height: 190svh; }
-.act-stage { height: 240svh; }
-.act-stage.act-form { height: 330svh; }
+.act-stage { height: 420svh; }
+.act-stage.act-form { height: 560svh; }
 html:not(.js) .act { height: auto; min-height: 100svh; }
 html[data-still] .act-opening { height: 160svh; }
 html[data-still] .act-walk { height: 130svh; }
@@ -20,7 +20,7 @@ html[data-still] .act-stage, html[data-still] .act-stage.act-form { height: 170s
 .poster img { width: 100%; height: 100%; object-fit: cover; }
 
 .opening-text { position: absolute; left: max(var(--gutter), (100vw - var(--wide)) / 2); bottom: clamp(110px, 17svh, 190px); width: min(38rem, 100% - 2 * var(--gutter)); color: #fbf4e6; opacity: var(--text-out, 1); }
-.opening-text::before { content: ''; position: absolute; z-index: -1; inset: -90px -160px -260px -60vw; background: radial-gradient(ellipse 70% 62% at 62% 52%, rgb(14 11 22 / .84), rgb(14 11 22 / .62) 48%, transparent 74%); pointer-events: none; }
+.opening-text::before { content: ''; position: absolute; z-index: -1; inset: -34svh -30vw -34svh -50vw; background: radial-gradient(closest-side, rgb(14 11 22 / .8), rgb(14 11 22 / .62) 46%, rgb(14 11 22 / .28) 74%, transparent); pointer-events: none; }
 .opening-text h1 { color: inherit; font-size: var(--hero); max-width: 11ch; }
 .opening-text p { margin-top: var(--s-4); max-width: 30rem; font-size: var(--lead); line-height: 1.5; color: #f1e8d8; }
 .opening-links { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-5); }
@@ -30,18 +30,29 @@ html[data-still] .act-stage, html[data-still] .act-stage.act-form { height: 170s
 .btn.on-dark:hover { border-color: #fff; background: rgb(20 15 26 / .9); }
 
 .former { position: absolute; right: max(var(--gutter), (100vw - var(--wide)) / 2); bottom: 28px; display: grid; grid-template-columns: auto minmax(140px, 260px) auto; align-items: center; gap: var(--s-3); padding: 8px 10px 8px 16px; background: rgb(20 15 26 / .88); color: #f6ecda; font-size: var(--small); color-scheme: dark; border: 1px solid #6d6172; border-radius: 3px; }
+.former p { grid-column: 1 / -1; max-width: 34rem; margin: 0; padding: 0 0 6px; font-size: .8125rem; line-height: 1.45; color: #e2d6c2; }
 .former[hidden] { display: none; }
 .former .btn { white-space: nowrap; }
 
 .walk-line { position: absolute; left: max(var(--gutter), (100vw - var(--wide)) / 2); bottom: 16svh; width: min(27rem, 100% - 2 * var(--gutter)); padding: var(--s-5); background: var(--card); color: var(--ink); font: 400 clamp(1.3rem, 1.1rem + .8vw, 1.75rem)/1.32 var(--display); border: 1px solid var(--rule); box-shadow: inset 0 0 0 4px var(--card), inset 0 0 0 5px var(--border), var(--shadow); }
 .act-walk:nth-of-type(5) .walk-line { left: auto; right: max(var(--gutter), (100vw - var(--wide)) / 2); }
 
+/* The header is dark glass while the journey is behind it. */
+html:not([data-past]) .site-head[data-glass] { background: rgb(20 15 26 / .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom-color: rgb(240 220 180 / .34); box-shadow: none; }
+html:not([data-past]) .site-head[data-glass] :is(.brand, .icon-btn), html:not([data-past]) .site-head[data-glass] .brand [lang='ne'] { color: #fbf4e6; }
+@media (min-width: 800px) {
+  html:not([data-past]) .site-head[data-glass] nav a { color: #fbf4e6; }
+  html:not([data-past]) .site-head[data-glass] nav a:hover { box-shadow: inset 0 -2px 0 #f0dcb4; }
+}
+@media (max-width: 799px) { html:not([data-past]) .site-head[data-glass]:has(nav[data-open]) { background: rgb(20 15 26); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
 .sheet { position: relative; z-index: 2; background: var(--paper); }
 
 @media (max-width: 899px) {
   .opening-text { bottom: 118px; }
   .former { left: var(--gutter); right: var(--gutter); bottom: 18px; grid-template-columns: 1fr auto; row-gap: 0; }
-  .former label { grid-column: 1; }
+  .former label { grid-column: 1; padding-top: 4px; }
   .former input { grid-column: 1; }
   .former .btn { grid-column: 2; grid-row: 1 / 3; }
+  .opening-text { bottom: 190px; }
 }

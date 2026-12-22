@@ -58,4 +58,6 @@ for m in json.load(open(src / "models.json", encoding="utf-8"))["models"]:
     out = np.concatenate([q, c[..., None].astype("<u2")], 2)
     f = dst / f"{m['id']}-path.bin"
     f.write_bytes(struct.pack("<II6f", M, STATES, *a, *(b - a)) + out.tobytes())
+    k = min(M, 9000)                                        # a small file for phones
+    (dst / f"{m['id']}-path-lite.bin").write_bytes(struct.pack("<II6f", k, STATES, *a, *(b - a)) + out[:k].tobytes())
     print(m["id"], M, "samples of", len(X), "points,", f.stat().st_size, "bytes,", round(time.time() - t0), "s", flush=True)

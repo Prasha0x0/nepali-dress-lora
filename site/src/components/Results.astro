@@ -26,7 +26,7 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
   <div class="wrap reading-column">
     <header class="reading-intro">
       <h2 id="results-title">Results</h2>
-      <p class="lead">One AI model rated each image three times, without seeing the prompt or model name. Its scores tell us which dress parts it recognised. A reader who knows the clothes can still find errors.</p>
+      <p class="lead">One AI model rated each image three times and did not see the prompt or the name of the image model. Its scores say which dress parts it saw. A reader who knows the clothes can still find errors.</p>
     </header>
 
     <figure class="score-figure">
@@ -43,18 +43,18 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
             <thead>
               <tr>
                 <th scope="col">Prompt</th>
+                <th scope="col">Mean score</th>
                 <th scope="col" class="score-axis">
                   <span class="sr">Score scale</span>
                   <span aria-hidden="true"><span>1</span><span>5</span></span>
                 </th>
-                <th scope="col">v1</th>
-                <th scope="col">v2</th>
               </tr>
             </thead>
             <tbody>
               {group.rows.map(row => (
                 <tr>
                   <th scope="row">{row.dress}</th>
+                  <td class="score-pair"><span>v1 {row.v1.toFixed(2)}</span> <span aria-hidden="true">→</span><span class="sr"> to </span> <strong>v2 {row.v2.toFixed(2)}</strong></td>
                   <td class="score-plot">
                     <svg viewBox="0 0 100 12" aria-hidden="true" focusable="false">
                       <path class="score-track" d="M4 6H96 M4 3V9 M27 4V8 M50 4V8 M73 4V8 M96 3V9" />
@@ -63,8 +63,6 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
                       <circle class="score-after" cx={position(row.v2)} cy="6" r="2.6" />
                     </svg>
                   </td>
-                  <td>{row.v1.toFixed(2)}</td>
-                  <td>{row.v2.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
@@ -111,7 +109,7 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
 
     <aside class="reader-note" aria-labelledby="reader-title">
       <h3 id="reader-title">What a Nepali reader saw</h3>
-      <p>The reader said the Haku Patasi images were right. The Gunyu Cholo and Chaubandi Cholo images were wrong. In each, the model drew a plain printed blouse and a wrap. The AI raters gave each of those images {v2.selectedImages.gunyu.toFixed(1)} of 5.</p>
+      <p>The reader said the Haku Patasi images were right. The Gunyu Cholo and Chaubandi Cholo images were wrong. In each, the model drew a plain printed blouse and a wrap. The same AI model gave each of those images {v2.selectedImages.gunyu.toFixed(1)} of 5 across its three ratings.</p>
       <p>A new training round for {nextRound.dresses.join(' and ')} is in progress. It uses photos that show the garment parts and ornaments. This round has no evaluation results yet.</p>
     </aside>
   </div>

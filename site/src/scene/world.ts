@@ -1,7 +1,7 @@
 // The director. One fixed canvas behind the page. The scroll position decides the place, the light, the camera,
 // how far the reverse diffusion of the points is, and the woven cloth between two places.
 import {
-  ACESFilmicToneMapping, AmbientLight, BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping,
+  AmbientLight, BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry, SRGBColorSpace, TextureLoader,
   Vector2, Vector3, WebGLRenderer, type Texture, type WebGLRenderTarget,
 } from 'three';
@@ -38,7 +38,7 @@ interface SetPiece { group: Group; update?(t: number, wind: number): void; dispo
 
 export interface HotspotView { id: string; x: number; y: number; front: boolean }
 export interface WorldEvents {
-  frame?(dress: DressId, spots: HotspotView[], form: number, live: boolean): void;
+  frame?(dress: DressId, spots: HotspotView[], form: number, live: boolean, q: number): void;
   ready?(dress: DressId): void;
 }
 
@@ -71,6 +71,8 @@ export class World {
   private readonly pointerTo = new Vector2();
   private readonly gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   private readonly tex = new TextureLoader();
+  /** Tall screens get their own paintings. The first layout decides. */
+  private readonly tall = innerWidth < innerHeight * 0.9;
   private window?: ReturnType<typeof createNewarWindow>;
   private w = 1;
   private h = 1;
@@ -85,6 +87,9 @@ export class World {
   private covered = false;
   private disposed = false;
   still = false;
+  /** Stops the slow turn while the pointer is on a hotspot. */
+  hold = false;
+  private sway = 1;
   private readonly tmp = new Vector3();
 
   constructor(readonly host: HTMLElement, canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, readonly tier: Tier, private readonly on: WorldEvents) {
@@ -93,7 +98,6 @@ export class World {
     r.autoClear = false;
     r.outputColorSpace = SRGBColorSpace;
     r.toneMapping = NeutralToneMapping;
-    void ACESFilmicToneMapping;
     if (tier.shadows) { r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; }
     this.dpr = Math.min(devicePixelRatio || 1, tier.dpr);
 
@@ -152,7 +156,7 @@ export class World {
     if (!this.plateJobs.has(id)) {
       this.plateJobs.set(id, (async () => {
         const small = this.tier.id === 'low' || (this.w < 700 && this.dpr * this.h < 1500);
-        const [map, depth] = await Promise.all([this.tex.loadAsync(artUrl(id, small)), this.tex.loadAsync(depthUrl(id))]);
+        const [map, depth] = await Promise.all([this.tex.loadAsync(artUrl(id, small, this.tall)), this.tex.loadAsync(depthUrl(id, this.tall))]);
         this.plates.set(id, preparePlate(map, depth, Math.min(4, this.renderer.capabilities.getMaxAnisotropy())));
         this.renderer.initTexture(map);
         this.buildPiece(id);
@@ -202,7 +206,7 @@ export class World {
     const slot = this.slots.get(id)!;
     slot.loading ??= (async () => {
       const m = model(id);
-      const cloudJob = fetch(cloudUrl(id)).then(async (r) => {
+      const cloudJob = fetch(cloudUrl(id, this.tier.lite)).then(async (r) => {
         slot.cloud = new ThreadCloud(await r.arrayBuffer(), this.tier.points);
         this.scene.add(slot.cloud.object);
         this.wake();
@@ -430,7 +434,7 @@ export class World {
     // Formation: 0 is noise, 1 is the finished dress.
     let form: number;
     if (id === 'haku-patasi') form = act === 'haku' ? 1 : smooth(0.1, 0.94, A('opening').q) * 0.98 + (A('opening').q > 0.94 ? 0.02 : 0);
-    else form = clamp(A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q / 0.42);
+    else form = clamp(A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q / 0.4);
     if (still) form = 1;
     if (slot.override !== null) {
       if (slot.replay >= 0) {
@@ -454,7 +458,9 @@ export class World {
     const windowZ = base + 1.15;
     const aspect = this.w / this.h;
     const lead = Math.max(6.6, 2.2 / 0.8 / (2 * TAN * aspect)) + 1.15;
-    const dist = base / v.zoom + (1 - arrive) * lead;
+    // Each new place opens wide, then the camera comes near while the dress forms.
+    const wide = still || (act !== 'gunyu' && act !== 'bakkhu' && !to) ? 0 : 1 - smooth(0.02, 0.4, A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q);
+    const dist = (base / v.zoom) * (1 + 0.9 * wide) + (1 - arrive) * lead;
     const px = still ? 0 : this.pointer.x, py = still ? 0 : this.pointer.y;
     const walkPush = act === 'walk1' ? A('walk1').q : act === 'walk2' ? A('walk2').q : 0;
     const fy = v.focus.y + (1 - arrive) * 0.35;
@@ -469,7 +475,7 @@ export class World {
 
     // The painting: a slow walk forward, and parallax with the pointer.
     const go = act === 'opening' ? arrive * 0.55 : act === 'walk1' || act === 'walk2' ? walkPush * 1.5 : 0.55;
-    this.backdrop.fit(this.w, this.h, dy * 0.85);
+    this.backdrop.fit(this.w, this.h, dy * 0.85, plateA.aspect);
     this.backdrop.camera.position.set(px * 0.12 + Math.sin(this.time * 0.05) * (still ? 0 : 0.05), 0.06 * v.pitch - py * 0.05, -go - (v.zoom - 1) * 0.12);
 
     const px2 = (this.h * this.dpr) / (2 * TAN);
@@ -484,6 +490,7 @@ export class World {
     }
 
     // Dress and points.
+    this.sway += ((this.hold ? 0 : 1) - this.sway) * damp(dt, 3);
     let busy = false;
     for (const [did, s] of this.slots) {
       const mine = did === id && onStage;
@@ -491,7 +498,7 @@ export class World {
       if (s.dress) {
         s.dress.setReveal(shown);
         if (mine) {
-          s.dress.turntable.rotation.y = v.yaw + (still ? 0 : Math.sin(this.time * 0.22) * 0.05 + px * 0.05);
+          s.dress.turntable.rotation.y = v.yaw + (still ? 0 : (Math.sin(this.time * 0.22) * 0.05 + px * 0.05) * this.sway);
           s.dress.object.updateMatrixWorld(true);
           busy = s.dress.update(dt, still) || busy;
         }
@@ -536,7 +543,7 @@ export class World {
         spots.push({ id: s.part.id, x: ((p.x + 1) / 2) * this.w, y: ((1 - p.y) / 2) * this.h, front });
       }
     }
-    this.on.frame?.(id, spots, form, onStage && form > 0.97);
+    this.on.frame?.(id, spots, form, onStage && form > 0.97, id === 'haku-patasi' ? (act === 'haku' ? A('haku').q : 0) : A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q);
     const moving = Math.abs(v.yawTo - v.yaw) + Math.abs(v.zoomTo - v.zoom) + v.focus.distanceTo(v.focusTo) > 0.002;
     return busy || moving;
   }

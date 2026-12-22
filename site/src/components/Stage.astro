@@ -55,20 +55,25 @@ const prefix = `stage-${id}`;
     </div>
   </div>
 
-  <div class="plate" role="region" aria-labelledby={`${prefix}-title`} tabindex="0">
+  <div class="plate" role="group" aria-labelledby={`${prefix}-title`}>
     <Border pattern={label.pattern} />
-    <div class="stage-label">
+    <header class="stage-head">
       <PlateLabel index={index} place={label.place} time={label.time} />
-      <header class="stage-title">
+      <div class="stage-title">
         <h2 id={`${prefix}-title`}>{label.en}</h2>
         <p><span lang="ne">{label.ne}</span> <i lang="ne-Latn">{label.roman}</i></p>
-      </header>
+      </div>
+      <div id={`${prefix}-detail`} class="stage-detail js-only" aria-live="polite" aria-atomic="true">
+        <p class="small">Choose a part to read its label.</p>
+      </div>
+    </header>
 
-      <div class="stage-parts js-only" aria-label="Dress parts" role="group">
-        {groups.map(({ name, parts }) => (
-          <div class="stage-group" role="group" aria-label={name}>
-            <span class="eyebrow" aria-hidden="true">{name}</span>
-            <div class="stage-chips">
+    <div class="stage-scroll" tabindex="0" role="region" aria-label={`${label.en}, parts and notes`}>
+      <div class="stage-parts js-only">
+        {groups.map(({ name, parts }, at) => (
+          <details class="stage-group" open={at === 0} data-group>
+            <summary>{name} <span>{parts.length}</span></summary>
+            <div class="stage-chips" role="group" aria-label={name}>
               {parts.map((part) => (
                 <button
                   class="btn tiny quiet"
@@ -80,20 +85,9 @@ const prefix = `stage-${id}`;
                 >{part.en}</button>
               ))}
             </div>
-          </div>
+          </details>
         ))}
       </div>
-
-      <div id={`${prefix}-detail`} class="stage-detail js-only" aria-live="polite" aria-atomic="true">
-        <p class="small">Choose a part to read its label.</p>
-      </div>
-
-      <div class="stage-main js-only">
-        <button type="button" class="btn tiny quiet" data-action="isolate" aria-pressed="false" disabled>Isolate</button>
-        <button type="button" class="btn tiny quiet" data-action="reset" disabled>Reset</button>
-        {form && <button type="button" class="btn tiny" data-action="replay" disabled>Form it again</button>}
-      </div>
-
       <details class="stage-about" open>
         <summary>About this dress</summary>
         <div class="stage-notes">
@@ -125,8 +119,6 @@ const prefix = `stage-${id}`;
           </div>
 
           <div class="stage-tools js-only">
-            <label for={`${prefix}-pull`}>Pull the layers apart</label>
-            <input id={`${prefix}-pull`} type="range" data-pull min="0" max="1" step="0.01" value="0" disabled />
             <div class="stage-camera">
               <button type="button" class="btn tiny quiet" data-action="left" disabled>Turn left</button>
               <button type="button" class="btn tiny quiet" data-action="right" disabled>Turn right</button>
@@ -137,6 +129,18 @@ const prefix = `stage-${id}`;
           <p class="small js-only" id={`${prefix}-help`}>Drag to turn. Use the arrow keys to turn and tilt, plus and minus to zoom.</p>
         </div>
       </details>
+    </div>
+
+    <div class="stage-foot js-only">
+      <div class="stage-pull">
+        <label for={`${prefix}-pull`}>Pull the layers apart</label>
+        <input id={`${prefix}-pull`} type="range" data-pull min="0" max="1" step="0.01" value="0" disabled />
+      </div>
+      <div class="stage-main">
+        <button type="button" class="btn tiny quiet" data-action="isolate" aria-pressed="false" disabled>Isolate</button>
+        <button type="button" class="btn tiny quiet" data-action="reset" disabled>Reset</button>
+        {form && <button type="button" class="btn tiny" data-action="replay" disabled>Form it again</button>}
+      </div>
     </div>
   </div>
 </div>

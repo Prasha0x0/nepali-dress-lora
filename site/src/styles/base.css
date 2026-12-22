@@ -29,7 +29,7 @@ button { cursor: pointer; }
 .btn.quiet { background: transparent; border-color: var(--rule); color: var(--ink); }
 .btn.quiet:hover { border-color: var(--ink); background: transparent; }
 .btn.tiny { min-height: 40px; padding: 8px 13px; font-size: var(--small); font-weight: 600; }
-.btn[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn[aria-pressed='true'], .btn.quiet[aria-pressed='true']:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 input[type='range'] { appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; cursor: pointer; }
 input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--rule) 0 3px, transparent 3px 5px); }
 input[type='range']::-moz-range-track { height: 6px; background: repeating-linear-gradient(90deg, var(--rule) 0 3px, transparent 3px 5px); }

@@ -16,6 +16,8 @@ interface DressLabel {
     confusedWith: string;
   };
   pattern: 'haku' | 'gunyu' | 'bakkhu';
+  /** Three parts that the scroll shows from near. */
+  tour: readonly string[];
 }
 
 export const dresses = {
@@ -33,6 +35,7 @@ export const dresses = {
       confusedWith: 'Gunyu Cholo has a separate wrap skirt. Here the pleats belong to the sari.',
     },
     pattern: 'haku',
+    tour: ['patasi_pleats', 'ga', 'tayo'],
   },
   'gunyu-cholo': {
     en: 'Gunyu Cholo',
@@ -48,6 +51,7 @@ export const dresses = {
       confusedWith: 'Haku Patasi has a black sari with a red border. The gunyu is a skirt.',
     },
     pattern: 'gunyu',
+    tour: ['cholo', 'patuka', 'tilhari'],
   },
   bakkhu: {
     en: 'Bakkhu',
@@ -63,5 +67,6 @@ export const dresses = {
       confusedWith: 'The Bhutanese kira fastens with two shoulder brooches. The bakkhu wraps and ties.',
     },
     pattern: 'bakkhu',
+    tour: ['robe_top', 'pangden', 'ghau'],
   },
 } as const satisfies Record<DressId, DressLabel>;

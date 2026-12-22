@@ -10,7 +10,7 @@ Which setup draws Haku Patasi, Gunyu Cholo and Bakkhu most correctly from prompt
 
 | Key | Setup |
 |---|---|
-| `app_fast` | The present app: SD 1.5 + v2 LoRA + Hyper-SD, 8 steps, with the app's own prompt steps (translation, dress words, negative prompt), 512x768 |
+| `app_fast` | The present app (commit 02732d5): SD 1.5 + v2 LoRA + Hyper-SD, 8 steps, with the app's own prompt steps (translation, dress words, negative prompt), 512x768 |
 | `sd15_v3` | The same app path with the v3 LoRA (only if v3 is trained) |
 | `klein_detail` | FLUX.2 klein 4B, 4 steps, no training, prompt plus the fixed garment description (`training/dress_text.py`) |
 | `klein_lora` | The same as `klein_detail`, plus the chosen v3 LoRA |

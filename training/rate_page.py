@@ -29,6 +29,7 @@ if __name__ == "__main__":
         prompts = sorted({k["prompt_id"] for k in key if k["dress"] == dress})
         chosen = set(rnd.sample(prompts, a.per_dress))
         items += [k for k in key if k["prompt_id"] in chosen and k["system"] in systems]
+    items = list({k["id"]: k for k in items}.values())      # two setups can share an image: show it one time
     rnd.shuffle(items)
     data = []
     for k in items:

@@ -20,7 +20,7 @@ from diffusers.pipelines.flux2.pipeline_flux2_klein import compute_empirical_mu
 from peft import LoraConfig
 from peft.utils import get_peft_model_state_dict, set_peft_model_state_dict
 
-from klein_common import BASE, read_jsonl
+from klein_common import BASE, face_weight, pick_bucket, read_jsonl
 from klein_prep import text_file
 
 
@@ -89,6 +89,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     cache = Path(a.cache)
     rows = read_jsonl(a.manifest)
+    if any("faces" not in r or "size" not in r for r in rows):
+        raise SystemExit("The manifest has no face boxes. Run faces.py first.")
     groups = {}
     for r in rows:
         groups.setdefault(r.get("group", r["dress"]), []).append(r)
@@ -170,7 +172,12 @@ def main():
                     v = tr(hidden_states=P._pack_latents(x).half(), timestep=s, guidance=None,
                            encoder_hidden_states=emb, txt_ids=P._prepare_text_ids(emb).cuda(), img_ids=ids,
                            return_dict=False)[0]
-                loss = torch.nn.functional.mse_loss(v.float(), P._pack_latents(noise - z).float())
+                size = (z.shape[-1] * 16, z.shape[-2] * 16)
+                if size != pick_bucket(*r["size"], level):
+                    raise SystemExit(f"{r['id']}: the cached latent does not have the size of this photo")
+                w_face = face_weight(r["faces"], r["size"], size, 16, r.get("crop_y", 0.4)).cuda().flatten()[None, :, None]
+                err = (v.float() - P._pack_latents(noise - z).float()) ** 2
+                loss = (err * w_face).sum() / (w_face.sum() * err.shape[-1]).clamp(min=1)      # no weight on faces
                 scaler.scale(loss / a.accum).backward()
                 tot += loss.item() / a.accum
             scaler.unscale_(opt)

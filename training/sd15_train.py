@@ -21,7 +21,7 @@ from diffusers.utils import convert_state_dict_to_diffusers
 from peft.utils import get_peft_model_state_dict
 from PIL import Image
 
-from klein_common import atomic, crop_to, read_jsonl
+from klein_common import atomic, crop_to, face_weight, read_jsonl
 
 BASE, REV = "stable-diffusion-v1-5/stable-diffusion-v1-5", "451f4fe16113bff5a5d2269ed5ad43b0592e9a14"
 SIZES = [(512, 512), (512, 640), (640, 512), (512, 768), (768, 512)]
@@ -55,6 +55,8 @@ def main():
     sched = DDPMScheduler.from_pretrained(BASE, revision=REV, subfolder="scheduler")
 
     rows = read_jsonl(a.manifest)
+    if any("faces" not in r or "size" not in r for r in rows):
+        raise SystemExit("The manifest has no face boxes. Run faces.py first.")
     groups = {}
     for r in rows:
         f = cache / "latent_sd15" / f"{r['id']}.pt"
@@ -113,7 +115,9 @@ def main():
             with torch.autocast("cuda", torch.float16):
                 pred = unet(sched.add_noise(z, noise, t), t, te(ids, return_dict=False)[0], return_dict=False)[0]
             snr = compute_snr(sched, t)
-            loss = ((pred.float() - noise) ** 2).mean() * (snr.clamp(max=5.0) / snr).mean()
+            m_face = face_weight(r["faces"], r["size"], (z.shape[-1] * 8, z.shape[-2] * 8), 8, r.get("crop_y", 0.4)).cuda()[None, None]
+            err = (pred.float() - noise) ** 2
+            loss = (err * m_face).sum() / (m_face.sum() * 4).clamp(min=1) * (snr.clamp(max=5.0) / snr).mean()   # no weight on faces
             scaler.scale(loss / a.accum).backward()
             tot += loss.item() / a.accum
         scaler.unscale_(opt)

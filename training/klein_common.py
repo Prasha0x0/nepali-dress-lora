@@ -76,6 +76,21 @@ def encode_image(vae, img):
     return ((z - mean) / std)[0].half().cpu()
 
 
+def face_weight(faces, img_size, size, cell, cy=0.4):
+    """Loss weight for each latent cell of the cropped photo: 0 where a face is, 1 elsewhere. The boxes are fractions
+    of the whole photo; this follows the same resize and crop as crop_to()."""
+    w, h = size
+    s = max(w / img_size[0], h / img_size[1])
+    rw, rh = max(w, round(img_size[0] * s)), max(h, round(img_size[1] * s))
+    x, y = (rw - w) // 2, round((rh - h) * cy)
+    m = torch.ones(h // cell, w // cell)
+    for a, b, c, d in faces or []:
+        x0, x1 = (a * rw - x) / cell, (c * rw - x) / cell
+        y0, y1 = (b * rh - y) / cell, (d * rh - y) / cell
+        m[max(0, math.floor(y0)):max(0, math.ceil(y1)), max(0, math.floor(x0)):max(0, math.ceil(x1))] = 0
+    return m
+
+
 def crop_to(img, size, cy=0.4):
     """Resize to cover `size`, then crop. The crop keeps more of the top, so heads stay in the frame."""
     from PIL import Image

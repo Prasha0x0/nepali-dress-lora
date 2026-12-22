@@ -18,7 +18,7 @@ const groups = [
   },
 ];
 
-const position = (score: number) => 4 + (score - 1) * 23;
+const position = (score: number) => 6 + (score - 1) * 37;
 const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
 ---
 
@@ -56,8 +56,8 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
                   <th scope="row">{row.dress}</th>
                   <td class="score-pair"><span>v1 {row.v1.toFixed(2)}</span> <span aria-hidden="true">→</span><span class="sr"> to </span> <strong>v2 {row.v2.toFixed(2)}</strong></td>
                   <td class="score-plot">
-                    <svg viewBox="0 0 100 12" aria-hidden="true" focusable="false">
-                      <path class="score-track" d="M4 6H96 M4 3V9 M27 4V8 M50 4V8 M73 4V8 M96 3V9" />
+                    <svg viewBox="0 0 160 12" aria-hidden="true" focusable="false">
+                      <path class="score-track" d="M6 6H154 M6 3V9 M43 4V8 M80 4V8 M117 4V8 M154 3V9" />
                       <line class="score-change" x1={position(row.v1)} y1="6" x2={position(row.v2)} y2="6" />
                       <circle class="score-before" cx={position(row.v1)} cy="6" r="2.6" />
                       <circle class="score-after" cx={position(row.v2)} cy="6" r="2.6" />

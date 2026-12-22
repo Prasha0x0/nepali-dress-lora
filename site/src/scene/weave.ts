@@ -109,7 +109,7 @@ void main() {
   // The cloth is a band. It is tight at the middle and has loose thread at both edges.
   float closure = clamp(1.0 - abs(vScreen.y - uEdge) / uHalf, 0.0, 1.0);
   if (closure <= 0.0) discard;
-  vec2 loom = vec2(vScreen.x * uAspect, vScreen.y - uEdge) * 120.0;
+  vec2 loom = vec2(vScreen.x * uAspect, vScreen.y - uEdge) * 150.0;
   Yarn warp = yarnAt(loom.x, loom.y, 0.5, smoothstep(0.0, 0.5, closure), 0.0);
   Yarn weft = yarnAt(loom.y, loom.x, 0.5, smoothstep(0.12, 0.62, closure), 1.0);
 
@@ -135,7 +135,7 @@ void main() {
 `;
 
 /** Half the height of the woven band, as a part of the screen height. */
-export const WEAVE_HALF = 0.1;
+export const WEAVE_HALF = 0.05;
 
 /** The woven band between two places. It moves up with the scroll: the old place is above it, the new one below. */
 export class WeaveTransition {

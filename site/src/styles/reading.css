@@ -51,7 +51,8 @@
 .journal-findings li + li { margin-top: var(--s-3); }
 .journal-findings li::marker { color: var(--brick); }
 
-.score-figure, .reading-part, .reader-note { max-width: 49rem; }
+.reading-part, .reader-note { max-width: 49rem; }
+.score-figure { max-width: 60rem; }
 .score-figure figcaption p, .score-group > p { margin-top: var(--s-1); }
 .score-group { margin-top: var(--s-5); }
 .score-group h4 { color: var(--ink); font-weight: 650; }
@@ -68,7 +69,7 @@
   vertical-align: middle;
   border-bottom: 1px solid var(--border);
 }
-.score-table th:first-child { width: 32%; padding-left: 0; text-align: start; }
+.score-table th:first-child { width: 26%; padding-left: 0; text-align: start; }
 .score-table th:nth-child(2) { width: 11.5rem; }
 .score-pair { white-space: nowrap; }
 .score-pair strong { color: var(--brick); }
@@ -78,8 +79,8 @@
   font-weight: 650;
 }
 .score-table tbody th { font-weight: 450; line-height: 1.4; }
-.score-axis > span:last-child { display: flex; justify-content: space-between; padding-inline: 2%; }
-.score-plot svg { width: 100%; max-height: 2.25rem; overflow: visible; }
+.score-axis > span:last-child { display: flex; justify-content: space-between; padding-inline: 3%; max-width: 30rem; }
+.score-plot svg { display: block; width: 100%; max-width: 30rem; overflow: visible; }
 .score-track { fill: none; stroke: var(--rule); stroke-width: .8; }
 .score-change { stroke: var(--pine); stroke-width: 1.5; }
 .score-before { fill: var(--paper); stroke: var(--ink); stroke-width: 1.15; }
@@ -110,7 +111,8 @@
 .gallery-print { min-width: 0; }
 .print-mat {
   display: block;
-  width: fit-content;
+  /* A set width keeps the place of a picture that has not loaded yet. */
+  max-width: 536px;
   margin-inline: auto;
   padding: clamp(6px, 1vw, 12px);
   background: var(--card);

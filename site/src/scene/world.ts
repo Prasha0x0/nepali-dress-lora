@@ -56,6 +56,7 @@ export class World {
   private readonly key = new DirectionalLight();
   private readonly rim = new DirectionalLight();
   private readonly fill = new AmbientLight();
+  private readonly soft = new DirectionalLight();
   private readonly fog = new Fog('#000', 8, 30);
   private readonly rig: LightRig = cloneRig(PLACES.courtyard.light);
   private readonly veil = new Color();
@@ -107,9 +108,11 @@ export class World {
     this.weave = new WeaveTransition(tier.detail);
     this.overlay.add(this.weave.mesh);
     this.scene.fog = this.fog;
-    this.scene.add(this.hemi, this.key, this.key.target, this.rim, this.rim.target, this.fill, this.flurry.object);
+    this.scene.add(this.hemi, this.key, this.key.target, this.rim, this.rim.target, this.fill, this.soft, this.soft.target, this.flurry.object);
     this.key.target.position.set(0, 0.8, 0);
     this.rim.target.position.set(0, 1, 0);
+    this.soft.position.set(-1.1, 1.9, 4);
+    this.soft.target.position.set(0, 1.25, 0);
     if (tier.shadows) {
       this.key.castShadow = true;
       this.key.shadow.mapSize.set(1024, 1024);
@@ -458,6 +461,7 @@ export class World {
     this.key.color.copy(l.key); this.key.position.copy(l.keyFrom); this.key.intensity = l.keyPower;
     this.rim.color.copy(l.rim); this.rim.position.copy(l.rimFrom); this.rim.intensity = l.rimPower;
     this.fill.color.copy(l.fill); this.fill.intensity = l.fillPower;
+    this.soft.color.copy(l.soft); this.soft.intensity = l.softPower;
     this.scene.environment = this.env(near).texture;
     this.scene.environmentIntensity = l.env;
     r.toneMappingExposure = l.exposure;

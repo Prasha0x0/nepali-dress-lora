@@ -40,6 +40,9 @@ export interface LightRig {
   rimPower: number;
   fill: Color;
   fillPower: number;
+  /** A soft warm light from the side of the visitor, low, so that it finds the face and the hands and not the ground. */
+  soft: Color;
+  softPower: number;
   env: number;
   exposure: number;
 }

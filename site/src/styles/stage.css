@@ -145,15 +145,21 @@
   border-top: 1px solid var(--border);
 }
 
-/* A soft edge over the last visible line shows that more text follows. At the end it is only empty space. */
+/* A soft edge with an arrow shows that more text follows. At the end it is only empty space. */
 .stage-scroll::after {
   content: '';
   position: sticky;
   bottom: 0;
   display: block;
-  height: 34px;
-  background: linear-gradient(to bottom, transparent, var(--card) 88%);
+  height: 44px;
   pointer-events: none;
+}
+
+.stage-scroll[data-more]::after {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--brick) 42% 58%, transparent 58%) calc(50% - 5px) calc(100% - 5px) / 10px 10px no-repeat,
+    linear-gradient(-45deg, transparent 42%, var(--brick) 42% 58%, transparent 58%) calc(50% + 5px) calc(100% - 5px) / 10px 10px no-repeat,
+    linear-gradient(to bottom, transparent, var(--card) 58%);
 }
 
 .stage-scroll:focus-visible {
@@ -350,6 +356,23 @@
 .stage[data-ready] .stage-transcript,
 .stage:not([data-ready]) :is(.stage-parts, .stage-detail, .stage-foot, .stage-tools) {
   display: none;
+}
+
+/* On a phone each group is one row that moves sideways. */
+@media (max-width: 899px) {
+  html.js .stage-chips {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px 40px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  }
+
+  html.js .stage-chips .btn {
+    flex: none;
+  }
 }
 
 @media (min-width: 900px) {

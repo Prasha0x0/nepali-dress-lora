@@ -17,7 +17,7 @@ if __name__ == "__main__":
     ap.add_argument("--split", default="dev")
     ap.add_argument("--system", required=True, help="output folder name")
     ap.add_argument("--out", default="../gen")
-    ap.add_argument("--enrich", default="", help="look A, B or C from details.json")
+    ap.add_argument("--enrich", default="", help="look from details.json: main, A, B or C")
     ap.add_argument("--dress", default="")
     ap.add_argument("--size", default="640x960")
     a = ap.parse_args()

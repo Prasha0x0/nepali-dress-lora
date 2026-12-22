@@ -3,7 +3,7 @@
 export HF_HOME=$HOME/work/nepali-dress/hf
 cd ~/work/nepali-dress/train || exit 1; PY=.venv/bin/python; L=../logs/devloop.log; H=work/nepali-dress
 until grep -q TEST3_DONE $L; do sleep 3; done
-rsync -a ../gen/test h0:$H/backup/gen_test/ --mkpath && echo "TEST_COPIED" >> $L      # before the old queue stops, because its own copy stops with it
+tmux new -d -s testcopy "until grep -q PREP_OK $PWD/../logs/klein_v7.log 2>/dev/null; do sleep 5; done; rsync -a --bwlimit=700 $PWD/../gen/test h0:$H/backup/gen_test/ --mkpath && echo TEST_COPIED >> $PWD/$L"      # after the downloads: a full upload blocks them
 tmux kill-session -t =next 2>/dev/null; sleep 2
 rsync -a h0:$H/bundle/train/run_anywhere.sh ./ || { echo "Error: h0 does not answer" >> $L; exit 1; }
 ssh h0 "bash /tmp/h0_gpu1.sh" >> $L 2>&1

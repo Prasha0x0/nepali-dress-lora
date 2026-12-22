@@ -105,8 +105,8 @@ export function createHighland({ detail }: PropOptions): WindProp {
   clothGeo.translate(0, -.5, 0);
   const sheets = instances(group, clothGeo, cloth, flags, 'Printed lungta');
   if (sheets.boundingSphere) sheets.boundingSphere.radius += .35;
-  instances(group, new CylinderGeometry(1, 1, 5), surface('stone'), rope, 'Cord and lashings');
-  instances(group, new CylinderGeometry(.77, 1, 8), surface('wood'), poles, 'Timber poles');
+  instances(group, new CylinderGeometry(1, 1, 1, 5), surface('stone'), rope, 'Cord and lashings');
+  instances(group, new CylinderGeometry(.77, 1, 1, 8), surface('wood'), poles, 'Timber poles');
 
   const blocks: Part[][] = [[], [], []], caps: Part[] = [];
   const slate = new Color('#515b60'), mica = new Color('#98998f');

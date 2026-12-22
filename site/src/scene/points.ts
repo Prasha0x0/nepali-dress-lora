@@ -102,6 +102,9 @@ export class ThreadCloud {
     this.object.renderOrder = 5;
   }
 
+  /** Draw fewer points. The first points of the file are a fair sample of all. */
+  limit(points: number): void { this.geometry.setDrawRange(0, Math.min(points, this.count)); }
+
   set(t: number, show: number, time: number, scale: number, spread: number, wind: number): void {
     const u = this.material.uniforms;
     u.uT!.value = t;

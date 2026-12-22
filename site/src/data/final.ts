@@ -1,11 +1,11 @@
-// The frozen test. `final.json` is null until the results exist: the pages then hide every part that needs them.
+// Round 1 of the frozen test. `final.json` is null until the results exist: the pages then hide every part that needs them.
 // scripts/take-final.mjs fills the file from the results of the project. The words are in final-text.json.
 import raw from './final.json';
 import text from './final-text.json';
 import now from './final-now.json';
 import { put } from './text';
 
-export const setupIds = ['app', 'sd15', 'klein_text', 'klein_lora'] as const;
+export const setupIds = ['app', 'sd15', 'klein_text'] as const;
 export const groupIds = ['all', 'haku_patasi', 'gunyu_cholo', 'bakkhu'] as const;
 export type SetupId = (typeof setupIds)[number];
 export type GroupId = (typeof groupIds)[number];
@@ -15,12 +15,12 @@ export type Paired = Record<GroupId, [number, number, number]>;
 export interface FinalResults {
   prompts: number;
   chosen: SetupId;
-  /** Mean scores. A setup that was not in the test is absent. */
-  scores: Partial<Record<SetupId, Group>>;
+  /** Mean scores. */
+  scores: Record<SetupId, Group>;
   /** Key: the setup that is compared with the present app. */
-  fromApp: Partial<Record<SetupId, Paired>>;
-  /** Set when the SD 1.5 setup and a klein setup both passed: the difference of klein minus SD 1.5. */
-  tie: { klein: SetupId; difference: [number, number, number] } | null;
+  fromApp: Record<Exclude<SetupId, 'app'>, Paired>;
+  /** Set when SD 1.5 v3 and klein both passed: klein minus v3. */
+  tie: [number, number, number] | null;
 }
 
 /** `now` holds the words for the time before the results. */
@@ -32,25 +32,26 @@ export const final = raw as FinalResults | null;
 export const two = (n: number) => n.toFixed(2).replace(/^-0\.00$/, '0.00');
 export const signed = (n: number) => `${Number(two(n)) > 0 ? '+' : ''}${two(n)}`;
 
-export const rows = final ? setupIds.filter((id) => final.scores[id]).map((id) => ({
-  id, ...text.setups[id], score: final.scores[id]!, paired: final.fromApp[id] ?? null,
+export const rows = final ? setupIds.map((id) => ({
+  id, ...text.setups[id], score: final.scores[id], paired: id === 'app' ? null : final.fromApp[id],
 })) : [];
 
 /** The sentence for one comparison: above zero, below zero, or an interval that includes zero. */
-export function verdict(id: SetupId, group: GroupId = 'all'): string {
-  const [diff, low, high] = final!.fromApp[id]![group];
+export function verdict(id: SetupId): string {
+  if (!final || id === 'app') return '';
+  const [diff, low, high] = final.fromApp[id].all;
   const words = low > 0 ? text.better : high < 0 ? text.worse : text.unclear;
   return put(words, { setup: text.setups[id].name, other: text.setups.app.name, diff: signed(diff), low: signed(low), high: signed(high), pct: 95 });
 }
 
 const chosen = final?.chosen;
-const values = final && chosen ? { setup: text.setups[chosen].name, score: two(final.scores[chosen]!.all), app: two(final.scores.app!.all) } : null;
+const values = final && chosen ? { setup: text.setups[chosen].name, score: two(final.scores[chosen].all), app: two(final.scores.app.all) } : null;
 export const decision = chosen ? text.decision[chosen] : '';
 export const tie = final?.tie ? (() => {
-  const { klein, difference: [diff, low, high] } = final.tie!;
-  const won = final.chosen === klein;
+  const [diff, low, high] = final.tie!;
+  const won = final.chosen === 'klein_text';
   return put(won ? text.tie.klein : text.tie.sd15, {
-    winner: text.setups[won ? klein : 'sd15'].name, other: text.setups[won ? 'sd15' : klein].name,
+    winner: text.setups[won ? 'klein_text' : 'sd15'].name, other: text.setups[won ? 'sd15' : 'klein_text'].name,
     diff: signed(diff), low: signed(low), high: signed(high),
   });
 })() : '';

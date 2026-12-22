@@ -1,7 +1,7 @@
 // The director. One fixed canvas behind the page. The scroll position decides the place, the light, the camera,
 // how far the reverse diffusion of the points is, and the woven band between two places.
 import {
-  AmbientLight, BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping,
+  AmbientLight, BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, NeutralToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry, SRGBColorSpace, TextureLoader,
   Vector2, Vector3, WebGLRenderer, type Texture, type WebGLRenderTarget,
 } from 'three';
@@ -40,13 +40,24 @@ export const DRESSES: DressId[] = ['haku-patasi', 'gunyu-cholo', 'bakkhu'];
 
 interface ActState { el: HTMLElement; enter: number; q: number; top: number; height: number }
 interface View { yaw: number; yawTo: number; pitch: number; pitchTo: number; zoom: number; zoomTo: number; focus: Vector3; focusTo: Vector3 }
-interface Slot { dress?: Dress; cloud?: ThreadCloud; loading?: Promise<void>; view: View; override: number | null; replay: number }
+interface Slot {
+  dress?: Dress; cloud?: ThreadCloud;
+  dressJob?: Promise<void> | undefined; cloudJob?: Promise<void> | undefined;
+  /** The dress of this slot is the light model. */
+  lite: boolean;
+  /** The dress was complete before its points came. It stays complete until the scroll has caught up. */
+  whole: boolean;
+  view: View; override: number | null; replay: number;
+}
 interface SetPiece { group: Group; update?(t: number, wind: number): void; dispose(): void }
 
 export interface HotspotView { id: string; x: number; y: number; front: boolean }
 export interface WorldEvents {
   frame?(dress: DressId, spots: HotspotView[], form: number, live: boolean, q: number): void;
+  /** The model of this dress is there, so its controls work. */
   ready?(dress: DressId): void;
+  /** The points of this dress are there, so it can form again. */
+  points?(dress: DressId): void;
   /** This part of the path is on the canvas now, so its poster can go. */
   drawn?(act: HTMLElement): void;
   /** The frames are much too slow. Gives the next lower tier, or null to stay. */
@@ -101,6 +112,14 @@ export class World {
   private covered = false;
   private settle = 0;
   private readonly legJobs: (Promise<void> | undefined)[] = [];
+  private readonly tries = [0, 0, 0];
+  /** Ends all listeners and downloads of this world. */
+  private readonly end = new AbortController();
+  private readonly watcher = new ResizeObserver(() => this.resize());
+  /** Shaders that the browser still prepares. The renderer must wait for them before it goes. */
+  private readonly compiling = new Set<Promise<unknown>>();
+  /** Until this time, slow frames say nothing: the scene prepares a new part. */
+  private quiet = 0;
   private readonly shownActs = new Set<ActId>();
   private disposed = false;
   still = false;
@@ -165,22 +184,22 @@ export class World {
     this.contact.renderOrder = -1;
     this.scene.add(this.contact);
 
-    for (const id of DRESSES) this.slots.set(id, { view: newView(), override: null, replay: -1 });
+    for (const id of DRESSES) this.slots.set(id, { lite: false, whole: false, view: newView(), override: null, replay: -1 });
     for (const id of ACTS) {
       const el = document.querySelector<HTMLElement>(`[data-act="${id}"]`);
       if (el) this.acts.set(id, { el, enter: 0, q: 0, top: 0, height: 1 });
     }
     this.resize();
-    const ro = new ResizeObserver(() => this.resize());
-    ro.observe(document.body);
-    addEventListener('resize', () => this.resize());
-    addEventListener('scroll', () => { this.wake(); this.jump(); }, { passive: true });
+    const { signal } = this.end;
+    this.watcher.observe(document.body);
+    addEventListener('resize', () => this.resize(), { signal });
+    addEventListener('scroll', () => { this.wake(); this.jump(); }, { passive: true, signal });
     addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
       this.pointerTo.set((e.clientX / this.w) * 2 - 1, (e.clientY / this.h) * 2 - 1);
       this.wake();
-    }, { passive: true });
-    document.addEventListener('visibilitychange', () => (document.hidden ? this.stop() : this.wake()));
+    }, { passive: true, signal });
+    document.addEventListener('visibilitychange', () => { this.settled(); if (document.hidden) this.stop(); else this.wake(); }, { signal });
   }
 
   private blobMaterial(): ShaderMaterial {
@@ -193,19 +212,46 @@ export class World {
 
   // ---------- loading
 
-  private async loadPlate(id: PlaceId): Promise<void> {
-    if (!this.plateJobs.has(id)) {
-      this.plateJobs.set(id, (async () => {
+  /** Call this after each wait: the world can end while a download or a shader is on its way. */
+  private alive(): void { if (this.disposed) throw new Error('The scene has ended'); }
+
+  private async grab(url: string): Promise<ArrayBuffer> {
+    const r = await fetch(url, { signal: this.end.signal });
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    return r.arrayBuffer();
+  }
+
+  /** Work for the graphics card waits until the page is visible. */
+  private async prepare(): Promise<void> {
+    await this.when(() => !document.hidden);
+    this.alive();
+    this.settled(1500);
+  }
+
+  private async compile(dress: Dress): Promise<void> {
+    const job = this.renderer.compileAsync(dress.object, this.camera, this.scene);
+    this.compiling.add(job);
+    try { await job; } finally { this.compiling.delete(job); }
+    this.settled(1500);
+  }
+
+  private loadPlate(id: PlaceId): Promise<void> {
+    let job = this.plateJobs.get(id);
+    if (!job) {
+      job = (async () => {
         const small = this.tier.id === 'low' || (this.w < 700 && this.dpr * this.h < 1500);
         const [map, depth] = await Promise.all([this.tex.loadAsync(artUrl(id, small, this.tall)), this.tex.loadAsync(depthUrl(id, this.tall))]);
+        await this.prepare();
         this.plates.set(id, preparePlate(map, depth, Math.min(4, this.renderer.capabilities.getMaxAnisotropy())));
         this.renderer.initTexture(map);
         this.buildPiece(id);
         this.env(id);
         this.wake();
-      })());
+      })();
+      this.plateJobs.set(id, job);
+      job.catch(() => this.plateJobs.delete(id));
     }
-    return this.plateJobs.get(id);
+    return job;
   }
 
   private buildPiece(id: PlaceId): void {
@@ -243,27 +289,59 @@ export class World {
     return e;
   }
 
+  /** Downloads one model and prepares it. The caller puts it in its place. */
+  private async makeDress(id: DressId, lite: boolean): Promise<Dress> {
+    const m = model(id);
+    const file = await this.grab(modelUrl(m, lite));
+    await this.prepare();
+    const g = await this.gltf.parseAsync(file, '');
+    this.alive();
+    const dress = new Dress(m, g.scene, this.tier.shadows);
+    dress.setReveal(1);
+    dress.object.visible = false;
+    this.scene.add(dress.object);
+    try {
+      await this.compile(dress);
+      this.alive();
+    } catch (e) {
+      this.scene.remove(dress.object);
+      dress.dispose();
+      throw e;
+    }
+    return dress;
+  }
+
   private loadDress(id: DressId): Promise<void> {
     const slot = this.slots.get(id)!;
-    slot.loading ??= (async () => {
-      const m = model(id);
-      const cloudJob = fetch(cloudUrl(id, this.tier.lite)).then(async (r) => {
-        slot.cloud = new ThreadCloud(await r.arrayBuffer(), this.tier.points);
+    if (!slot.dressJob) {
+      const lite = this.tier.lite;
+      slot.dressJob = this.makeDress(id, lite).then((dress) => {
+        slot.dress = dress;
+        slot.lite = lite;
+        this.wake();
+        this.on.ready?.(id);
+        // The device can have needed a lower tier in the meantime.
+        if (this.tier.lite && !lite) void this.lighten(id);
+      });
+      slot.dressJob.catch(() => { slot.dressJob = undefined; });
+    }
+    return slot.dressJob;
+  }
+
+  /** The points come on their own. The dress also works without them. */
+  private loadCloud(id: DressId): Promise<void> {
+    const slot = this.slots.get(id)!;
+    if (!slot.cloudJob) {
+      slot.cloudJob = this.grab(cloudUrl(id, this.tier.lite)).then((file) => {
+        this.alive();
+        slot.cloud = new ThreadCloud(file, this.tier.points);
         this.scene.add(slot.cloud.object);
         this.wake();
+        this.on.points?.(id);
       });
-      const g = await this.gltf.loadAsync(modelUrl(m, this.tier.lite));
-      const dress = new Dress(m, g.scene, this.tier.shadows);
-      dress.setReveal(1);
-      dress.object.visible = false;
-      this.scene.add(dress.object);
-      await this.renderer.compileAsync(dress.object, this.camera, this.scene);
-      slot.dress = dress;
-      await cloudJob;
-      this.wake();
-      this.on.ready?.(id);
-    })();
-    return slot.loading;
+      slot.cloudJob.catch(() => { slot.cloudJob = undefined; });
+    }
+    return slot.cloudJob;
   }
 
   /** Shows the place that is on the screen first. The others load after it, when the visitor starts to walk. */
@@ -271,13 +349,21 @@ export class World {
     this.measure();
     await this.uncovered();
     const first = LEG_OF[this.current()];
-    await this.loadPlate(LEGS[first]!.places[0]!);
+    for (let round = 1; ; round++) {
+      try { await this.loadPlate(LEGS[first]!.places[0]!); break; } catch (e) {
+        this.alive();
+        if (round === 3) throw e;
+        await new Promise((done) => setTimeout(done, 1200 * round));
+        this.alive();
+      }
+    }
     this.wake();
     void (async () => {
       await this.loadLeg(first);
       await this.walked();
       for (let left = LEGS.map((_, i) => i).filter((i) => i !== first); left.length;) {
         await this.uncovered();
+        await this.when(() => !document.hidden);
         const at = LEG_OF[this.current()];
         // The place on the screen comes first, then the places after it.
         const next = left.find((i) => i >= at) ?? left[0]!;
@@ -287,18 +373,29 @@ export class World {
     })();
   }
 
-  /** One leg of the path: its paintings, then its dress. A second call gives the same job. */
+  /** One leg of the path: its paintings, then its dress. A second call gives the same job, or a new one after a failure. */
   private loadLeg(i: number): Promise<void> {
     return (this.legJobs[i] ??= (async () => {
       const { places, dress } = LEGS[i]!;
       try {
         await Promise.all(places.map((p) => this.loadPlate(p)));
+        this.loadCloud(dress).catch(() => this.again(i));
         await this.loadDress(dress);
       } catch (e) {
         // The poster stays for this place.
         if (import.meta.env.DEV) console.warn(e);
+        this.again(i);
       }
     })());
+  }
+
+  /** A part of this leg did not come. Try again later, but not for ever. */
+  private again(i: number): void {
+    if (this.disposed || ++this.tries[i]! > 4) return;
+    setTimeout(() => {
+      this.legJobs[i] = undefined;
+      if (!this.disposed) void this.loadLeg(i);
+    }, 2500 * this.tries[i]!);
   }
 
   /** A visitor who jumps to a far place does not wait for the places before it. */
@@ -306,7 +403,7 @@ export class World {
     clearTimeout(this.settle);
     this.settle = window.setTimeout(() => {
       this.measure();
-      if (!this.covered && scrollY > this.h * 0.2) void this.loadLeg(LEG_OF[this.current()]);
+      if (!this.disposed && !this.covered && scrollY > this.h * 0.2) void this.loadLeg(LEG_OF[this.current()]);
     }, 180);
   }
 
@@ -320,15 +417,17 @@ export class World {
     return places.every(plate) && !!this.slots.get(dress)!.dress;
   }
 
+  /** Waits for the scroll or for the page to show. After the end of the world it never resolves. */
   private when(test: () => boolean): Promise<void> {
+    if (test()) return Promise.resolve();
     return new Promise((done) => {
+      const found = new AbortController();
       const look = () => {
-        if (!test()) return;
-        removeEventListener('scroll', look);
-        done();
+        if (this.disposed) found.abort();
+        else if (test()) { found.abort(); done(); }
       };
-      addEventListener('scroll', look, { passive: true });
-      look();
+      addEventListener('scroll', look, { passive: true, signal: found.signal });
+      document.addEventListener('visibilitychange', look, { signal: found.signal });
     });
   }
 
@@ -341,6 +440,8 @@ export class World {
   // ---------- layout and scroll
 
   resize(): void {
+    if (this.disposed) return;
+    this.settled();
     this.w = innerWidth;
     this.h = this.host.clientHeight || innerHeight;
     this.renderer.setPixelRatio(this.dpr);
@@ -423,14 +524,24 @@ export class World {
   }
 
   /** null gives the control back to the scroll. */
-  form(id: DressId, v: number | null): void { const s = this.slots.get(id)!; s.override = v; s.replay = -1; this.wake(); }
-  replay(id: DressId): void { const s = this.slots.get(id)!; s.override = 0; s.replay = 0; this.wake(); }
+  form(id: DressId, v: number | null): void { const s = this.slots.get(id)!; s.override = v; s.replay = -1; if (v !== null && s.cloud) s.whole = false; this.wake(); }
+  replay(id: DressId): void {
+    const s = this.slots.get(id)!;
+    // Without motion or without points there is nothing to play.
+    if (this.still || !s.cloud) return;
+    s.whole = false; s.override = 0; s.replay = 0;
+    this.wake();
+  }
 
   pick(id: DressId, x: number, y: number): string | null {
     return this.dress(id)?.pick(new Vector2((x / this.w) * 2 - 1, 1 - (y / this.h) * 2), this.camera) ?? null;
   }
 
-  setStill(on: boolean): void { this.still = on; this.wake(); }
+  setStill(on: boolean): void {
+    this.still = on;
+    if (on) for (const s of this.slots.values()) if (s.replay >= 0) { s.replay = -1; s.override = null; }
+    this.wake();
+  }
 
   // ---------- frame
 
@@ -453,7 +564,8 @@ export class World {
     if (this.last) this.adapt(now - this.last);
     this.last = now;
     this.measure();
-    if (this.covered) { this.stop(); return; }
+    // Without a painting there is nothing to draw. Its arrival wakes the loop.
+    if (this.covered || !this.plates.size) { this.stop(); return; }
     if (!this.still) this.time += dt;
     const busy = this.draw(dt);
     if (this.still) {
@@ -462,10 +574,18 @@ export class World {
     }
   };
 
+  /** Forget the measured frames, and measure again after this time. */
+  private settled(ms = 600): void {
+    this.samples = [];
+    this.sampled = 0;
+    this.slow = 0;
+    this.quiet = Math.max(this.quiet, performance.now() + ms);
+  }
+
   /** Very slow frames: go to the next lower tier. Slow frames: lower the resolution, then stop the shadows. */
   private adapt(ms: number): void {
     // A covered window gets about one frame in a second. That says nothing about the device.
-    if (ms > 900) return;
+    if (ms > 900 || performance.now() < this.quiet) return;
     this.samples.push(ms);
     this.sampled += ms;
     if (this.samples.length < 45 && (this.sampled < 3000 || this.samples.length < 6)) return;
@@ -473,37 +593,40 @@ export class World {
     const mid = this.samples[this.samples.length >> 1]!;
     this.samples = [];
     this.sampled = 0;
-    const next = mid > 40 ? this.on.slower?.(this.tier) : null;
-    if (next) { this.slow = 0; this.stepDown(next); return; }
     if (mid < 1000 / this.tier.fps + 9) { this.slow = 0; return; }
+    // One slow series can have another reason. Two in a row are the device.
     if (++this.slow < 2) return;
     this.slow = 0;
+    const next = mid > 40 ? this.on.slower?.(this.tier) : null;
+    if (next) { this.stepDown(next); return; }
     if (this.dpr > 0.75) { this.dpr = Math.max(0.7, this.dpr * 0.8); this.resize(); }
-    else if (this.key.castShadow) { this.key.castShadow = false; this.shadowCatcher.visible = false; }
+    else if (this.key.castShadow) { this.key.castShadow = false; this.key.shadow.dispose(); this.shadowCatcher.visible = false; }
   }
 
   private stepDown(tier: Tier): void {
-    const lighter = tier.lite && !this.tier.lite;
     this.tier = tier;
     this.dpr = Math.max(0.7, Math.min(tier.dpr, this.dpr * 0.85));
-    if (!tier.shadows && this.key.castShadow) {
+    if (!tier.shadows && !(this.shadowCatcher.material instanceof ShaderMaterial)) {
       this.key.castShadow = false;
+      this.key.shadow.dispose();
+      (this.shadowCatcher.material as ShadowMaterial).dispose();
       this.shadowCatcher.material = this.blobMaterial();
     }
-    if (lighter) for (const [id, slot] of this.slots) if (slot.loading) void slot.loading.then(() => this.lighten(id)).catch(() => undefined);
+    for (const [id, slot] of this.slots) {
+      slot.cloud?.limit(tier.points);
+      if (tier.lite && slot.dress && !slot.lite) void this.lighten(id);
+    }
     this.resize();
   }
 
   /** Puts the light model in the place of the full one. */
   private async lighten(id: DressId): Promise<void> {
     const slot = this.slots.get(id)!, old = slot.dress;
-    if (!old) return;
-    const m = model(id);
-    const g = await this.gltf.loadAsync(modelUrl(m, true));
-    const dress = new Dress(m, g.scene, false);
-    dress.object.visible = false;
-    this.scene.add(dress.object);
-    await this.renderer.compileAsync(dress.object, this.camera, this.scene);
+    if (!old || slot.lite) return;
+    slot.lite = true;
+    let dress: Dress;
+    // If the light model does not come, the full one stays.
+    try { dress = await this.makeDress(id, true); } catch { slot.lite = false; return; }
     dress.adopt(old);
     slot.dress = dress;
     this.scene.remove(old.object);
@@ -536,7 +659,7 @@ export class World {
     const near: PlaceId = to && mix > 0.5 ? to : from;
     const pf = PLACES[from], pt = to ? PLACES[to] : pf;
     const plateA = this.plates.get(from) ?? this.plates.get('courtyard') ?? [...this.plates.values()][0];
-    if (!plateA) return true;
+    if (!plateA) return false;
     const plateB = to ? this.plates.get(to) : undefined;
 
     mixRig(pf.light, pt.light, to ? mix : 0, this.rig);
@@ -571,7 +694,14 @@ export class World {
       }
       if (slot.override !== null) form = slot.override;
     }
-    if (!slot.cloud) form = slot.dress ? form : 0;
+    // The points can be late or missing. Then the finished dress shows, and it stays until the scroll has caught up.
+    // At the start of the opening the points have a moment to come.
+    const early = act === 'opening' && A('opening').q < 0.3 && !!slot.cloudJob;
+    for (const s of this.slots.values()) if (s !== slot || !onStage) s.whole = false;
+    if (onStage && slot.dress && !slot.cloud && !early) slot.whole = true;
+    else if (slot.whole && slot.cloud && form >= 0.98) slot.whole = false;
+    if (slot.whole) form = 1;
+    else if (!slot.cloud) form = 0;
 
     // Camera.
     const k = still ? 1 : damp(dt, 5.5);
@@ -703,15 +833,28 @@ export class World {
   }
 
   dispose(): void {
+    if (this.disposed) return;
     this.disposed = true;
     this.stop();
+    clearTimeout(this.settle);
+    this.end.abort();
+    this.watcher.disconnect();
     for (const s of this.slots.values()) { s.dress?.dispose(); s.cloud?.dispose(); }
     for (const l of this.pieces.values()) for (const p of l) p.dispose();
     for (const e of this.envs.values()) e.dispose();
     for (const p of this.plates.values()) { p.map.dispose(); p.depth.dispose(); }
+    for (const mesh of [this.shadowCatcher, this.contact]) {
+      mesh.geometry.dispose();
+      (mesh.material as ShaderMaterial).dispose();
+    }
+    this.key.shadow.dispose();
     this.backdrop.dispose(); this.flurry.dispose(); this.weave.dispose();
-    this.renderer.dispose();
+    // three.js still asks for the shaders that it prepares, so the renderer goes last.
+    void Promise.allSettled([...this.compiling]).then(() => {
+      this.renderer.dispose();
+      const gl = this.renderer.getContext();
+      if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    });
   }
 }
-void MeshBasicMaterial;
 export type { Texture, Place };

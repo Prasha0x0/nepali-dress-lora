@@ -20,6 +20,11 @@ function known(): Tier['id'] | undefined {
   try { return ORDER.find((id) => id === sessionStorage.getItem('dress-tier')); } catch { return undefined; }
 }
 
+const cores = navigator.hardwareConcurrency || 4, memory = (navigator as Nav).deviceMemory ?? 8;
+const touch = matchMedia('(pointer: coarse)').matches;
+/** A small device gets the low tier. This is known before the WebGL context exists. */
+const small = memory <= 3 || cores <= 3 || (touch && (cores < 6 || memory < 6));
+
 function startTier(gl: WebGL2RenderingContext): Tier {
   if (forced) return TIERS[forced];
   const tier = pickTier(gl), before = known();
@@ -35,13 +40,10 @@ function slower(tier: Tier): Tier | null {
 }
 
 function pickTier(gl: WebGL2RenderingContext): Tier {
-  const nav = navigator as Nav;
-  const cores = nav.hardwareConcurrency || 4, mem = nav.deviceMemory ?? 8;
-  const touch = matchMedia('(pointer: coarse)').matches;
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-  if (mem <= 3 || cores <= 3 || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 8192) return TIERS.low;
-  if (touch) return cores >= 6 && mem >= 6 ? { ...TIERS.mid, lite: true, points: 14000 } : TIERS.low;
+  if (small || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 8192) return TIERS.low;
+  if (touch) return { ...TIERS.mid, lite: true, points: 14000 };
   if (/Intel(?!.*Arc)|UHD|HD Graphics|Mali|Adreno [1-5]/i.test(gpu) || cores < 8) return TIERS.mid;
   return TIERS.high;
 }
@@ -57,27 +59,51 @@ function flat(): void {
   root.dataset.flat = '';
 }
 
+let stop: (() => void) | undefined;
+
 async function start(): Promise<void> {
   const host = document.getElementById('world');
   if (!host || query.get('gl') === 'off' || (navigator as Nav).connection?.saveData) return flat();
   await idle();
   const canvas = document.createElement('canvas');
   const software = query.get('gl') === 'software';
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !software });
+  // Smooth edges must be asked for before the context exists. The low tier does without them.
+  const antialias = !(forced ? forced === 'low' : small || known() === 'low');
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias, depth: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !software });
   if (!gl) return flat();
   const tier = startTier(gl);
-  root.dataset.tier = tier.id;
   const [{ World }, { connectStages }] = await Promise.all([import('../scene/world'), import('./stage')]);
+  root.dataset.tier = tier.id;
   root.dataset.world = 'loading';
   host.append(canvas);
 
-  let world: WorldType;
+  let world: WorldType | undefined;
   let ui: ReturnType<typeof connectStages> | undefined;
+  /** Ends all listeners of the 3D view. */
+  const end = new AbortController(), { signal } = end;
   const range = document.getElementById('former-range') as HTMLInputElement | null;
   const former = document.querySelector<HTMLElement>('[data-former]');
   const text = document.querySelector<HTMLElement>('[data-opening-text]');
   const opening = document.querySelector<HTMLElement>('[data-act="opening"]');
+  const replay = document.getElementById('former-replay') as HTMLButtonElement | null;
   let lastForm = -1, lastOut = -1;
+
+  /** Back to the page without the 3D view: after a lost context, or if the start fails. */
+  stop = () => {
+    if (signal.aborted) return;
+    end.abort();
+    ui?.disconnect();
+    canvas.remove();
+    world?.dispose();
+    delete (window as unknown as { __world?: WorldType }).__world;
+    delete root.dataset.tier;
+    for (const act of document.querySelectorAll('[data-drawn]')) act.removeAttribute('data-drawn');
+    if (text) { text.style.removeProperty('--text-out'); text.inert = false; }
+    if (former) former.hidden = true;
+    flat();
+  };
+  canvas.addEventListener('webglcontextlost', () => stop?.(), { signal });
+
   world = new World(host, canvas, gl, tier, {
     frame(dress, spots, form, live, q) {
       ui?.frame(dress, spots, form, live, q);
@@ -91,19 +117,27 @@ async function start(): Promise<void> {
       if (out !== lastOut && text) { text.style.setProperty('--text-out', String(out)); text.inert = out < 0.05; lastOut = out; }
     },
     slower,
-    drawn(act) { requestAnimationFrame(() => act.toggleAttribute('data-drawn', true)); },
-    ready(dress: DressId) { ui?.ready(dress); if (dress === 'haku-patasi' && former) former.hidden = false; },
+    drawn(act) { requestAnimationFrame(() => { if (!signal.aborted) act.toggleAttribute('data-drawn', true); }); },
+    ready(dress: DressId) { ui?.ready(dress); },
+    points(dress: DressId) { ui?.points(dress); if (dress === 'haku-patasi' && former) former.hidden = false; },
   });
-  ui = connectStages(world);
-  world.still = 'still' in root.dataset;
-  addEventListener('dress:still', () => { world.setStill('still' in root.dataset); requestAnimationFrame(() => world.resize()); });
-  range?.addEventListener('input', () => world.form('haku-patasi', Number(range.value) / 100));
-  addEventListener('scroll', () => { if (document.activeElement !== range) return; range?.blur(); world.form('haku-patasi', null); }, { passive: true });
-  document.getElementById('former-replay')?.addEventListener('click', () => world.replay('haku-patasi'));
-  canvas.addEventListener('webglcontextlost', () => { flat(); canvas.remove(); world.dispose(); });
-  (window as unknown as { __world?: WorldType }).__world = world;
-  await world.begin();
-  requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.world = 'ready'; }));
+  const scene = world;
+  ui = connectStages(scene, signal);
+  const still = () => {
+    const on = 'still' in root.dataset;
+    scene.setStill(on);
+    ui?.still(on);
+    // Without motion there is nothing to replay. The slider still works.
+    if (replay) replay.disabled = on;
+  };
+  still();
+  addEventListener('dress:still', () => { still(); requestAnimationFrame(() => scene.resize()); }, { signal });
+  range?.addEventListener('input', () => scene.form('haku-patasi', Number(range.value) / 100), { signal });
+  addEventListener('scroll', () => { if (document.activeElement !== range) return; range?.blur(); scene.form('haku-patasi', null); }, { passive: true, signal });
+  replay?.addEventListener('click', () => scene.replay('haku-patasi'), { signal });
+  (window as unknown as { __world?: WorldType }).__world = scene;
+  await scene.begin();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!signal.aborted) root.dataset.world = 'ready'; }));
 }
 
 // The stop on the drawn path that is on the screen now.
@@ -122,4 +156,4 @@ const track = () => {
 };
 addEventListener('scroll', track, { passive: true });
 track();
-start().catch((e: unknown) => { flat(); if (import.meta.env.DEV || query.has('debug')) console.error(e); });
+start().catch((e: unknown) => { if (stop) stop(); else flat(); if (import.meta.env.DEV || query.has('debug')) console.warn(e); });

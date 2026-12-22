@@ -6,7 +6,7 @@ const means = put(text.paper_means, Object.fromEntries(rows.map((row) => [row.id
 const dressIds = groupIds.filter((id) => id !== "all");
 ---
 {text.paper_method.map((line) => <p>{line}</p>)}
-{rows.length === 4 && <p>{means}</p>}
+<p>{means}</p>
 {compared.map((row) => <p>{verdict(row.id)}</p>)}
 <table><caption>{text.paper_table_caption}</caption>
   <thead><tr><th scope="col">{text.col_setup}</th>{groupIds.map((id) => <th scope="col">{text.groups[id]}</th>)}</tr></thead>
@@ -14,9 +14,9 @@ const dressIds = groupIds.filter((id) => id !== "all");
     {two(row.score[id])}{row.paired && <small class="paired">{signed(row.paired[id][0])}<br />{signed(row.paired[id][1])} to {signed(row.paired[id][2])}</small>}
   </td>)}</tr>)}</tbody>
 </table>
-{final!.chosen !== "app" && dressIds.map((id) => {
-  const [diff, low, high] = final!.fromApp[final!.chosen]![id];
-  return <p>{put(text.paper_dress, { dress: text.groups[id], setup: text.setups[final!.chosen].name, diff: signed(diff), low: signed(low), high: signed(high) })}</p>;
-})}
+{compared.filter((row) => row.id === final!.chosen).flatMap((row) => dressIds.map((id) => {
+  const [diff, low, high] = row.paired![id];
+  return <p>{put(text.paper_dress, { dress: text.groups[id], setup: row.name, diff: signed(diff), low: signed(low), high: signed(high) })}</p>;
+}))}
 <p>{decision}</p>
 {tie && <p>{tie}</p>}

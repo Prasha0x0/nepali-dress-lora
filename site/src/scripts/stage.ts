@@ -4,6 +4,9 @@ import type { World, HotspotView } from '../scene/world';
 
 interface StageBinding {
   ready(): void;
+  points(): void;
+  still(on: boolean): void;
+  disconnect(): void;
   live(value: boolean): void;
   tour(q: number): void;
   open(q: number): void;
@@ -19,7 +22,7 @@ const OPEN_TO = 0.965;
 const WHOLE = 0.12;
 const TOUR_TO = 0.9;
 
-function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding {
+function attachStage(world: World, id: DressId, root: HTMLElement, signal: AbortSignal): StageBinding {
   function element<T extends HTMLElement>(selector: string): T {
     const found = root.querySelector<T>(selector);
     if (!found) throw new Error(`Missing ${selector} in the ${id} stage`);
@@ -31,15 +34,17 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   const detail = element<HTMLElement>('.stage-detail');
   const pull = element<HTMLInputElement>('[data-pull]');
   const isolate = element<HTMLButtonElement>('[data-action="isolate"]');
+  const replay = root.querySelector<HTMLButtonElement>('[data-action="replay"]');
   const about = element<HTMLDetailsElement>('.stage-about');
   const scroller = element<HTMLElement>('.stage-scroll');
   // The arrow at the lower edge goes away when all text was read.
   const more = () => scroller.toggleAttribute('data-more', scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 12);
-  scroller.addEventListener('scroll', more, { passive: true });
-  new ResizeObserver(more).observe(scroller);
-  for (const group of scroller.querySelectorAll('details')) group.addEventListener('toggle', more);
+  scroller.addEventListener('scroll', more, { passive: true, signal });
+  const edge = new ResizeObserver(more);
+  edge.observe(scroller);
+  for (const group of scroller.querySelectorAll('details')) group.addEventListener('toggle', more, { signal });
   // On a phone the buttons are one row. A name that is cut at the left edge fades out, as at the right edge.
-  for (const row of scroller.querySelectorAll<HTMLElement>('.stage-chips')) row.addEventListener('scroll', () => row.toggleAttribute('data-scrolled', row.scrollLeft > 4), { passive: true });
+  for (const row of scroller.querySelectorAll<HTMLElement>('.stage-chips')) row.addEventListener('scroll', () => row.toggleAttribute('data-scrolled', row.scrollLeft > 4), { passive: true, signal });
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-part]'));
   const controls = Array.from(root.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input'));
   const pins = new Map<string, HTMLButtonElement>();
@@ -56,9 +61,11 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     about.open = desktop.matches;
   }
   setAboutLayout();
-  desktop.addEventListener('change', setAboutLayout);
+  desktop.addEventListener('change', setAboutLayout, { signal });
 
   let ready = false;
+  let pointed = false;
+  let calm = false;
   let live = false;
   let opened = false;
   let selected: string | null = null;
@@ -86,8 +93,20 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   function lead(): void {
     guided = false;
   }
-  root.addEventListener('pointerdown', lead);
-  root.addEventListener('keydown', lead);
+  root.addEventListener('pointerdown', lead, { signal });
+  root.addEventListener('keydown', lead, { signal });
+
+  /** The button of a part in the panel. Its pin on the figure can go away, the button stays. */
+  const buttonOf = (part: string | null | undefined) => chips.find((c) => c.dataset.part === part && !c.classList.contains('spot'));
+
+  /** A pin with the focus goes away: the focus moves to the button of the same part. */
+  function rescue(pin: Element | null): void {
+    if (!(pin instanceof HTMLElement) || !layer.contains(pin)) return;
+    const button = buttonOf(pin.dataset.part), group = button?.closest('details');
+    if (group) group.open = true;
+    button?.focus({ preventScroll: true });
+    if (document.activeElement !== button) view.focus({ preventScroll: true });
+  }
 
   function select(part: string | null): void {
     const entry = part === null ? undefined : labels.get(part);
@@ -104,7 +123,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       const list = document.createElement('dl');
       for (const child of entry.children) list.append(child.cloneNode(true));
       detail.replaceChildren(list);
-      const chip = chips.find((c) => c.dataset.part === selected && !c.classList.contains('spot'));
+      const chip = buttonOf(selected);
       const group = chip?.closest<HTMLDetailsElement>('details');
       if (chip && group) {
         group.open = true;
@@ -126,6 +145,8 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   root.addEventListener('click', (event) => {
     const button = event.target instanceof Element ? event.target.closest('button') : null;
     if (!ready || !button || button.disabled) return;
+    // A screen reader can send only the click.
+    lead();
     stopInertia();
     if (button.dataset.part) {
       // The keyboard can reach a part before the points are cloth. Then the dress is complete at once.
@@ -157,13 +178,13 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       case 'in': world.zoom(id, 1.2); break;
       case 'out': world.zoom(id, 1 / 1.2); break;
     }
-  });
+  }, { signal });
 
   pull.addEventListener('input', () => {
     if (!ready) return;
     world.dress(id)?.pull(pull.valueAsNumber);
     world.wake();
-  });
+  }, { signal });
 
   root.addEventListener('keydown', (event) => {
     if (!ready) return;
@@ -184,10 +205,10 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       default: return;
     }
     event.preventDefault();
-  });
+  }, { signal });
 
-  layer.addEventListener('pointerover', (event) => { world.hold = event.target instanceof Element && !!event.target.closest('.spot'); });
-  layer.addEventListener('pointerout', () => { world.hold = false; });
+  layer.addEventListener('pointerover', (event) => { world.hold = event.target instanceof Element && !!event.target.closest('.spot'); }, { signal });
+  layer.addEventListener('pointerout', () => { world.hold = false; }, { signal });
 
   view.addEventListener('wheel', (event) => {
     if (!ready || !event.ctrlKey || !event.cancelable) return;
@@ -195,7 +216,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1;
     const delta = Math.max(-160, Math.min(160, event.deltaY * unit));
     world.zoom(id, Math.exp(-delta * 0.007));
-  }, { passive: false });
+  }, { passive: false, signal });
 
   interface Contact {
     x: number;
@@ -231,7 +252,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       x: event.clientX, y: event.clientY, startX: event.clientX, startY: event.clientY,
     });
     view.setPointerCapture(event.pointerId);
-  });
+  }, { signal });
 
   view.addEventListener('pointermove', (event) => {
     const contact = contacts.get(event.pointerId);
@@ -257,7 +278,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     speed = Math.max(-0.009, Math.min(0.009, yaw / Math.max(8, now - lastMove)));
     lastMove = now;
     world.turn(id, yaw, event.pointerType === 'mouse' ? dy * 0.0075 : 0);
-  });
+  }, { signal });
 
   function flick(): void {
     let previous = performance.now();
@@ -283,7 +304,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     } else if (performance.now() - lastMove < 75) {
       flick();
     }
-  });
+  }, { signal });
 
   function cancel(event: PointerEvent): void {
     if (contacts.delete(event.pointerId)) {
@@ -291,8 +312,12 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       stopInertia();
     }
   }
-  view.addEventListener('pointercancel', cancel);
-  view.addEventListener('lostpointercapture', cancel);
+  view.addEventListener('pointercancel', cancel, { signal });
+  view.addEventListener('lostpointercapture', cancel, { signal });
+
+  function setReplay(): void {
+    if (replay) replay.disabled = !ready || !pointed || calm;
+  }
 
   return {
     tour,
@@ -317,13 +342,39 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       ready = true;
       for (const control of controls) control.disabled = false;
       isolate.disabled = !selected;
+      setReplay();
       root.toggleAttribute('data-ready', true);
+    },
+    points() {
+      pointed = true;
+      setReplay();
+    },
+    still(on) {
+      calm = on;
+      setReplay();
+    },
+    disconnect() {
+      stopInertia();
+      edge.disconnect();
+      if (selected) {
+        const prompt = document.createElement('p');
+        prompt.className = 'small';
+        prompt.textContent = strings.stage.choose;
+        detail.replaceChildren(prompt);
+      }
+      for (const chip of chips) chip.setAttribute('aria-pressed', 'false');
+      for (const control of controls) control.disabled = true;
+      pull.value = '0';
+      layer.hidden = layer.inert = true;
+      about.open = true;
+      for (const name of ['data-ready', 'data-live', 'data-open', 'data-more']) root.removeAttribute(name);
     },
     live(value) {
       const next = value && ready;
       if (live === next) return;
       live = next;
       root.toggleAttribute('data-live', live);
+      if (!live) rescue(document.activeElement);
       layer.inert = !live;
       layer.hidden = !live;
       for (const pin of pins.values()) pin.tabIndex = live ? 0 : -1;
@@ -344,7 +395,10 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
         const y = spot.y - rect.top;
         const visible = spot.front && x >= 0 && x <= rect.width && y >= 0 && y <= rect.height
           && taken.every(([tx, ty]) => Math.hypot(tx - x, ty - y) > 30);
-        if (pin.hidden === visible) pin.hidden = !visible;
+        if (pin.hidden === visible) {
+          if (!visible && pin === document.activeElement) rescue(pin);
+          pin.hidden = !visible;
+        }
         if (!visible) continue;
         taken.push([x, y]);
         pin.style.setProperty('transform', `translate3d(${x - 22}px, ${y - 22}px, 0)`);
@@ -354,9 +408,12 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   };
 }
 
-export function connectStages(world: World): {
+export function connectStages(world: World, signal: AbortSignal): {
   frame(dress: DressId, spots: readonly HotspotView[], form: number, live: boolean, q: number): void;
   ready(dress: DressId): void;
+  points(dress: DressId): void;
+  still(on: boolean): void;
+  disconnect(): void;
 } {
   const stages = new Map<DressId, StageBinding>();
   const measure = () => {
@@ -367,17 +424,27 @@ export function connectStages(world: World): {
   for (const id of Object.keys(dresses) as DressId[]) {
     const root = document.querySelector<HTMLElement>(`.stage[data-dress="${id}"]`);
     if (!root) continue;
-    stages.set(id, attachStage(world, id, root));
+    stages.set(id, attachStage(world, id, root, signal));
     observer.observe(root);
   }
   measure();
-  window.addEventListener('resize', measure);
-  window.addEventListener('scroll', measure, { passive: true });
+  window.addEventListener('resize', measure, { signal });
+  window.addEventListener('scroll', measure, { passive: true, signal });
 
   let previous: DressId | undefined;
   return {
     ready(dress) {
       stages.get(dress)?.ready();
+    },
+    points(dress) {
+      stages.get(dress)?.points();
+    },
+    still(on) {
+      for (const stage of stages.values()) stage.still(on);
+    },
+    disconnect() {
+      observer.disconnect();
+      for (const stage of stages.values()) stage.disconnect();
     },
     frame(dress, spots, _form, live, q) {
       if (previous && previous !== dress) { stages.get(previous)?.live(false); stages.get(previous)?.leave(); }

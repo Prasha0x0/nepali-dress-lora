@@ -1,5 +1,5 @@
 // A dress model: parts, thread-by-thread appearance, highlight, isolation, layers pulled apart.
-import { Box3, Color, Group, Matrix4, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Camera, type Material, type Object3D, type Vector2 } from 'three';
+import { Box3, Color, Group, Mesh, MeshStandardMaterial, Raycaster, Texture, Vector3, type Camera, type Material, type Object3D, type Vector2 } from 'three';
 import type { Model, Part } from './types';
 
 interface Slot {
@@ -156,13 +156,11 @@ export class Dress {
   bounds(): Box3 { return new Box3().setFromObject(this.turntable); }
 
   dispose(): void {
-    const inv = new Matrix4();
-    void inv;
     this.turntable.traverse((o) => {
       if (!(o instanceof Mesh)) return;
       o.geometry.dispose();
-      for (const m of [o.material].flat() as MeshStandardMaterial[]) {
-        for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap, m.emissiveMap]) t?.dispose();
+      for (const m of [o.material].flat() as Material[]) {
+        for (const t of Object.values(m)) if (t instanceof Texture) { t.dispose(); (t.image as Partial<ImageBitmap> | null)?.close?.(); }
         m.dispose();
       }
     });

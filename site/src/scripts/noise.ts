@@ -52,8 +52,8 @@ function makeViewer(plate: HTMLElement) {
   /** The picture of the run that was on the screen before this one. */
   let before: string | undefined;
   let borrowed = false;
-  /** The large pictures of this run. `ready` is true when a picture is decoded, or when it failed. */
-  const large = new Map<string, { image: HTMLImageElement; ready: boolean }>();
+  /** The pictures of this run. */
+  const large = new Map<string, { image: HTMLImageElement; state: 'loading' | 'ready' | 'failed' }>();
 
   function stop() {
     window.clearInterval(timer);
@@ -64,15 +64,15 @@ function makeViewer(plate: HTMLElement) {
   function load(url: string, priority: 'high' | 'low') {
     if (large.has(url)) return;
     const image = new Image();
-    const entry = { image, ready: false };
+    const entry: { image: HTMLImageElement; state: 'loading' | 'ready' | 'failed' } = { image, state: 'loading' };
     large.set(url, entry);
     image.fetchPriority = priority;
     image.src = url;
-    const done = () => {
-      entry.ready = true;
+    const done = (state: 'ready' | 'failed') => {
+      entry.state = state;
       showPicture();
     };
-    image.decode().then(done, done);
+    image.decode().then(() => done('ready'), () => done('failed'));
   }
 
   /** Swap only to a decoded picture. Until then: the last picture of this run, or its small preview, or the picture of the run before. */
@@ -80,10 +80,17 @@ function makeViewer(plate: HTMLElement) {
     const frame = frames[step];
     const url = frame?.[view];
     if (!active || !main || !frame || !url) return;
-    const ready = large.get(url)?.ready;
+    const state = large.get(url)?.state, ready = state === 'ready';
     const thumb = view === 'expected' && frame.expectedThumb ? frame.expectedThumb : frame.heldThumb;
     const own = main.hasAttribute('src') && !borrowed;
-    if (ready || (!own && large.get(thumb)?.ready)) {
+    if (state === 'failed') {
+      // The small preview of the same step takes its place. A picture of another step would be wrong here.
+      load(thumb, 'high');
+      const small = large.get(thumb)?.state;
+      if (small === 'ready') { if (main.getAttribute('src') !== thumb) main.src = thumb; }
+      else if (small === 'failed') main.removeAttribute('src');
+      borrowed = false;
+    } else if (ready || (!own && large.get(thumb)?.state === 'ready')) {
       const src = ready ? url : thumb;
       if (main.getAttribute('src') !== src) main.src = src;
       borrowed = false;
@@ -91,7 +98,7 @@ function makeViewer(plate: HTMLElement) {
       main.src = before;
       borrowed = true;
     }
-    main.toggleAttribute('data-waiting', !ready);
+    main.toggleAttribute('data-waiting', state === undefined || state === 'loading');
   }
 
   const render = () => {
@@ -183,7 +190,7 @@ function makeViewer(plate: HTMLElement) {
         return;
       }
       const next = frames[step + 1]?.[view];
-      if (next && !large.get(next)?.ready) return;
+      if (next && (large.get(next)?.state ?? 'loading') === 'loading') return;
       step++;
       render();
       if (step >= last) stop();

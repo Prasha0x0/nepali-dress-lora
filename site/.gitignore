@@ -1,0 +1,8 @@
+node_modules/
+.astro/
+dist/
+.wrangler/
+reports/
+
+# Models and the point paths are large and change often. They are added when they are final.
+src/assets/models/

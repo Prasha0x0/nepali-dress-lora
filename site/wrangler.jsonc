@@ -1,0 +1,14 @@
+// dress.prashansa.com.np: Cloudflare Workers with static assets only (no Worker script).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dress-prashansa-com-np",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [{ "pattern": "dress.prashansa.com.np", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

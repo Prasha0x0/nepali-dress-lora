@@ -66,12 +66,12 @@ if (older.length) tabs.push({ id: 'v2', name: words.tab_v2 });
           {plates.map(({ run, frames }, index) => (
             <button type="button" data-pick aria-pressed={index === 0 ? 'true' : 'false'}>
               <img src={frames[frames.length - 1]?.thumb} width="160" height="240" loading="lazy" decoding="async" alt="" />
-              <span>{run.label}</span>
+              <span>{run.label}{run.long && <small class="noise-long">{put(words.long_mark, { steps: run.total })}</small>}</span>
             </button>
           ))}
         </div>
         {plates.map(({ run, frames }, index) => (
-          <article class="noise-plate noise-klein" data-dress={name} data-later={index > 0 ? '' : undefined}
+          <article class="noise-plate noise-klein" data-dress={name} data-long={run.long ? '' : undefined} data-later={index > 0 ? '' : undefined}
             aria-labelledby={`noise-${run.id}`}>
             <figure class="noise-stage js-only">
               <div class="noise-mount">
@@ -99,12 +99,12 @@ if (older.length) tabs.push({ id: 'v2', name: words.tab_v2 });
                   <blockquote lang="ne">{run.prompt_ne}</blockquote>
                 </div>
               </div>
-              <p class="small">{words.prompt_note}</p>
+              <p class="small">{words.prompt_note}{run.long && ` ${words.klein_long_note}`}</p>
               <table>
                 <caption class="sr">{words.settings}</caption>
                 <tbody>
                   {[
-                    [words.row_model, 'FLUX.2 klein 4B'], [words.row_seed, run.seed], [words.row_steps, run.total],
+                    [words.row_model, run.model], [words.row_seed, run.seed], [words.row_steps, run.total],
                     [words.row_guidance, run.guidance], [words.row_size, `${run.width} × ${run.height} px`],
                   ].map(([label, value]) => (
                     <tr><th scope="row">{label}</th><td>{value}</td></tr>

@@ -2,6 +2,8 @@
 import { decision, tie, final, groupIds, rows, signed, text, two, verdict } from "../../data/final";
 import { put } from "../../data/text";
 import notes from "../../data/round1-notes.json";
+import round2 from "../../data/round2.json";
+import translator from "../../data/translator.json";
 const compared = rows.filter((row) => row.paired);
 const means = put(text.paper_means, Object.fromEntries(rows.map((row) => [row.id, two(row.score.all)])));
 const dressIds = groupIds.filter((id) => id !== "all");
@@ -21,4 +23,17 @@ const dressIds = groupIds.filter((id) => id !== "all");
 }))}
 <p>{decision}</p>
 {tie && <p>{tie}</p>}
-{final!.chosen === "klein_text" && <p>{notes.release}</p>}
+{final!.chosen === "klein_text" && (
+  <>
+    <p>{notes.release}</p>
+    <h3>{round2.title}</h3>
+    {round2.paper.map((line) => <p>{line}</p>)}
+    <h3>{translator.title}</h3>
+    {translator.paper.map((line) => <p>{line}</p>)}
+    <table><caption>{translator.examples_caption}</caption>
+      <thead><tr>{Object.values(translator.cols).map((name) => <th scope="col">{name}</th>)}</tr></thead>
+      <tbody>{translator.examples.map((row) => <tr><th scope="row" lang={row.lang}>{row.prompt}</th>
+        <td data-label={translator.cols.before}>{row.before}</td><td data-label={translator.cols.after}>{row.after}</td></tr>)}</tbody>
+    </table>
+  </>
+)}

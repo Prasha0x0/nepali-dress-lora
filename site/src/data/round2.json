@@ -1,0 +1,26 @@
+{
+  "title": "Round 2: a dress adapter for klein",
+  "home": [
+    "I tested the trained adapter on Bakkhu, the only dress it helped on the development prompts. Across all 72 test prompts, two AI raters gave klein an average dress score of 4.30 out of 5 with the description alone and 4.34 with the adapter switched on for Bakkhu.",
+    "For Bakkhu, klein drew the striped apron as a separate piece in 20 of 24 pictures with the adapter and 15 of 24 without it. With or without the adapter, klein drew an incorrect pointed shirt collar in 10 of 24 pictures.",
+    "The overall gain was 0.04 points, with a 95% interval from -0.01 to 0.10. That interval includes zero, so the adapter fell short of the rule I set before the test. I did not release it. The app still uses klein with the written description alone."
+  ],
+  "caption": "Average dress scores out of 5 in round 2. Both setups used the same written description for each dress. The differences are in points, with 95% intervals.",
+  "cols": {
+    "group": "Prompts",
+    "without": "Description alone",
+    "with": "Adapter on for Bakkhu",
+    "difference": "Difference in points"
+  },
+  "rows": [
+    { "group": "All prompts", "without": 4.3, "with": 4.34, "difference": [0.04, -0.01, 0.1] },
+    { "group": "Bakkhu", "without": 3.98, "with": 4.1, "difference": [0.12, -0.04, 0.31] }
+  ],
+  "rows_note": "Only the Bakkhu pictures differ because I switched the adapter on only for Bakkhu.",
+  "paper": [
+    "I trained two klein adapters on 115 photos of Haku Patasi, Gunyu Cholo and Bakkhu. I set the training weight for faces to zero, so errors in the face regions did not count toward the training loss.",
+    "I used 24 development prompts to compare six saved versions of the adapters and choose how much influence to give the adapter for each dress. I chose the version saved at step 500. It helped only on Bakkhu, so I switched it on for Bakkhu and left it off for the other two dresses.",
+    "I kept the same 72 test prompts and made fresh pictures. Two AI models rated them without knowing which setup made them. Across all prompts, klein averaged 4.30 with the description alone and 4.34 with the adapter on for Bakkhu. The difference was 0.04 points (95% interval from -0.01 to 0.10). The interval includes zero, so under my rule I did not release the adapter. I compare scores within each round because the pictures and rating sessions changed between rounds.",
+    "On the Bakkhu prompts I used to choose the adapter, the gain was 0.56 points. On the separate Bakkhu test prompts, it was 0.12 points (95% interval from -0.04 to 0.31). The adapter drew the striped apron as a separate piece more often, but the pointed shirt collar was just as common. The gain on the prompts I used to choose the settings was a poor guide to how much the adapter would help on new prompts."
+  ]
+}

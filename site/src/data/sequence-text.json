@@ -98,5 +98,20 @@
     "label": "Thame courtyard",
     "alt": "A woman stands on sunlit stone paving in a deep blue sleeveless robe, with cream sleeves and a striped panel below a square waist fastening.",
     "seen": "The necklace has beads of several colors. The long amber-colored strand hangs from the waist over the stripes, well below the neckline."
+  },
+  "s_haku_02_28": {
+    "label": "Bare feet by water",
+    "alt": "A woman stands barefoot on a gravel bank in a black sari with a broad red hem, a white waist wrap and red beads. A white shawl hangs behind her arm.",
+    "seen": "I asked for a view from head to knees, but the picture includes the red hem and both bare feet. Water runs behind her, though I cannot see where the rivers meet."
+  },
+  "s_haku_08_28": {
+    "label": "Wet stone lane",
+    "alt": "A woman faces forward on wet paving between two walls. A white shawl with a narrow red edge crosses her dark blouse above a black sari with a broad red hem.",
+    "seen": "The front pleats carry the red border down to her ankles. I can see light reflected in the wet stones around her feet, but no clear reflection of the red hem."
+  },
+  "s_bakkhu_07_28": {
+    "label": "Apron across her lap",
+    "alt": "A woman sits on a low stone ledge with her hands folded over a striped apron. Her dark patterned robe spreads to either side, with golden grass and snowy peaks behind her.",
+    "seen": "The stripes run across her lap down to the hem, with folds of the dark Bakkhu visible on both sides. I asked for a doorstep, but the ledge faces open grassland and no doorway is visible."
   }
 }

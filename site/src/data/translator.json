@@ -1,0 +1,37 @@
+{
+  "title": "Write in Nepali in either script",
+  "home": [
+    "On a graphics processor, the app now uses the Nepali Prompt Translator to turn your request into English for klein or Fast mode. You can write Nepali in Devanagari or Latin letters, or mix it with English.",
+    "For each of 96 requests, klein drew a picture with each translator. An AI model rated how closely each picture followed the request. The average rose from 2.24 to 3.22 out of 5 with the new translator. The largest gain was for Nepali typed in Latin letters, from 1.72 to 3.19.",
+    "The translator can still miss rare words or lose track of who is doing what in a long prompt. In one request it changed “shaking off snow” to “kneading snow.” The app shows you the English prompt so you can check it and change your wording."
+  ],
+  "examples_caption": "I compared the two translations for each request. In the last example, my new translator gets the shopkeeper and shutter right but misses the key she holds between her teeth.",
+  "cols": { "prompt": "Original request", "before": "Earlier translation", "after": "New translation" },
+  "examples": [
+    {
+      "prompt": "हाकु पटासी लाएकी हजुरआमा झ्यालबाट चियाउँदै",
+      "lang": "ne",
+      "before": "A grandmother with haku patasi is chewing through a window",
+      "after": "A grandmother in haku patasi peeking from the window"
+    },
+    {
+      "prompt": "gunyu cholo layera badal herdai meri hajurama",
+      "lang": "ne-Latn",
+      "before": "gunyu cholo layera badal looking meri grandmother",
+      "after": "My grandmother in gunyu cholo looking at the clouds"
+    },
+    {
+      "prompt": "पसल खोल्न सटर उचाल्दै गरेकी साहुनीलाई हाकु पटासीमा देखाऊ, साँचो दाँतले च्यापेको होस्",
+      "lang": "ne",
+      "before": "Show the bride-to-be holding a slingshot to open the shop in haku patasi, with real teeth.",
+      "after": "Show the shopkeeper lifting the shutter to open the shop in haku patasi, bitten by real teeth"
+    }
+  ],
+  "paper": [
+    "I made the Nepali Prompt Translator from the text part of Gemma 4 E4B [26], without further training. I cut the vocabulary from 262,144 to 109,073 word pieces, keeping all the Devanagari pieces, English words, short pieces and pieces used in Nepali written in Latin letters. I stored the weights of the linear layers in 4 bits. The model file is 5.0 GB.",
+    "For each request, the app sends the model the rules, two examples and matching entries from a word list. The model writes the request in Devanagari first, then in English. That first step helped with Nepali typed in Latin letters. A glossary protects dress and ornament names, and the app adds back a dress name if the translation drops it. An AI model wrote the word list, and a second AI review removed ambiguous forms.",
+    "I ran two rounds of tests, each with 48 new prompts written by an AI model. Each round had 18 in Devanagari, 18 in Latin letters and 12 mixed. For each prompt, klein drew one picture from each translation with the same seed and dress description. One AI model rated the translations in one session and the pictures in another. Within each pair, I showed the two versions in random order and hid the translator names. Picture scores out of 5 rose from 2.10 to 3.23 in the first round and from 2.38 to 3.21 in the second. Across both rounds, the average score for preserving the meaning in English rose from 2.02 to 3.56. The average score for how closely the pictures followed the request rose from 2.24 to 3.22.",
+    "I repeated the first round of text ratings because the rater could read Nepali words the old app had left untranslated. I asked the rater to give no credit for scene details that the translation left in Nepali. I used one seed per prompt, and no Nepali reader has judged the translations or checked the word list. Between rounds I expanded the list from about 1,400 entries to 2,465. I kept the model file the same. After round 2 I revised some entries and removed two, leaving 2,463. I did not repeat the test after those edits."
+  ],
+  "teaser": "Across 96 prompts, an AI model’s average score for how closely the pictures followed the request rose from 2.24 to 3.22 out of 5 with the new Nepali Prompt Translator."
+}

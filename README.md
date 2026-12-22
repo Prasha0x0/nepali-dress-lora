@@ -64,18 +64,30 @@ therefore reflect both the model and how well it followed the project's descript
   in only 12 of the 24 klein Bakkhu images. The raters disagreed on how often the blouse had the intended crossed collar.
 - **Variety.** The fixed description produced much the same outfit each time. For example, klein
   usually drew Gunyu Cholo with a red velvet blouse and a floral skirt. Real outfits vary more.
-- **Language.** Klein scored 4.67 for following English prompts, 3.65 for Nepali and 3.54 for
-  mixed prompts. Romanized words outside the glossary can change the scene. A prompt asking for a
-  Sherpa grandmother sitting in the sun produced a man in a desert.
+- **Language.** In round 1, with the earlier translator, klein scored 4.67 for following English
+  prompts, 3.65 for Nepali and 3.54 for mixed prompts. A request for a Sherpa grandmother basking
+  in the sun produced a picture of a man in a desert. The app now uses the Nepali Prompt
+  Translator when it runs on a CUDA GPU. In a separate
+  [test of 96 requests](results/translator/README.md), the average score for how well the pictures
+  followed the request rose from 2.24 to 3.22 out of 5.
 - **Faces.** In a separate blind check of individual faces, one rater marked 12 of 73 v3 faces
   normal and 21 clearly deformed. The same rater found 9 clearly deformed faces with v2 and none
   with klein, though 5 klein faces looked slightly wrong. Both SD 1.5 setups sometimes drew
-  someone who looked under 16 when the prompt asked for a woman.
+  someone who looked under 16 when the prompt asked for a woman. The SD 1.5 prompt now asks for
+  an adult and its negative prompt excludes children. In a blind check with 36 prompts, one AI
+  rater flagged 5 pictures before the change and 1 after because someone in them could look under 16. The average dress
+  score went from 4.19 to 4.31 and image quality from 3.69 to 3.81.
 
-The project did not train the klein model used in round 1. The SD 1.5 v3 adapter trained on 115
-checked photos and passed the dress score rules. It failed the face check, so it is unpublished
-and absent from the app. Round 2 will compare klein with and without an adapter only if an adapter
-finishes training and passes the development checks. This release uses klein without one. See the [round 1 report, picture sheets and ratings](results/v3/README.md).
+Round 1 used klein with a written dress description and no additional training. The SD 1.5 v3
+adapter was trained further on 115 checked photos. It passed the dress score rules but failed
+the face check. The project did not release it or include it in the app.
+
+Round 2 tested a trained klein adapter, switched on only for Bakkhu. Two AI raters scored fresh
+pictures for the same 72 prompts without knowing which setup made them. Across all three dresses,
+klein averaged 4.30 out of 5 with the description alone and 4.34 with the adapter enabled for
+Bakkhu only. The gain was 0.04 points, with a 95% interval of -0.01 to 0.10. The interval included
+zero, so the adapter missed the release rule. The app keeps klein with the written description.
+See the [round 1 and 2 report, picture sheets and ratings](results/v3/README.md).
 
 ## Quick start in Google Colab
 
@@ -87,7 +99,8 @@ finishes training and passes the development checks. This release uses klein wit
    **Run anyway**. Open the `gradio.live` link in the app cell, or use the app below the cell.
 4. Describe a picture, such as "A woman in Haku Patasi in a brick courtyard in Bhaktapur."
    Select **Generate**. English prompts work as soon as the app opens. The Nepali translator
-   is ready about 1 to 1.5 minutes later.
+   loads after its 5 GB download and is ready some minutes later. The app tells you if it is
+   still loading. The exact time on a T4 was not measured.
 
 **Run all never starts training.** The app needs no login or Google Drive. Anyone with the public
 link can use it while the app cell runs. To require a login, set `APP_PASSWORD` in Setup 2. The
@@ -104,6 +117,10 @@ model downloads and assume the packages are already installed.
 | Klein, 4 steps | 332 s (about 5.5 min) | 5 s at 512x768, 8 s at 768x768, 12 to 13 s at 640x960 | 13.4 GiB |
 | SD 1.5 with v2 | 54 s (about 1 min) | 4 to 6 s in Fast mode, 9 to 14 s in Standard mode at 512x768 | 5.8 GiB |
 
+These timings are for the earlier app. On an L40S, the new translator took 5.8 seconds per request
+on average, including transfers. With a T4 memory limit on a larger GPU, the klein app's peak GPU
+memory fell from 13.4 to 12.8 GiB.
+
 ## What the app does
 
 - **Choose a dress or name it in the prompt.** With **Find it in my prompt**, the app looks for
@@ -113,10 +130,10 @@ model downloads and assume the packages are already installed.
   example, "a blue gunyu cholo with a white blouse" gives the skirt and blouse separate colors.
   The app shows the full English prompt it sends to the image model.
 - **Write in English, Nepali, romanized Nepali or a mix.** Try "हाकु पटासी लगाएकी महिला",
-  "haku patasi lagayeki mahila" or "a woman in हाकु पटासी". A glossary recognizes dress names,
-  ornaments and alternate spellings such as *gunyo cholo* and *bakhu*. Both engines translate
-  Devanagari text into English. Klein uses NLLB-200 distilled 1.3B. SD 1.5 uses NLLB-200
-  distilled 600M. Romanized Nepali relies on the glossary and common words.
+  "haku patasi lagayeki mahila" or "a woman in हाकु पटासी". On a GPU, both engines use the
+  [Nepali Prompt Translator][translator] to turn requests with Nepali words into English. A
+  glossary protects dress and ornament names, including spellings such as *gunyo cholo* and
+  *bakhu*. Check the English prompt in the app and reword it if the scene has changed.
 - **Watch the image form.** The model starts from random noise. Watch the steps live, then move
   the slider from step 0 to the finished picture. Both engines use the SD 1.5 safety checker.
   If the checker blocks a picture or a step, the app hides it.
@@ -411,8 +428,9 @@ took about 30 seconds, compared with about 8.5 seconds on a T4 in that test.
 | `nepali_dress_lora.py` | Notebook source with `# %%` cells. Convert with `jupytext --to ipynb nepali_dress_lora.py`. |
 | [site/](site/README.md) | Source and README for the [project site](https://dress.prashansa.com.np), including 3D dresses, noise to picture, results and paper. |
 | [site/tools/models/](site/tools/models/) | Scripts for the 3D dress models. |
-| [training/](training/) | Training and test scripts for the new round. |
-| [results/v3/](results/v3/README.md) | Round 1 report, garment checks, ratings and picture sheets. |
+| [training/](training/) | Training and test scripts, and the scripts for the prompt translator. |
+| [results/v3/](results/v3/README.md) | Dress tests from rounds 1 and 2, garment checks, ratings and picture sheets. |
+| [results/translator/](results/translator/README.md) | Prompt translator test, translations and blind ratings of texts and pictures. |
 | `results/finetuned_lora/`, `results/finetuned_lora_v2/` | Released v1 and v2 LoRAs, training settings and loss logs. |
 | `results/v2/` | v2 report, ratings, contact sheets, validation images and test scripts. |
 | `results/haku_patasi_test/` | Prompt test that led to v2. |
@@ -439,9 +457,10 @@ GitHub Actions runs the full suite on each push.
   and the [original Nepal LoRA][nepal-lora]. Both use the CreativeML Open RAIL-M license. The
   project continued training the original LoRA. Its released derivatives use the same license.
   Attachment A lists use restrictions. See [LICENSE-MODEL](LICENSE-MODEL).
-- **Translation models.** Klein uses [NLLB-200 distilled 1.3B][nllb-large]. SD 1.5 uses
-  [NLLB-200 distilled 600M][nllb-small]. The translators use CC BY-NC 4.0, for non-commercial
-  use only.
+- **Translation models.** On a GPU, both engines use the [Nepali Prompt Translator][translator],
+  a modified text-only version of [Gemma 4 E4B][gemma]. Both models use Apache 2.0. Without a
+  GPU, the app uses [NLLB-200 distilled 600M][nllb-small] for Devanagari only. Its CC BY-NC 4.0
+  license allows non-commercial use only.
 - **Training photos.** v2 used photos from the Kaggle dataset
   [bimarshakhanal/nepali-cultural-dress-and-ornaments][kaggle]. The Kaggle page lists the MIT
   license. Of the 858 image files in the Kaggle zip, 725 name `photosnepal.com` as the copyright
@@ -467,8 +486,10 @@ The round 1 scores cover three dresses and one seed per prompt. A review by peop
 dresses is still needed, especially given the errors the AI raters missed in v2. The v1 and v2
 training data also had gaps. Four of ten categories had no photos, and four more had 31 or fewer.
 
-Use the app for study and non-commercial work. Both engines include a non-commercial translator.
-The rights to many photos used to train the SD 1.5 adapters are unclear.
+With a GPU, the default engine uses Apache 2.0 models for drawing and translation, plus the
+SD 1.5 safety checker. Without a GPU, the NLLB translator is for non-commercial use only. The
+SD 1.5 adapters use the CreativeML Open RAIL-M license, and the rights to many of their training
+photos are unclear. This is not legal advice.
 
 [nepal-lora]: https://huggingface.co/sushan98/nepal-lora-test
 [klein]: https://huggingface.co/black-forest-labs/FLUX.2-klein-4B
@@ -479,7 +500,8 @@ The rights to many photos used to train the SD 1.5 adapters are unclear.
 [commons-haku]: https://commons.wikimedia.org/wiki/File:Haku_patasi.jpg
 [commons-haku-01]: https://commons.wikimedia.org/wiki/File:Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_01.jpg
 [commons-haku-02]: https://commons.wikimedia.org/wiki/File:Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_02.jpg
-[nllb-large]: https://huggingface.co/facebook/nllb-200-distilled-1.3B
+[translator]: https://huggingface.co/HFprasha/nepali-prompt-translator
+[gemma]: https://huggingface.co/google/gemma-4-E4B-it
 [nllb-small]: https://huggingface.co/facebook/nllb-200-distilled-600M
 [blip]: https://huggingface.co/Salesforce/blip-image-captioning-large
 [clip]: https://huggingface.co/openai/clip-vit-large-patch14

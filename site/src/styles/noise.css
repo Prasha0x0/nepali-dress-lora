@@ -92,6 +92,11 @@
   padding: var(--s-2) var(--s-2) 0;
 }
 
+.noise-long {
+  display: block;
+  color: var(--muted);
+}
+
 .noise-picker button:hover {
   border-color: var(--rule);
 }
@@ -409,6 +414,16 @@
 
 .noise[data-ready] .noise-klein .noise-strip {
   flex-wrap: nowrap;
+}
+
+/* The runs with 28 steps have 15 pictures: small ones, in rows. */
+.noise[data-ready] .noise-klein[data-long] .noise-strip {
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.noise[data-ready] .noise-klein[data-long] .noise-strip li {
+  flex: 0 0 clamp(2.75rem, 13%, 4rem);
 }
 
 .noise-strip [data-current] .noise-cell {

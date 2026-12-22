@@ -2,6 +2,8 @@
 import { decision, tie, final, rows, signed, text, two, verdict, groupIds } from '../data/final';
 import { put } from '../data/text';
 import notes from '../data/round1-notes.json';
+import round2 from '../data/round2.json';
+import translator from '../data/translator.json';
 import FinalExamples from './FinalExamples.astro';
 ---
 
@@ -47,4 +49,51 @@ import FinalExamples from './FinalExamples.astro';
     )}
     <p class="small">{text.limits}</p>
   </div>
+)}
+{final?.chosen === 'klein_text' && (
+  <>
+    <div class="reading-part final-test" id="round-2">
+      <h3>{round2.title}</h3>
+      {round2.home.map(line => <p>{line}</p>)}
+      <table class="benchmark-table final-table round2-table">
+        <caption>{round2.caption}</caption>
+        <thead>
+          <tr>{Object.values(round2.cols).map(name => <th scope="col">{name}</th>)}</tr>
+        </thead>
+        <tbody>
+          {round2.rows.map(row => (
+            <tr>
+              <th scope="row">{row.group}</th>
+              <td data-label={round2.cols.without}>{two(row.without)}</td>
+              <td data-label={round2.cols.with}>{two(row.with)}</td>
+              <td data-label={round2.cols.difference}>
+                {signed(row.difference[0]!)}
+                <span class="bench-detail final-interval">{put(text.interval, { low: signed(row.difference[1]!), high: signed(row.difference[2]!) })}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="small">{round2.rows_note}</p>
+    </div>
+    <div class="reading-part final-test" id="translator">
+      <h3>{translator.title}</h3>
+      {translator.home.map(line => <p>{line}</p>)}
+      <table class="benchmark-table final-table translator-table">
+        <caption>{translator.examples_caption}</caption>
+        <thead>
+          <tr>{Object.values(translator.cols).map(name => <th scope="col">{name}</th>)}</tr>
+        </thead>
+        <tbody>
+          {translator.examples.map(row => (
+            <tr>
+              <th scope="row" lang={row.lang}>{row.prompt}</th>
+              <td data-label={translator.cols.before}>{row.before}</td>
+              <td data-label={translator.cols.after}>{row.after}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </>
 )}

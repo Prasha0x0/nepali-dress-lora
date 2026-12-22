@@ -32,6 +32,8 @@ This folder contains the scripts for training dress adapters and comparing the i
 - `klein_app_check.py` checks whether the Klein app fits on a T4.
 - `seq.py` saves denoising steps for the site.
 
+To reproduce dress test rounds 1 and 2 with `to_english.py`, `qwen_translate.py` and `app_gen.py`, use `nepali_dress_lora.py` from commit `02732d5` because the current app uses a new translator.
+
 ## 4. Review the images
 
 - `face_gate.py` compares generated faces with training faces.
@@ -44,4 +46,9 @@ This folder contains the scripts for training dress adapters and comparing the i
 - `rater_brief.md` gives raters their instructions.
 - `extra_stats.py` reports additional paired comparisons.
 
-See the [evaluation plan](../results/v3/EVAL_PLAN.md) and [round 1 results](../results/v3/README.md).
+## 5. The prompt translator
+
+- `make_translator.py` rebuilds the Nepali Prompt Translator from Gemma 4 E4B without fine-tuning. It keeps the text model, cuts the vocabulary from 262,144 to 109,073 word pieces and stores the linear layer weights in 4 bits. `token_ids.json` matches each row in the smaller vocabulary to its original token number.
+- `translator_prompt.json` is the source of the released `prompt.json`. It holds the rules, two examples and a word list with 2,463 entries. When a request needs translation, the app sends the matching entries along with the rules and examples. The translator first rewrites the request in Devanagari, then translates it into English.
+
+See the [evaluation plan](../results/v3/EVAL_PLAN.md), the [dress test results for rounds 1 and 2](../results/v3/README.md) and the [prompt translator test](../results/translator/README.md).

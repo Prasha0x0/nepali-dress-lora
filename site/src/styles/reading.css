@@ -102,6 +102,9 @@
 .benchmark-table th:nth-child(3) { width: 21%; }
 .final-table th:first-child { width: 30%; }
 .final-table th:nth-child(n+2) { width: 17.5%; }
+.round2-table th:nth-child(n+2) { width: 23.3%; }
+.translator-table th:first-child { width: 34%; }
+.translator-table th:nth-child(n+2) { width: 33%; }
 .final-table [data-chosen] { background: var(--card); }
 .final-interval { display: block; }
 .final-test h4 { margin-top: var(--s-6); }

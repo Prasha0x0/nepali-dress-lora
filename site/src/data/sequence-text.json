@@ -1,0 +1,102 @@
+{
+  "s_haku_01": {
+    "label": "Bhaktapur courtyard",
+    "alt": "A woman stands barefoot on sunlit paving in a black sari with a broad red hem, with a tiled roof behind her.",
+    "seen": "The white patuka sits above the front pleats, and the red border leaves both ankles bare. The white shawl hangs straight from one shoulder instead of crossing to the opposite hip."
+  },
+  "s_haku_02": {
+    "label": "Panauti riverbank",
+    "alt": "Beside a rocky river, a woman looks to one side in a dark patterned blouse and a black sari edged in red.",
+    "seen": "The white patuka crosses at the waist, just above the black wrap. The prompt asked for a view to the knees, but the picture goes all the way down to her bare feet."
+  },
+  "s_haku_04": {
+    "label": "Kirtipur rooftops",
+    "alt": "A woman stands above tiled roofs at sunset with a white shawl blowing out beside her black and red sari.",
+    "seen": "The breeze catches the red edge of her white shawl, while the sari’s broad red border hangs at her shins."
+  },
+  "s_haku_05": {
+    "label": "Bungamati window",
+    "alt": "A barefoot woman wearing red beads and a white sash stands beside a carved wooden window with light falling across her face.",
+    "seen": "The light catches the red necklace against the dark patterned blouse. The picture includes the sari’s red hem and both feet, beyond the head-to-knees view in the prompt."
+  },
+  "s_haku_06": {
+    "label": "Khokana fields",
+    "alt": "A woman in a black sari with a red border stands barefoot beside a flowering field, with white cloth draped over one forearm.",
+    "seen": "The dark front pleats are easy to see between the white patuka and the red hem. The shawl hangs beside her arm, leaving the front of the blouse uncovered."
+  },
+  "s_haku_07": {
+    "label": "Madhyapur Thimi pots",
+    "alt": "A woman sits among large clay pots with her hands on her lap, gold-colored bangles at her wrists and a red band across the hem of her black sari.",
+    "seen": "Sunlight catches the bangles above her knees. Even with the cloth folded over her lap, you can follow the broad red border from one shin to the other."
+  },
+  "s_haku_08": {
+    "label": "Bandipur after rain",
+    "alt": "A woman stands barefoot in a wet stone lane with a white shawl crossing her dark blouse and a broad red border around her black sari.",
+    "seen": "The red edge of the shawl runs diagonally down to the white patuka. The paving reflects light around her feet, though the reflection of the red hem is hard to see."
+  },
+  "s_gunyu_01": {
+    "label": "Gorkha terraces",
+    "alt": "A woman stands in front of yellow terraces wearing a red blouse, a floral skirt and a bright yellow sash knotted at her side.",
+    "seen": "The clearest side knot belongs to the yellow patuka. The red cholo crosses in front, but its two narrow ties are hard to pick out."
+  },
+  "s_gunyu_02": {
+    "label": "Bandipur veranda",
+    "alt": "A seated woman on a veranda rests her hands on a red floral skirt, with long green beads hanging over her red blouse.",
+    "seen": "The green pote stand out against the cholo. The patuka is yellow, as in the added garment description, although the scene prompt asked for red."
+  },
+  "s_gunyu_05": {
+    "label": "Tansen window",
+    "alt": "A woman sits on a window ledge in a red blouse and long red floral skirt, with a wide yellow sash and both hands resting beside her.",
+    "seen": "The prompt asked for a low wall, but the woman is sitting on a window ledge. The folds of her yellow patuka are clear in the light, though the cotton weave is hard to see."
+  },
+  "s_gunyu_07": {
+    "label": "Syangja hillside",
+    "alt": "A woman stands on a hillside path in a red cholo and a bright floral skirt, with striped cloth showing beneath her yellow patuka.",
+    "seen": "The prompt asked for a striped skirt, but most of the skirt is floral, with only a strip of striped cloth visible below the patuka. No spring is visible along the path."
+  },
+  "s_gunyu_08": {
+    "label": "Lamjung rice terraces",
+    "alt": "A woman stands among green terraces with a yellow sash hanging down over her red floral skirt and beads resting on her dark red blouse.",
+    "seen": "A small gold-colored pendant rests on the blouse, though it’s hard to tell whether it’s a tilhari. The prompt asked for a rust-colored outfit, while the picture has a deep red blouse and a bright red skirt."
+  },
+  "s_bakkhu_01": {
+    "label": "Khumjung terrace",
+    "alt": "A woman stands on a stone terrace in front of mountain peaks, wearing a long dark robe over cream sleeves and a striped panel in front.",
+    "seen": "The striped panel ends well above the robe’s hem, so the two layers are easy to see. Above the beaded necklace, the cream blouse has a pointed collar."
+  },
+  "s_bakkhu_02": {
+    "label": "Namche Bazaar steps",
+    "alt": "A woman in a plum-colored robe tied at the waist stands on stone steps, with other figures farther up the lane.",
+    "seen": "Colored stripes cross the lower part of the plum bakkhu, though it’s hard to make out a separate pangden. Other people are visible farther up the lane, although the Nepali version asks for the woman to be alone."
+  },
+  "s_bakkhu_03": {
+    "label": "Melamchi Ghyang doorway",
+    "alt": "A seated woman in a blue patterned robe rests her hands on her lap in a wooden doorway, with cream sleeves visible on either side.",
+    "seen": "The blue robe crosses over the pale blouse. Stripes appear at the waist and again near the knees, though the outline of a separate apron is hard to follow."
+  },
+  "s_bakkhu_04": {
+    "label": "Briddim stone house",
+    "alt": "Beside a sunlit stone house, a woman wears a dark sleeveless bakkhu over a cream long-sleeved blouse, with turquoise-colored beads at her neck and stripes down the front of her outfit.",
+    "seen": "One dark fold hangs from the waist tie alongside the stripes. The bright beads stand out above the crossed front of the robe."
+  },
+  "s_bakkhu_05": {
+    "label": "Pangboche field wall",
+    "alt": "A woman in a charcoal-colored robe stands by a low stone wall with a striped apron in front and a sunlit snowy peak behind her.",
+    "seen": "The dark robe falls on either side of the striped pangden. A square gold-colored pendant hangs above the waist tie, where it stands out against the dark cloth."
+  },
+  "s_bakkhu_06": {
+    "label": "Tarkeghyang eaves",
+    "alt": "Beneath wooden eaves, a woman wears dangling earrings and a dark wrap over a cream blouse, with narrow stripes across the front and maroon cloth visible below.",
+    "seen": "The maroon is clearest below the striped panel. Above the waist, the crossed fabric looks darker, with a pattern visible where the light catches it."
+  },
+  "s_bakkhu_07": {
+    "label": "Gatlang doorstep",
+    "alt": "A woman sits on a step with snowy peaks behind her, her hands resting on a striped apron over a dark patterned robe.",
+    "seen": "The pangden spreads across her lap and ends above the hem, leaving the robe’s pattern visible below and on both sides. A square pendant sits inside the open cream collar."
+  },
+  "s_bakkhu_08": {
+    "label": "Thame courtyard",
+    "alt": "A woman stands on sunlit stone paving in a deep blue sleeveless robe, with cream sleeves and a striped panel below a square waist fastening.",
+    "seen": "The necklace has beads of several colors. The long amber-colored strand hangs from the waist over the stripes, well below the neckline."
+  }
+}

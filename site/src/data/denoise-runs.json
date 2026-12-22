@@ -1,60 +1,5 @@
 [
  {
-  "id": "haku-en",
-  "lang": "en",
-  "dress": "Haku Patasi",
-  "seed": 77,
-  "prompt": "A young Newar woman wearing Haku Patasi with a white shawl, standing in an old brick courtyard in Bhaktapur",
-  "sent": "a photo of a Newar woman wearing haku patasi, a black sari with a red border, white patuka waist sash and nyapu shikha, a gold five-strand chain necklace, A young Newar woman wearing Haku Patasi with a white shawl, standing in an old brick courtyard in Bhaktapur",
-  "negative": "man, male, boy, cap, hat, portrait, headshot, half body, lehenga, pink, magenta, purple, gold embroidery, face paint, close-up, cropped head, blurry, low quality, distorted, deformed, extra limbs, bad hands, watermark, text, cartoon, illustration",
-  "model": "SD 1.5 + v2 LoRA + Hyper-SD (8 steps)",
-  "guidance": 5.0,
-  "width": 512,
-  "height": 768,
-  "steps": [
-   {
-    "step": 1,
-    "t": 999,
-    "signal_left": 0.01843271218240261
-   },
-   {
-    "step": 2,
-    "t": 874,
-    "signal_left": 0.05662344768643379
-   },
-   {
-    "step": 3,
-    "t": 749,
-    "signal_left": 0.1386440545320511
-   },
-   {
-    "step": 4,
-    "t": 624,
-    "signal_left": 0.27766942977905273
-   },
-   {
-    "step": 5,
-    "t": 499,
-    "signal_left": 0.46671003103256226
-   },
-   {
-    "step": 6,
-    "t": 374,
-    "signal_left": 0.6754320859909058
-   },
-   {
-    "step": 7,
-    "t": 249,
-    "signal_left": 0.8634071350097656
-   },
-   {
-    "step": 8,
-    "t": 124,
-    "signal_left": 1.0
-   }
-  ]
- },
- {
   "id": "haku-ne",
   "lang": "ne",
   "dress": "Haku Patasi",
@@ -63,7 +8,7 @@
   "sent": "a photo of a Newar woman wearing haku patasi, a black sari with a red border, white patuka waist sash and nyapu shikha, a gold five-strand chain necklace, A Newar woman wearing Haku Patasi stands in the old chow of Bhattapur",
   "negative": "man, male, boy, cap, hat, portrait, headshot, half body, lehenga, pink, magenta, purple, gold embroidery, face paint, close-up, cropped head, blurry, low quality, distorted, deformed, extra limbs, bad hands, watermark, text, cartoon, illustration",
   "model": "SD 1.5 + v2 LoRA + Hyper-SD (8 steps)",
-  "guidance": 5.0,
+  "guidance": 5,
   "width": 512,
   "height": 768,
   "steps": [
@@ -105,62 +50,7 @@
    {
     "step": 8,
     "t": 124,
-    "signal_left": 1.0
-   }
-  ]
- },
- {
-  "id": "haku-mix",
-  "lang": "mix",
-  "dress": "Haku Patasi",
-  "seed": 77,
-  "prompt": "हाकु पटासी lagayeki euti Newar mahila, standing in a brick courtyard",
-  "sent": "a photo of a Newar woman wearing haku patasi, a black sari with a red border, white patuka waist sash and nyapu shikha, a gold five-strand chain necklace, haku patasi wearing a Newar woman, standing in a brick courtyard",
-  "negative": "man, male, boy, cap, hat, portrait, headshot, half body, lehenga, pink, magenta, purple, gold embroidery, face paint, close-up, cropped head, blurry, low quality, distorted, deformed, extra limbs, bad hands, watermark, text, cartoon, illustration",
-  "model": "SD 1.5 + v2 LoRA + Hyper-SD (8 steps)",
-  "guidance": 5.0,
-  "width": 512,
-  "height": 768,
-  "steps": [
-   {
-    "step": 1,
-    "t": 999,
-    "signal_left": 0.01843271218240261
-   },
-   {
-    "step": 2,
-    "t": 874,
-    "signal_left": 0.05662344768643379
-   },
-   {
-    "step": 3,
-    "t": 749,
-    "signal_left": 0.1386440545320511
-   },
-   {
-    "step": 4,
-    "t": 624,
-    "signal_left": 0.27766942977905273
-   },
-   {
-    "step": 5,
-    "t": 499,
-    "signal_left": 0.46671003103256226
-   },
-   {
-    "step": 6,
-    "t": 374,
-    "signal_left": 0.6754320859909058
-   },
-   {
-    "step": 7,
-    "t": 249,
-    "signal_left": 0.8634071350097656
-   },
-   {
-    "step": 8,
-    "t": 124,
-    "signal_left": 1.0
+    "signal_left": 1
    }
   ]
  }

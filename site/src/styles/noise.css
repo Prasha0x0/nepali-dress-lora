@@ -7,6 +7,7 @@
 }
 
 .noise [hidden],
+.js .noise:not([data-ready]) [data-later],
 .noise:not([data-ready]) .js-only,
 .noise[data-ready] .noise-static {
   display: none !important;
@@ -49,6 +50,102 @@
   color: var(--ink);
   border-color: var(--brass);
   box-shadow: inset 0 -3px var(--brass);
+}
+
+.noise-system {
+  max-width: 68ch;
+  margin-bottom: var(--s-5);
+}
+
+.noise-picker {
+  display: flex;
+  gap: var(--s-3);
+  margin-bottom: var(--s-6, 2.5rem);
+  padding: 3px 3px var(--s-2);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+.noise-picker button {
+  flex: 0 0 clamp(5.4rem, 22vw, 6.5rem); /* On a phone, the fourth one is cut and shows that there are more. */
+  padding: 0 0 var(--s-2);
+  border: 1px solid var(--border);
+  background: #10161d;
+  color: var(--body);
+  font: 500 var(--small)/1.3 var(--font);
+  text-align: start;
+  cursor: pointer;
+}
+
+.noise-picker img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+
+.noise-picker span {
+  display: block;
+  padding: var(--s-2) var(--s-2) 0;
+}
+
+.noise-picker button:hover {
+  border-color: var(--rule);
+}
+
+.noise-picker [aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--brass);
+  box-shadow: inset 0 -3px var(--brass);
+}
+
+.noise-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: var(--s-4) var(--s-5);
+  margin-block: var(--s-3) var(--s-3);
+}
+
+.noise-pair h4 {
+  margin-bottom: var(--s-2);
+  font: 600 var(--small)/1.4 var(--font);
+  color: var(--muted);
+}
+
+.noise-pair blockquote {
+  font: 400 1.25rem/1.4 var(--display);
+  color: var(--ink);
+}
+
+.noise-pair [lang='ne'] {
+  font: 400 1.125rem/1.7 var(--deva);
+}
+
+.noise-pair + p {
+  margin-bottom: var(--s-4);
+}
+
+.noise-description {
+  max-width: 68ch;
+  margin-bottom: var(--s-7);
+  border-block: 1px solid var(--border);
+}
+
+.noise-description summary {
+  cursor: pointer;
+  color: var(--ink);
+  padding-block: var(--s-3);
+}
+
+.noise-description p,
+.noise-description blockquote {
+  margin-bottom: var(--s-3);
+}
+
+.noise-description blockquote {
+  padding-inline-start: var(--s-4);
+  border-inline-start: 2px solid var(--brass);
 }
 
 .noise-plate {
@@ -303,6 +400,15 @@
   width: clamp(3rem, 7vw, 5.6rem);
 }
 
+.noise[data-ready] .noise-klein .noise-strip li {
+  flex: 0 1 7rem;
+  min-width: 3rem;
+}
+
+.noise[data-ready] .noise-klein .noise-strip {
+  flex-wrap: nowrap;
+}
+
 .noise-strip [data-current] .noise-cell {
   outline: 2px solid var(--brass);
   outline-offset: 2px;
@@ -364,5 +470,18 @@
 
   .noise[data-ready] .noise-film {
     margin-top: var(--s-4);
+  }
+
+  /* Five frames fit beside the large picture. */
+  .noise[data-ready] .noise-klein {
+    grid-template-areas:
+      "stage controls"
+      "stage strip"
+      "stage notes";
+    grid-template-rows: min-content min-content 1fr;
+  }
+
+  .noise[data-ready] .noise-klein .noise-film {
+    margin-top: 0;
   }
 }

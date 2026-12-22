@@ -1,3 +1,6 @@
+import { put, strings } from '../data/text';
+
+const words = strings.noise;
 type View = 'held' | 'expected';
 
 interface Frame {
@@ -6,6 +9,9 @@ interface Frame {
   button: HTMLButtonElement;
   held: string;
   heldThumb: string;
+  /** The step of the model. Not every step has a saved picture. */
+  step: number;
+  alt?: string;
   expected?: string;
   expectedThumb?: string;
   sentence: string;
@@ -16,10 +22,11 @@ function readFrames(plate: HTMLElement): Frame[] {
   for (const element of plate.querySelectorAll<HTMLElement>('[data-frame]')) {
     const image = element.querySelector('img');
     const button = element.querySelector('button');
-    const { held, heldThumb, expected, expectedThumb, sentence } = element.dataset;
+    const { held, heldThumb, expected, expectedThumb, sentence, step, alt } = element.dataset;
     if (!image || !button || !held || !heldThumb || !sentence) return [];
     frames.push({
-      element, image, button, held, heldThumb, sentence,
+      element, image, button, held, heldThumb, sentence, step: Number(step),
+      ...(alt ? { alt } : {}),
       ...(expected && expectedThumb ? { expected, expectedThumb } : {}),
     });
   }
@@ -36,7 +43,8 @@ function makeViewer(plate: HTMLElement) {
   const views = plate.querySelectorAll<HTMLButtonElement>('[data-view]');
   if (!main || !caption || !counter || !range || !play || frames.length < 2) return;
 
-  const total = frames.length - 1;
+  const last = frames.length - 1;
+  const total = frames[last]!.step;
   let view: View = 'held';
   let step = 0;
   let timer: number | undefined;
@@ -46,7 +54,7 @@ function makeViewer(plate: HTMLElement) {
   function stop() {
     window.clearInterval(timer);
     timer = undefined;
-    if (play) play.textContent = 'Play steps';
+    if (play) play.textContent = words.play;
   }
 
   function preloadNeighbours() {
@@ -74,13 +82,12 @@ function makeViewer(plate: HTMLElement) {
 
     if (main.getAttribute('src') !== url) main.src = url;
     const subject = plate.dataset.dress ?? 'garment';
-    main.alt = step === 0 ? `Decoded starting noise for ${subject}`
-      : `${subject}, ${view === 'held' ? 'current image' : 'estimated finished image'} at step ${step}`;
+    main.alt = frame.alt ?? put(step === 0 ? words.start_alt : view === 'held' ? words.held_alt : words.expected_alt, { dress: subject, step: frame.step });
     caption.textContent = frame.sentence;
     const time = frame.element.dataset.time;
-    counter.textContent = `${step} / ${total}${time ? `, timestep ${time}` : ''}`;
+    counter.textContent = `${frame.step} / ${total}${time ? `, ${put(words.counter_time, { t: time })}` : ''}`;
     range.value = String(step);
-    range.setAttribute('aria-valuetext', step === 0 ? 'Starting noise' : `Step ${step} of ${total}`);
+    range.setAttribute('aria-valuetext', step === 0 ? words.start_value : put(words.step_value, { step: frame.step, total }));
 
     frames.forEach((item, position) => {
       item.button.setAttribute('aria-pressed', String(position === step));
@@ -119,8 +126,8 @@ function makeViewer(plate: HTMLElement) {
         frame.image.alt = '';
         frame.button.disabled = position < minimum;
         frame.button.setAttribute('aria-label', position === 0
-          ? (minimum ? 'No estimate at the start' : 'Show starting noise')
-          : `Show ${view === 'held' ? 'current image' : 'estimate'} at step ${position}`);
+          ? (minimum ? words.no_estimate : words.show_start)
+          : put(view === 'held' ? words.show_held : words.show_expected, { step: frame.step }));
       });
       render();
     });
@@ -130,7 +137,7 @@ function makeViewer(plate: HTMLElement) {
     play.disabled = document.documentElement.hasAttribute('data-still');
     if (play.disabled) {
       stop();
-      play.textContent = 'Playback off';
+      play.textContent = words.off;
     }
   };
 
@@ -140,11 +147,11 @@ function makeViewer(plate: HTMLElement) {
       return;
     }
     if (!active || document.documentElement.hasAttribute('data-still')) return;
-    if (step === total) {
+    if (step === last) {
       step = Number(range.min);
       render();
     }
-    play.textContent = 'Pause steps';
+    play.textContent = words.pause;
     timer = window.setInterval(() => {
       if (document.hidden || document.documentElement.hasAttribute('data-still')) {
         stop();
@@ -153,8 +160,8 @@ function makeViewer(plate: HTMLElement) {
       }
       step++;
       render();
-      if (step >= total) stop();
-    }, 700);
+      if (step >= last) stop();
+    }, last < 6 ? 1000 : 700);
   });
 
   return {
@@ -179,11 +186,25 @@ function initNoise() {
   const panels = tabs.map(tab => {
     const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '');
     if (!panel) return;
-    const viewers = Array.from(panel.querySelectorAll<HTMLElement>('.noise-plate'), makeViewer);
+    const plates = Array.from(panel.querySelectorAll<HTMLElement>('.noise-plate'));
+    const viewers = plates.map(makeViewer);
     if (!viewers.length || viewers.some(viewer => !viewer)) return;
-    return { panel, viewers, tab };
+    const picks = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-pick]'));
+    return { panel, plates, viewers, picks, tab, chosen: 0 };
   });
   if (!panels.length || panels.some(group => !group)) return;
+
+  // The large pictures load only for the chosen prompt, and only when the visitor is near this part of the page.
+  let near = false;
+  function show(group: NonNullable<(typeof panels)[number]>, active: boolean) {
+    group.viewers.forEach((viewer, index) => {
+      const plate = group.plates[index];
+      const chosen = !group.picks.length || index === group.chosen;
+      if (plate) plate.hidden = !chosen;
+      viewer?.setActive(active && near && chosen);
+    });
+    group.picks.forEach((pick, index) => pick.setAttribute('aria-pressed', String(index === group.chosen)));
+  }
 
   function activate(selected: HTMLButtonElement) {
     for (const group of panels) {
@@ -195,8 +216,15 @@ function initNoise() {
       group.panel.setAttribute('role', 'tabpanel');
       group.panel.setAttribute('aria-labelledby', group.tab.id);
       group.panel.tabIndex = 0;
-      for (const viewer of group.viewers) viewer?.setActive(active);
+      show(group, active);
     }
+  }
+
+  for (const group of panels) {
+    group?.picks.forEach((pick, index) => pick.addEventListener('click', () => {
+      group.chosen = index;
+      show(group, true);
+    }));
   }
 
   tabs.forEach((tab, index) => {
@@ -240,6 +268,12 @@ function initNoise() {
   window.addEventListener('pagehide', stopAll);
   activate(first);
   root.setAttribute('data-ready', '');
+  new IntersectionObserver((entries, watcher) => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    watcher.disconnect();
+    near = true;
+    for (const group of panels) if (group) show(group, !group.panel.hidden);
+  }, { rootMargin: '900px 0px' }).observe(root);
 }
 
 initNoise();

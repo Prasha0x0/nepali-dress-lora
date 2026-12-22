@@ -1,35 +1,13 @@
 {
-  "haku-en": [
-    "Only noise. The seed decides this pattern.",
-    "The current state still looks like noise. The estimate already has a dark figure on a red ground.",
-    "The estimate moves. A light window appears behind the figure, and the skirt gets a pink lower edge.",
-    "The ground becomes a brick wall. The dark skirt has its red border.",
-    "A person starts to show in the current state too. The estimate has a white waist cloth.",
-    "The pose is fixed. The red edges on the sleeve and the skirt are clear in the estimate.",
-    "The noise leaves the wall and the window first. Beads show at the neck.",
-    "Only small changes remain: the bricks, the braid and the fingers.",
-    "The finished image. The white bag with a red mark is not in the prompt. The model added it."
-  ],
   "haku-ne": [
-    "Only noise. It is the same pattern as for the English prompt, because the seed is the same.",
-    "The current state still looks like noise. The estimate has a dark figure with red at the hem.",
-    "The estimate has a pale wall and a red band that crosses the skirt.",
-    "The skirt is black with a red border, and a white underskirt shows below it.",
-    "The outline of the person shows in the current state. A round pendant hangs at the chest in the estimate.",
-    "The pose is fixed. The crossing red edge of the wrap is clear.",
-    "The wall gets its stones in the current state.",
-    "Only small changes remain: the beads, the bangles and the leaves at the top.",
-    "The finished image. The prompt asks for a courtyard in Bhaktapur, and the model drew a plain stone wall."
-  ],
-  "haku-mix": [
-    "Only noise. It is the same pattern again, because the seed is the same.",
-    "The current state still looks like noise. The estimate is almost the same as for the Nepali prompt.",
-    "The estimate has a red cloth at the waist and a red line on the skirt.",
-    "The line becomes the edge of a wrap that opens at the front.",
-    "The outline of the person shows in the current state. The bangles appear in the estimate.",
-    "The pose is fixed. The red borders have thin light lines beside them.",
-    "The wall gets its bricks and stones in the current state.",
-    "Only small changes remain: the beads, the pendant and the folds.",
-    "The finished image. The Nepali and the mixed prompt give a similar woman, and small words change the wrap and the wall."
+    "Seed 77 sets the pattern of noise you see here.",
+    "The current state still looks like noise, but the estimate shows a dark figure with red at the hem.",
+    "In the estimate, a red band crosses the skirt against a pale wall.",
+    "A white underskirt shows below the red border of the black skirt.",
+    "You can make out the person’s outline in the current state and a round pendant at the chest in the estimate.",
+    "The pose stays the same now, and you can see where the red edge crosses the wrap.",
+    "In the current state you can now make out the stones in the wall.",
+    "Only small details change now, including the beads, the bangles and the leaves at the top.",
+    "The prompt asked for a courtyard in Bhaktapur, and the finished picture shows a plain stone wall."
   ]
 }

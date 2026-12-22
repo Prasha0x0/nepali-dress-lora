@@ -25,7 +25,15 @@ def pack(a):
     if (out / "KEY.csv").exists():
         raise SystemExit("This blind set exists. It is never made again.")
     (out / "img").mkdir(parents=True)
-    random.Random(a.seed).shuffle(items)
+    rnd = random.Random(a.seed)
+    batches = []                                      # one dress for each batch (one reference sheet), setups mixed
+    for d in sorted({p["dress"] for p in prompts.values()}):
+        mine = [x for x in items if prompts[x[1]]["dress"] == d]
+        rnd.shuffle(mine)
+        batches += [mine[i:i + a.batch] for i in range(0, len(mine), a.batch)]
+    rnd.shuffle(batches)
+    items = [x for b in batches for x in b]
+    where = [n for n, b in enumerate(batches) for _ in b]
     with open(out / "KEY.csv", "w", newline="", encoding="utf-8") as kf, open(out / "sheet.jsonl", "w", encoding="utf-8") as sf:
         key = csv.writer(kf)
         key.writerow(["id", "system", "prompt_id", "dress", "lang"])
@@ -34,15 +42,15 @@ def pack(a):
             im = Image.open(Path(a.gen) / s / f"{p}.png").convert("RGB")
             if abs(im.width / im.height - 2 / 3) > 0.01:
                 raise SystemExit(f"{s}/{p} does not have the 2:3 shape")
-            im.resize((512, 768), Image.LANCZOS).save(out / "img" / f"{rid}.jpg", quality=82)      # no metadata
+            im.resize((512, 768), Image.LANCZOS).save(out / "img" / f"{rid}.jpg", quality=76)      # no metadata
             key.writerow([rid, s, p, prompts[p]["dress"], prompts[p]["lang"]])
-            sf.write(json.dumps({"id": rid, "dress": prompts[p]["dress"], "prompt_en": prompts[p]["meaning_en"]}) + "\n")
+            sf.write(json.dumps({"id": rid, "dress": prompts[p]["dress"], "prompt_en": prompts[p]["meaning_en"], "batch": where[n]}) + "\n")
     rows = [json.loads(l) for l in (out / "sheet.jsonl").read_text(encoding="utf-8").splitlines()]
-    for b in range(0, len(rows), a.batch):
-        chunk = rows[b:b + a.batch]
-        (out / f"batch_{b // a.batch:02d}.txt").write_text(
-            "\n".join(f'{r["id"]} | {r["dress"]} | {r["prompt_en"]}' for r in chunk), encoding="utf-8")
-    print(len(rows), "images,", -(-len(rows) // a.batch), "batches")
+    for b in range(len(batches)):
+        chunk = [r for r in rows if r["batch"] == b]
+        (out / f"batch_{b:02d}.txt").write_text(
+            "\n".join(f'{r["id"]} | {r["dress"]} | {r["prompt_en"]}' for r in chunk) + "\n", encoding="utf-8")
+    print(len(rows), "images,", len(batches), "batches")
 
 
 def boot(d, n=10_000, seed=0):
@@ -98,7 +106,7 @@ if __name__ == "__main__":
     ap.add_argument("--prompts", default="eval_prompts.json")
     ap.add_argument("--split", default="test")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--batch", type=int, default=12)
+    ap.add_argument("--batch", type=int, default=8)
     ap.add_argument("--seed", type=int, default=20261222)
     ap.add_argument("--ratings")
     ap.add_argument("--reference", default="app_fast")

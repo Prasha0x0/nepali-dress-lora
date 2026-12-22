@@ -25,7 +25,7 @@ A setup that needs reference photos can be added as a report-only row. It does n
 
 ## Rating
 
-- All images are resized to 512x768 JPEG, get random ids and one random order in which the setups are mixed. The key stays away from the raters.
+- All images are resized to 512x768 JPEG, get random ids. They go to the raters in batches of 8. A batch has one dress and one reference sheet, and the setups are mixed in random order. The key stays away from the raters.
 - Two rater families rate every image one time: a GPT model (Astra) and a Claude model. They see the prompt in English, the garment checklist and real reference photos of the dress. They do not know that there are different setups.
 - Scores: `authentic` 1 to 5 (main score), `parts` (share of the key garment parts that are right), `ornaments` 1 to 5, `colour_pattern` 1 to 5, `wrong_culture` yes or no, `quality` 1 to 5, `follows_prompt` 1 to 5.
 

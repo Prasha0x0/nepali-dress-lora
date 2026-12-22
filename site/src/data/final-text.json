@@ -31,7 +31,7 @@
   "worse": "The mean dress score was lower for {setup} than for {other}. The difference was {diff} points, with a {pct}% interval from {low} to {high}.",
   "unclear": "For {setup} compared with {other}, the mean difference was {diff} points. The {pct}% interval from {low} to {high} includes zero, so the test does not show which setup scores higher.",
   "decision": {
-    "klein_text": "Under the rule I set before anyone saw or rated the pictures, the app's default will be FLUX.2 klein 4B with the written garment description and no dress adapter.",
+    "klein_text": "I set the rule for choosing the default before anyone saw or rated the test pictures. FLUX.2 klein 4B met that rule and is now the app's default. It uses the written dress description without a dress adapter.",
     "sd15": "Under the rule I set before anyone saw or rated the pictures, the app's default will be Fast mode with Stable Diffusion 1.5 and the v3 adapter.",
     "app": "None of the other setups passed the rule I set before anyone saw or rated the pictures, so Fast mode with Stable Diffusion 1.5 and the v2 adapter will stay the default."
   },
@@ -55,9 +55,9 @@
   "paper_means": "Mean dress scores out of 5 were {app} for Fast mode with v2, {sd15} for Fast mode with v3 and {klein_text} for klein with the written garment description.",
   "paper_dress": "For {dress}, the mean difference between {setup} and the present app, calculated by subtracting the app's score for each prompt, was {diff} points (95% interval from {low} to {high}).",
   "paper_limits": "The scores reflect how two AI models read the checklists and reference photos. A Nepali reader found the wrong clothes in two earlier gallery portraits, one labeled Gunyu Cholo and one labeled Chaubandi Cholo. Even when both AI models give a high score, I still need people familiar with the dress to judge how well the picture shows it.",
-  "abstract": "I chose {setup}, which met the rule I set for replacing the present app. Its mean AI dress score was {score} out of 5, compared with {app} for the present app.",
+  "abstract": "I chose {setup} because it met my rule for replacing the earlier default. Its mean AI dress score was {score} out of 5, compared with {app} for the earlier app.",
   "abstract_app": "I kept the present app, which had a mean AI dress score of {app} out of 5, because no other setup met the rule I set before anyone saw or rated the test pictures.",
-  "finding": "I chose {setup} for the app after it met the rule I set before anyone saw or rated the test pictures. On the same 72 prompts, its average AI dress score was {score} out of 5, compared with {app} for the present app.",
+  "finding": "I made {setup} the default after it met the rule I set before anyone saw or rated the test pictures. On the same 72 prompts, its average AI dress score was {score} out of 5, compared with {app} for the earlier app.",
   "finding_app": "The present app averaged {app} out of 5 on the 72 prompts. I kept it because no other setup passed the rule I set before anyone saw or rated the test pictures.",
   "reader_next": "After that review, I revised the photo list and garment descriptions for Haku Patasi, Gunyu Cholo and Bakkhu. Round 1 gives the AI scores for all three dresses. I still need a reader who knows the clothes to judge the new pictures.",
   "tie": {

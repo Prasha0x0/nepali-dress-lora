@@ -5,8 +5,10 @@ while true; do
   N=$(ssh -o BatchMode=yes -o ConnectTimeout=15 $H "cd ~/work/nepali-dress/runs/$R && for d in step_*; do [ -f \$d/state.pt ] && echo \$d; done | tail -1")
   if [ -n "$N" ] && [ ! -f $D/$N/.verified ]; then
     S=$(date +%s)
-    if timeout 900 rsync -a --partial $H:work/nepali-dress/runs/$R/$N $D/; then
-      A=$(ssh -o ConnectTimeout=15 $H "cd ~/work/nepali-dress/runs/$R/$N && sha256sum state.pt pytorch_lora_weights.safetensors"); B=$(cd $D/$N && sha256sum state.pt pytorch_lora_weights.safetensors)
+    # The trainer deletes old checkpoints. Hard links keep this one until the copy is complete.
+    ssh -o ConnectTimeout=15 $H "cd ~/work/nepali-dress/runs && mkdir -p hold_$R && ls -d hold_$R/* 2>/dev/null | grep -v $N | xargs -r rm -rf; [ -d hold_$R/$N ] || cp -al $R/$N hold_$R/$N"
+    if timeout 1500 rsync -a --partial-dir=.part $H:work/nepali-dress/runs/hold_$R/$N $D/; then
+      A=$(ssh -o ConnectTimeout=15 $H "cd ~/work/nepali-dress/runs/hold_$R/$N && sha256sum state.pt pytorch_lora_weights.safetensors"); B=$(cd $D/$N && sha256sum state.pt pytorch_lora_weights.safetensors)
       [ -n "$A" ] && [ "$A" = "$B" ] && touch $D/$N/.verified && echo "$(date -u +%T) $N ok in $(( $(date +%s) - S )) s" >> $L
     else echo "$(date -u +%T) $N FAILED" >> $L; fi
   fi

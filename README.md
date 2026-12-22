@@ -10,6 +10,14 @@
 </p>
 
 <p align="center">
+  On the <a href="https://dress.prashansa.com.np">project site</a>, you can turn 3D models of
+  Haku Patasi, Gunyu Cholo and Bakkhu to explore each dress part by part. You can also see how a
+  diffusion model makes an image from noise and read the project paper. Browse the
+  <a href="https://huggingface.co/datasets/HFprasha/nepali-traditional-dress">public photo collection
+  on Hugging Face</a>.
+</p>
+
+<p align="center">
   <img src="assets/v2_haku_patasi_outdoor.jpg" width="140" alt="v2: a woman in Haku Patasi, outdoors">
   <img src="assets/v2_gunyu_cholo.jpg" width="140" alt="v2 image for the Gunyu Cholo prompt: a printed blouse and a wrap skirt">
   <img src="assets/v2_chaubandi_cholo.jpg" width="140" alt="v2 image for the Chaubandi Cholo prompt: a printed blouse and a wrap skirt">
@@ -275,6 +283,12 @@ The training set has 768 images: Newar 507, Tharu 189, Dhaka topi 31, Chaubandi 
 17, Daura Suruwal 6. Sari with Dhaka cholo, Gurung, Sherpa and Limbu have no training images.
 For better results, add 30 to 100 photos for each dress.
 
+The [public photo collection](https://huggingface.co/datasets/HFprasha/nepali-traditional-dress)
+differs from the 768-image set used to train v2. It includes 91 photos, 63 from Wikimedia Commons
+and 28 from Kaggle. We covered the faces we found in those photos. The download also includes
+records for 661 other Kaggle photos. The included script can rebuild those photos from your own
+copy of the Kaggle zip. A separate list links to the source pages for 74 more photos.
+
 <details>
 <summary>Stage 1 findings and the training method</summary>
 
@@ -367,11 +381,15 @@ runs all of them for each push.
   CreativeML Open RAIL-M license. The weights in this repository use the same license, see
   [`LICENSE-MODEL`](LICENSE-MODEL). Its use restrictions (Attachment A) apply to the weights and to
   their use. This project changed the original LoRA by further training.
-- **Training photos:** the Kaggle dataset
-  [bimarshakhanal/nepali-cultural-dress-and-ornaments](https://www.kaggle.com/datasets/bimarshakhanal/nepali-cultural-dress-and-ornaments).
-  Its page gives the MIT license, but many images carry "photosnepal.com" in their metadata, so the
-  rights of the photographers are not clear. The contact sheets in `results/v2/haku_review_sheets/`
-  show photos from this dataset. If you hold the rights to a photo and want it removed, open an issue.
+- **Training photos:** v2 used photos from the Kaggle dataset
+  [bimarshakhanal/nepali-cultural-dress-and-ornaments][kaggle-dress]. The Kaggle page lists the MIT
+  license. Of the 858 image files in the Kaggle zip, 725 name `photosnepal.com` as the copyright
+  holder in their metadata. The public Hugging Face collection *Nepali traditional dress photos*
+  leaves out images whose originals carry that notice. It includes records for 602 of those photos
+  and 59 others with confirmed or possible watermarks. Only 28 Kaggle photos are included as images.
+  We found no ownership notices or watermarks on those 28, and their rights remain unclear.
+  The contact sheets in `results/v2/haku_review_sheets/` show photos from the Kaggle dataset.
+  If you hold the rights to a photo in those sheets and want it removed, open an issue on GitHub.
 - **Wikimedia Commons images:** Stage 3 records the license and author of each image in
   `dataset/sources.csv`. The raters used these Commons photos as references (they are not in this
   repository): [Haku patasi.jpg](https://commons.wikimedia.org/wiki/File:Haku_patasi.jpg) (CC BY-SA 3.0),
@@ -386,6 +404,8 @@ runs all of them for each push.
   (ByteDance) for Fast mode. Its licence for SD 1.5 models is the ByteDance OpenRAIL-style licence in
   the `LICENSE.md` of that repository (section "For other SD-related models"), with use restrictions.
   [TAESD](https://huggingface.co/madebyollin/taesd) (MIT) makes the pictures for the step slider.
+
+[kaggle-dress]: https://www.kaggle.com/datasets/bimarshakhanal/nepali-cultural-dress-and-ornaments
 
 ## Limits
 

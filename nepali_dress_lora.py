@@ -959,13 +959,16 @@ def protect_dress_names(text):
 def romanized_to_english(text):
     """Word by word, with the place words and "wearing" moved to the English order. The CLIP text encoder
     of SD 1.5 needs the words, not the grammar. A text with no known romanized Nepali word is not changed."""
+    text = re.sub(rf"\b({_ROMAN_COLOURS})\s+rang\s*ko\b", r"\1", text, flags=re.I)        # "of red colour" -> "red"
     text = re.sub(rf"(?<!in )\b({_PLACES})\s*maa?\b", r"in \1", text, flags=re.I)
     words = re.findall(r"[A-Za-z]+", text)
     stem = lambda w: w[:-2] if w[-2:] in ("ma", "ko") and w[:-2] in ROMAN_WORDS else w
     known = [stem(w.lower()) for w in words if stem(w.lower()) in ROMAN_WORDS]
     hits = len(known)
     if all(w in _UNCLEAR for w in known) and (hits < 2 or 2 * hits < len(words)):
-        return text
+        # "nilo" can be a name, but directly before a garment it is a colour: "nilo bakkhu"
+        return re.sub(rf"\b({_ROMAN_COLOURS})(?=(?:\s+(?:{_CLOTH_WORDS}))*\s+(?:{_GARMENT_WORDS})\b)",
+                      lambda m: ROMAN_WORDS[m[1].lower()], text, flags=re.I)
     nepali = hits >= 2 or hits / len(words) >= 0.2       # enough to read "ma", "ko", "ra" as Nepali too
     text = re.sub(r"\bpani (?=bok|bhar|li(?:era|yera|eki|yeki))", "water ", text, flags=re.I)   # pani: water, or "also"
     place = "|".join(_PLACE_WORDS)
@@ -1023,27 +1026,65 @@ def describe_ornaments(text, dress=""):
     return text
 
 
-# Dress names in an English prompt -> dress category. The first match in this order wins
-# (Daura Suruwal before Dhaka topi, because a Daura Suruwal outfit includes the cap).
+# Names of garments in an English prompt -> dress category. The full outfits come first.
 DRESS_KEYWORDS = [
-    ("newar", r"haku\s*pat[a]?si|haku\s*parsi|jyapu|newar[i]?\s+(dress|attire|costume|outfit|sari)"),
+    ("newar", r"haku\s*pat[a]?si|haku\s*parsi"),
     ("daura_suruwal", r"daura|suruwal|labeda"),
-    ("sari_cholo", r"dhaka\s+cholo|dhaka\s+blouse|sari\s+with\s+(a\s+)?dhaka"),
-    ("dhaka_topi", r"dhaka\s+topi|dhaka\s+cap|\btopi\b(?!\s+antelope)"),
     ("gunyu_cholo", r"\bgunyu\b"),
-    ("chaubandi_cholo", r"chaubandi"),
     ("bakkhu", r"\bbakkhu\b"),
-    ("gurung", r"gurung|ghalek|makhamali"),
-    ("sherpa", r"sherpa(?!([\s-]*(lined|fleece|jacket|hoodie|blanket|collar)))|\bchuba\b|pangden"),
-    ("tharu", r"\btharu\b"),
-    ("limbu", r"limbu|mekhli"),
+    ("limbu", r"mekhli"),
+    ("sherpa", r"\bchuba\b|pangden"),
+    ("sari_cholo", r"dhaka\s+cholo|dhaka\s+blouse|sari\s+with\s+(a\s+)?dhaka"),
+    ("chaubandi_cholo", r"chaubandi"),
+    ("dhaka_topi", r"dhaka\s+topi|dhaka\s+cap|\btopi\b(?!\s+antelope)"),
+    ("gurung", r"ghalek|makhamali"),
 ]
+# These can also be a part of another outfit: a Daura Suruwal with a Dhaka topi, a gunyu with a chaubandi cholo.
+_CAN_BE_A_PART = {"sherpa", "gurung", "sari_cholo", "chaubandi_cholo", "dhaka_topi"}
+# Names of peoples. They count only when the prompt names no garment. "Jyapu" alone is a farmer, not a dress.
+PEOPLE_KEYWORDS = [
+    ("newar", r"\b(?:jyapu(?:ni)?|newari?)\s+(?:traditional\s+)?(?:dress|attire|costume|outfit|sari)\b"),
+    ("gurung", r"gurung"),
+    ("sherpa", r"sherpa(?!([\s-]*(lined|fleece|jacket|hoodie|blanket|collar)))"),
+    ("tharu", r"\btharu\b"),
+    ("limbu", r"limbu"),
+]
+# Words between two garment names that show a second person
+_OTHER_WEARER = re.compile(
+    r"\b(?:wom[ae]n|m[ae]n|girls?|boys?|lady|ladies|person|people|friends?|husband|wife|mother|father|grandmother|grandfather|"
+    r"daughter|son|sister|brother|bride|groom|couple|child|children|another|others?|beside|next to|one in)\b")
+
+
+def dress_categories(text, klein=False):
+    """All different dresses that a prompt names (any spelling), the most complete outfit first.
+    klein=True: a chuba is a bakkhu, because the two have the same garment description."""
+    t = canonical_names(text or "").lower()
+    found = [(cat, m) for cat, pat in DRESS_KEYWORDS if (m := re.search(pat, t))]
+    kept = []
+    for cat, m in found:
+        if klein and cat == "sherpa" and "chuba" in t:
+            cat = "bakkhu"
+        if cat in _CAN_BE_A_PART and any(_same_outfit(t, cat, m, other, o) for other, o in kept):
+            continue
+        if cat not in [k for k, _ in kept]:
+            kept.append((cat, m))
+    return [cat for cat, _ in kept] or [cat for cat, pat in PEOPLE_KEYWORDS if re.search(pat, t)]
+
+
+def _same_outfit(text, part, part_match, outfit, outfit_match):
+    """Is this garment a part of the outfit, and not the dress of a second person?"""
+    first, second = sorted((part_match, outfit_match), key=lambda m: m.start())
+    between = text[first.end():second.start()]
+    if part == "chaubandi_cholo" and outfit == "gunyu_cholo" and "with" not in between:
+        # "gunyu and chaubandi cholo" is one outfit; "gunyu cholo and chaubandi cholo" are two dresses
+        if re.match(r" cholo", text[outfit_match.end():]):
+            return False
+    return not _OTHER_WEARER.search(between)
 
 
 def detect_category(text):
     """The dress category named in a prompt (any spelling), or None (used when no category is chosen)."""
-    t = canonical_names(text or "").lower()
-    return next((cat for cat, pat in DRESS_KEYWORDS if re.search(pat, t)), None)
+    return next(iter(dress_categories(text)), None)
 
 
 # ---- the garment descriptions for klein, which does not know the dress names (app, APP_ENGINE = "klein")
@@ -1071,8 +1112,8 @@ GARMENT_TEXT = {
         "narrow horizontal rainbow stripes in front, and a necklace of coral, turquoise and dzi beads with a gold "
         "ghau box."),
 }
-# dress category -> garment description. The other dresses use their "phrase".
-GARMENT_OF = {"newar": "haku_patasi", "gunyu_cholo": "gunyu_cholo", "chaubandi_cholo": "gunyu_cholo", "bakkhu": "bakkhu"}
+# dress category -> garment description. The other dresses (also Chaubandi Cholo) use their own "phrase".
+GARMENT_OF = {"newar": "haku_patasi", "gunyu_cholo": "gunyu_cholo", "bakkhu": "bakkhu"}
 # A colour that the user gives to a garment. (the words in the prompt, the parts in the description)
 _MAIN_PARTS = {"haku_patasi": ("sari",), "gunyu_cholo": ("skirt", "blouse"), "bakkhu": ("robe",)}
 _PART_WORDS = [(r"gunyu cholo|dress|clothes|outfit|costume", None),            # None: the main parts of the dress
@@ -1084,25 +1125,31 @@ _COLOUR = (rf"(?:(?:{_SHADE}) )?(?:red|maroon|crimson|pink|magenta|purple|violet
            rf"mustard|orange|golden|gold|silver|brown|cream|white|black|gr[ea]y)")
 _CLOTH_WORDS = ("silk|velvet|cotton|wool|woollen|brocade|woven|printed|patterned|floral|traditional|nepali|newari?|himalayan|"
                 "beautiful|long|new|old|colou?r|colou?red")
+_GARMENT_WORDS = "|".join(w for w, _ in _PART_WORDS) + "|daura suruwal|dhaka topi|dhaka cholo|topi|ghalek|majetro|mekhli|tapalan"
+_ROMAN_COLOURS = "rato|raato|kalo|kaalo|seto|hariyo|nilo|pahelo|pahenlo|gulabi|sunaulo"
 
 
 def garment_colours(prompt, garment):
-    """{part of the garment description: colour} for each colour that stands directly before a garment word."""
-    out = {}
+    """{part of the garment description: colour} for each colour that stands directly before a garment word.
+    The colour of one part ("a white blouse") wins over the colour of the whole dress ("a blue gunyu cholo")."""
+    whole, single = {}, {}
     for words, parts in _PART_WORDS:
         for m in re.finditer(rf"\b({_COLOUR}(?:(?: and |, | )(?:{_COLOUR}))?)(?![\w-])(?: (?:{_CLOTH_WORDS}))* (?:{words})\b",
                              prompt, re.I):
             if words.startswith("gunyu|") and re.match(r" cholo", prompt[m.end():], re.I):
                 continue                                         # "gunyu cholo" is the whole dress
             for part in parts or _MAIN_PARTS[garment]:
-                out.setdefault(part, m[1].lower())
-    return out
+                (single if parts else whole).setdefault(part, " ".join(m[1].lower().split()))
+    return {**whole, **single}
 
 
 def recolour(text, part, colour):
     """Give `colour` to each mention of the word `part` that has a colour. A clause is the text between two commas or
-    full stops. The colour before the word counts; for the first mention, also the colour after it ("robe of dark silk")."""
+    full stops. The colour before the word counts; for the first mention, also the colour after it ("robe of dark silk").
+    A colour that the text already has stays as it is ("red" for "bright red", but not "dark red" for "red")."""
     clauses, first, done = re.split(r"([,.;:])", text), None, False
+    wanted = re.findall(rf"\b{_COLOUR}\b", colour)
+    known = all(re.search(rf"\b{w}\b", text) for w in wanted)
     for n, c in enumerate(clauses):
         at = re.search(rf"\b{part}\b", c)
         if not at:
@@ -1112,7 +1159,8 @@ def recolour(text, part, colour):
         first = n if first is None else first
         if old:
             done = True
-            if old[0].group() not in colour and colour not in old[0].group():      # the same colour: keep the tested text
+            now = old[0].group()
+            if now != colour and not (known and re.sub(rf"^(?:{_SHADE}) ", "", now) in wanted):   # else: the tested text
                 clauses[n] = c[:old[0].start()] + colour + c[old[0].end():]
     if first is not None and not done:
         clauses[first] = re.sub(rf"\b{part}\b", f"{colour} {part}", clauses[first], count=1)
@@ -1121,8 +1169,7 @@ def recolour(text, part, colour):
 
 def klein_category(text):
     """detect_category, but a chuba is a bakkhu also when the prompt says Sherpa."""
-    cat = detect_category(text)
-    return "bakkhu" if cat == "sherpa" and "chuba" in canonical_names(text).lower() else cat
+    return next(iter(dress_categories(text, klein=True)), None)
 
 
 def klein_prompt(prompt_en, category, phrase=""):

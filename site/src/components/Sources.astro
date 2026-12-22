@@ -1,0 +1,71 @@
+---
+import { links } from '../data/links';
+import '../styles/reading.css';
+
+const resources = [
+  { label: 'Project code', url: links.repo },
+  { label: 'v2 weights', url: links.weights },
+  { label: 'Results and ratings', url: links.results },
+  { label: 'Colab notebook', url: links.colab },
+  { label: 'Kaggle set', url: links.kaggle },
+  { label: 'Public dataset', url: links.dataset },
+  { label: 'New model', url: links.model },
+];
+
+const commons = 'https://commons.wikimedia.org/wiki/File:';
+const references = [
+  { title: 'Haku patasi.jpg', file: 'Haku_patasi.jpg', licence: 'CC BY-SA 3.0' },
+  { title: 'Haku Patasi 01', file: 'Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_01.jpg', licence: 'CC BY-SA 4.0' },
+  { title: 'Haku Patasi 02', file: 'Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_02.jpg', licence: 'CC BY-SA 4.0' },
+];
+---
+
+<section id="sources" class="reading-section sources-section" aria-labelledby="sources-title">
+  <div class="wrap reading-column">
+    <h2 id="sources-title">Sources</h2>
+    <div class="source-entry">
+      <h3>Open the project</h3>
+      <ul class="source-index">
+        {resources.map(item => (
+          <li>{item.url ? <a href={item.url}>{item.label}</a> :
+            <span class="source-pending">{item.label} <small>In preparation</small></span>}</li>
+        ))}
+      </ul>
+    </div>
+    <div class="source-entry">
+      <h3>Communities</h3>
+      <p>These clothes belong to Newar, Magar, Gurung, Sherpa, Tamang, Hyolmo and other communities in Nepal. The people who make and wear them keep the knowledge of how to fold a wrap, tie a cholo and wear its ornaments. The review reported here reflects one Nepali reader’s observations.</p>
+    </div>
+    <div class="source-entry">
+      <h3>Photo sources and rights</h3>
+      <div class="source-copy">
+        <p>The Kaggle set contains 858 photos with 24 dress and ornament labels. Its page lists the MIT licence. Many files name photosnepal.com in their metadata. The photographers’ rights remain unclear.</p>
+        <a href={links.kaggle}>Nepali Cultural Dress and Ornaments on Kaggle</a>
+        <p>The raters used the following Wikimedia Commons photos as references. Each file page credits its photographer. For Commons downloads, the notebook records the author and licence in <code>dataset/sources.csv</code>.</p>
+        <ul class="commons-list">
+          {references.map(ref => (
+            <li><a href={`${commons}${ref.file}`}>{ref.title}</a><span class="small">{ref.licence}</span></li>
+          ))}
+        </ul>
+        <p>If you hold the rights to a photo, you can ask the project to remove it. Include the photo or contact sheet link so the author can find it.</p>
+        <a href={links.issues}>Request removal through a project issue</a>
+      </div>
+    </div>
+    <div class="source-entry">
+      <h3>How the art was made</h3>
+      <div class="source-copy">
+        <p>FLUX.2 klein 4B, an open image model, painted the landscapes from the project’s own prompts. The landscapes contain no people.</p>
+        <p>Code gives the scenes their depth and draws the objects in 3D. The dress models were made in Blender for this site. They are studies of garment shapes and layers. They do not provide patterns for tailoring.</p>
+      </div>
+    </div>
+    <div class="source-entry">
+      <h3>Licences</h3>
+      <dl class="licence-list">
+        <dt>Code</dt><dd><a href={`${links.repo}/blob/main/LICENSE`}>MIT licence</a></dd>
+        <dt>v1 and v2 weights</dt><dd><a href={`${links.repo}/blob/main/LICENSE-MODEL`}>CreativeML Open RAIL-M</a></dd>
+        <dt>NLLB-200 translation model</dt><dd><a href="https://huggingface.co/facebook/nllb-200-distilled-600M">CC BY-NC 4.0, non-commercial use only</a></dd>
+        <dt>Site fonts</dt><dd>SIL Open Font License (OFL)</dd>
+      </dl>
+    </div>
+  </div>
+</section>

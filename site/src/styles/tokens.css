@@ -1,0 +1,49 @@
+@font-face { font-family: Newsreader; src: url('../assets/fonts/newsreader.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: Newsreader; src: url('../assets/fonts/newsreader-italic.woff2') format('woff2'); font-weight: 200 800; font-style: italic; font-display: swap; }
+@font-face { font-family: Manrope; src: url('../assets/fonts/manrope.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Tiro Devanagari'; src: url('../assets/fonts/tiro-devanagari.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0900-097F, U+200C-200D, U+25CC; }
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f7f3ea, #151c24);
+  --paper-2: light-dark(#efe8d9, #1b242e);
+  --card: light-dark(#fffdf7, #1c2630);
+  --ink: light-dark(#1d2b30, #f1eee6);
+  --body: light-dark(#33403f, #dcdfdd);
+  --muted: light-dark(#5a625d, #aeb8bb);
+  --border: light-dark(#d5cbb6, #3a4753);
+  --rule: light-dark(#b9ab8e, #55636e);
+  --brick: light-dark(#9c2f24, #ef9a86);
+  --pine: light-dark(#2c5148, #9ccbb9);
+  --brass: light-dark(#835a15, #e2b668);
+  --link: light-dark(#8a2a20, #f0b8a0);
+  --button: light-dark(#7e241b, #f0dcb4);
+  --button-hover: light-dark(#9c2f24, #fff0cf);
+  --on-button: light-dark(#fffaf0, #231a12);
+  --focus: light-dark(#1d6169, #9fd4e2);
+  --night: #151c24;
+  --shadow: 0 10px 34px light-dark(rgb(40 30 14 / .16), rgb(0 0 0 / .42));
+
+  --display: Newsreader, 'Tiro Devanagari', Georgia, serif;
+  --font: Manrope, 'Tiro Devanagari', system-ui, sans-serif;
+  --deva: 'Tiro Devanagari', Newsreader, serif;
+  --mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  --hero: clamp(2.9rem, 1.6rem + 5.6vw, 6.4rem);
+  --h1: clamp(2.5rem, 1.5rem + 3.8vw, 4.6rem);
+  --h2: clamp(1.9rem, 1.4rem + 1.9vw, 2.9rem);
+  --h3: 1.35rem;
+  --lead: clamp(1.125rem, 1.04rem + .4vw, 1.35rem);
+  --small: .875rem;
+  --micro: .75rem;
+
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --gutter: 20px;
+  --wide: 1180px;
+  --prose: 40rem;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --header: 60px;
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+@media (min-width: 720px) { :root { --gutter: 40px; } }

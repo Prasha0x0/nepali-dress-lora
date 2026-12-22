@@ -1,0 +1,25 @@
+---
+import Mark from './Mark.astro';
+import { nav } from '../data/links';
+interface Props { route: string }
+const { route } = Astro.props;
+---
+<header class="site-head">
+  <a class="brand" href="/"><Mark /><span>Nepali dress</span> <span lang="ne">नेपाली पोशाक</span></a>
+  <nav id="site-nav" aria-label="Site">
+    <ul>{nav.map((n) => <li><a href={n.href} aria-current={n.href === route ? 'page' : undefined}>{n.label}</a></li>)}</ul>
+  </nav>
+  <div class="head-tools">
+    {route === '/' && (
+      <button class="icon-btn" type="button" id="still-toggle" aria-pressed="false" aria-label="Pause motion">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="i-pause" d="M7 4.5v11M13 4.5v11" /><path class="i-play" d="M6.5 4.5l9 5.5-9 5.5z" stroke-linejoin="round" /></svg>
+      </button>
+    )}
+    <button class="icon-btn" type="button" id="theme-toggle" aria-label="Use the dark theme">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.4" /><path d="M10 3.6a6.4 6.4 0 0 1 0 12.8z" fill="currentColor" stroke="none" /></svg>
+    </button>
+    <button class="icon-btn menu-btn" type="button" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
+    </button>
+  </div>
+</header>

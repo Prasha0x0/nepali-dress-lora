@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import Border from '../components/Border.astro';
+import Gallery from '../components/Gallery.astro';
+import Noise from '../components/Noise.astro';
+import PaperTeaser from '../components/PaperTeaser.astro';
+import PathRule from '../components/PathRule.astro';
+import Poster from '../components/Poster.astro';
+import Results from '../components/Results.astro';
+import Sources from '../components/Sources.astro';
+import Stage from '../components/Stage.astro';
+import '../styles/journey.css';
+
+const stops = [
+  { id: 'start', label: 'Noise' },
+  { id: 'haku-patasi', label: 'Haku Patasi' },
+  { id: 'gunyu-cholo', label: 'Gunyu Cholo' },
+  { id: 'bakkhu', label: 'Bakkhu' },
+  { id: 'noise', label: 'From noise to cloth' },
+  { id: 'paper', label: 'The paper' },
+  { id: 'results', label: 'Results' },
+  { id: 'sources', label: 'Sources' },
+];
+---
+<Base
+  title="Nepali dress, drawn from noise"
+  description="Walk a painted mountain path with three traditional dresses of Nepal, look at each layer and ornament in 3D, and see how a diffusion model makes them from noise."
+  route="/"
+>
+  <div id="world" class="world" aria-hidden="true"></div>
+  <PathRule stops={stops} />
+
+  <div class="journey">
+    <section class="act act-opening" id="start" data-act="opening" aria-labelledby="site-title">
+      <div class="pin" data-pin>
+        <Poster place="courtyard" eager />
+        <div class="opening-text" data-opening-text>
+          <h1 id="site-title">Nepali dress, drawn from noise</h1>
+          <p>Three dresses from the valley, the hills and the high country. A diffusion model learns to draw them.</p>
+          <div class="opening-links">
+            <a class="btn" href="#haku-patasi">Walk the path</a>
+            <a class="btn quiet on-dark" href="/paper/">Read the paper</a>
+          </div>
+        </div>
+        <div class="former js-only" data-former hidden>
+          <label for="former-range">From noise to dress</label>
+          <input id="former-range" type="range" min="0" max="100" value="0" />
+          <button class="btn quiet on-dark tiny" type="button" id="former-replay">Play it again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="act act-stage" id="haku-patasi" data-act="haku" aria-label="Haku Patasi">
+      <Poster place="courtyard" dress="haku-patasi" />
+      <Stage id="haku-patasi" index="I" />
+    </section>
+
+    <section class="act act-walk" data-act="walk1" aria-label="The path to the hills">
+      <div class="pin" data-pin>
+        <Poster place="trail" />
+        <p class="walk-line">The path climbs out of the valley. The cloth changes with the height, the work and the weather.</p>
+      </div>
+    </section>
+
+    <section class="act act-stage act-form" id="gunyu-cholo" data-act="gunyu" aria-label="Gunyu Cholo">
+      <Poster place="terraces" dress="gunyu-cholo" />
+      <Stage id="gunyu-cholo" index="II" />
+    </section>
+
+    <section class="act act-walk" data-act="walk2" aria-label="The path to the high country">
+      <div class="pin" data-pin>
+        <Poster place="pass" />
+        <p class="walk-line">Above the last terraces the air is thin and cold. A robe that wraps and ties keeps the warmth in.</p>
+      </div>
+    </section>
+
+    <section class="act act-stage act-form" id="bakkhu" data-act="bakkhu" aria-label="Bakkhu">
+      <Poster place="highland" dress="bakkhu" />
+      <Stage id="bakkhu" index="III" />
+    </section>
+  </div>
+
+  <div class="sheet" id="sheet">
+    <Border pattern="haku" />
+    <Noise />
+    <Border pattern="dhaka" />
+    <PaperTeaser />
+    <Border pattern="gunyu" />
+    <Results />
+    <Gallery />
+    <Border pattern="bakkhu" />
+    <Sources />
+  </div>
+  <script>import '../scripts/journey';</script>
+</Base>

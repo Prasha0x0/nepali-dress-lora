@@ -1,0 +1,25 @@
+---
+import { benchmark, prompts, v2 } from "../../data/results";
+const [low, high] = v2.scale;
+const x = (score: number) => 155 + 150 * (score - low) / (high - low);
+---
+<figure class="paper-plate">
+  <div class="paper-panels">
+    {benchmark.rows.map(b => <svg class="paper-chart" viewBox="0 0 324 229" role="img" aria-labelledby={`bench-${b.id} desc-${b.id}`}>
+      <title id={`bench-${b.id}`}>{b.setup} scores by prompt</title>
+      <desc id={`desc-${b.id}`}>Dots show prompt means on the full rating scale. The vertical line marks the overall mean of {b.score.toFixed(2)}.</desc>
+      <text x="6" y="18" class="chart-heading">{b.setup}</text>
+      <text x="6" y="39">Mean {b.score.toFixed(2)}</text>
+      {Array.from({ length: high - low + 1 }, (_, i) => i + low).map(t => <g>
+        <text x={x(t)} y="39" text-anchor="middle">{t}</text>
+        <line class="chart-grid" x1={x(t)} x2={x(t)} y1="47" y2="223" />
+      </g>)}
+      <line class="chart-mean" x1={x(b.score)} x2={x(b.score)} y1="47" y2="223" />
+      {prompts.rows.map((p, i) => <g transform={`translate(0 ${65 + 25 * i})`}>
+        <text x="6" y="0">{p.prompt}</text>
+        <circle class="chart-dot" cx={x(p[b.id])} cy="-5" r="4.5" />
+      </g>)}
+    </svg>)}
+  </div>
+  <figcaption>Each dot averages the ratings for one prompt. The vertical dashed line is the setup mean. The first two prompts both ask for Haku Patasi.</figcaption>
+</figure>

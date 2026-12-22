@@ -1,0 +1,131 @@
+.study-paper {
+  max-width: 82rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 4rem);
+  color: var(--ink, #142f36);
+  line-height: 1.65;
+  font-family: Manrope, system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.study-paper *, .study-paper *::before, .study-paper *::after { box-sizing: border-box; }
+.study-paper :is(h1, h2, h3, caption) {
+  font-family: Newsreader, Georgia, serif;
+  line-height: 1.17;
+  text-wrap: balance;
+}
+.paper-head {
+  max-width: 68ch;
+  margin: 2rem auto 3rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--border, #bfb7a5);
+}
+.paper-head h1 { font-size: clamp(2.15rem, 5vw, 4.15rem); margin: 0; }
+.paper-byline, .paper-links { display: flex; gap: .4rem 1.3rem; flex-wrap: wrap; }
+.study-paper a { color: var(--pine, #2c5148); text-underline-offset: .18em; }
+.study-paper a:hover { color: var(--brick, #9c2f24); }
+.study-paper :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.paper-layout { max-width: 68ch; margin-inline: auto; }
+.paper-reading { min-width: 0; }
+.paper-reading section { scroll-margin-top: 5rem; }
+.paper-reading h2 { margin: 2.6rem 0 .8rem; font-size: clamp(1.7rem, 3vw, 2.35rem); }
+.paper-reading h3 { margin: 1.8rem 0 .5rem; font-size: 1.42rem; }
+.paper-reading p { margin: .8rem 0 1rem; }
+.study-paper [lang="ne"] { font-family: "Tiro Devanagari Hindi", serif; }
+.paper-toc { padding-block: .7rem; border-block: 1px solid var(--border, #bfb7a5); }
+.paper-toc ol { padding: 0; list-style: none; columns: 2 10rem; }
+.paper-toc li { break-inside: avoid; margin-bottom: .35em; line-height: 1.45; }
+.paper-toc a { font-size: .93rem; }
+.paper-note {
+  margin: 1.3rem 0;
+  padding: .65rem 1rem;
+  border-inline-start: 3px solid var(--brass, #c8963e);
+  color: var(--muted, #495657);
+  font-size: .95rem;
+}
+.paper-plate {
+  margin: 1.6rem 0;
+  padding: .9rem clamp(.3rem, 1vw, 1rem);
+  background: var(--card, #f4efe4);
+  border-block: 1px solid var(--border, #bfb7a5);
+}
+.paper-plate figcaption {
+  margin: .85rem .4rem 0;
+  font-size: .94rem;
+  line-height: 1.5;
+  color: var(--muted, #495657);
+}
+.paper-photo img { display: block; width: 100%; height: auto; }
+.paper-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .85rem; }
+.paper-chart { width: 100%; max-width: 26rem; height: auto; display: block; margin-inline: auto; }
+.paper-chart text { font: 15px Manrope, system-ui, sans-serif; fill: var(--ink, #142f36); }
+.paper-chart .chart-heading { font-weight: 700; }
+.chart-grid { stroke: var(--border, #bfb7a5); }
+.chart-dot { fill: var(--brick, #9c2f24); }
+.chart-open { fill: var(--card, #f4efe4); stroke: var(--pine, #2c5148); stroke-width: 2; }
+.chart-link, .chart-mean { stroke: var(--pine, #2c5148); stroke-width: 2; }
+.chart-mean { stroke-dasharray: 4 3; }
+.chart-bar { fill: var(--pine, #2c5148); }
+.chart-label { paint-order: stroke; stroke: var(--card, #f4efe4); stroke-width: 4; }
+.method-path { fill: none; stroke: var(--pine, #2c5148); stroke-width: 2; }
+.method-box { fill: var(--card, #f4efe4); stroke: var(--border, #bfb7a5); }
+.paper-reading table { width: 100%; border-collapse: collapse; font-size: .93rem; margin: 1.7rem 0; }
+.paper-reading caption { text-align: left; font-size: 1.16rem; padding-block-end: .55rem; }
+.paper-reading :is(td, th) { text-align: right; padding: .45rem; border-bottom: 1px solid var(--border, #bfb7a5); }
+.paper-reading th:first-child { text-align: left; }
+.paper-reading thead { color: var(--pine, #2c5148); }
+.paper-reading pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card, #f4efe4); padding: 1rem; }
+.paper-refs { padding-inline-start: 1.8rem; }
+.paper-refs li { padding-inline-start: .25rem; margin-block: .55rem; overflow-wrap: anywhere; }
+.study-paper button {
+  background: var(--card, #f4efe4);
+  color: inherit;
+  border: 1px solid var(--border, #bfb7a5);
+  padding: .6rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.paper-copy-status { margin-inline-start: .4rem; }
+@media (min-width: 64rem) {
+  .paper-layout { display: grid; grid-template-columns: 13rem minmax(0, 68ch); gap: 3rem; max-width: none; justify-content: center; }
+  .paper-toc { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 6rem); overflow: auto; }
+  .paper-toc ol { columns: auto; }
+  .paper-head { position: relative; left: 8rem; }
+  .paper-note { margin-inline-start: 12%; }
+}
+@media screen and (max-width: 42rem) {
+  .paper-reading table, .paper-reading caption, .paper-reading tbody, .paper-reading tfoot { display: block; }
+  .paper-reading thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .paper-reading tbody tr, .paper-reading tfoot tr { display: block; padding: .5rem 0; border-top: 1px solid var(--border, #bfb7a5); }
+  .paper-reading th[scope="row"] { display: block; color: var(--pine, #2c5148); }
+  .paper-reading :is(td, th) { border: 0; padding: .15rem .25rem; }
+  .paper-reading td { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .paper-reading td::before { content: attr(data-label); text-align: left; font-weight: 500; }
+}
+@page {
+  size: A4;
+  margin: 19mm 17mm 20mm;
+  @top-left { content: "Names and parts of Nepali dress"; font: 9pt Georgia, serif; }
+  @bottom-right { content: counter(page); font: 9pt Georgia, serif; }
+}
+@media print {
+  body { background: white !important; color: black !important; }
+  nav, body > header, body > footer, .paper-links, .paper-toc, .study-paper button, .paper-copy-status { display: none !important; }
+  .study-paper {
+    --ink: black; --muted: black; --pine: black; --brick: black; --card: white; --border: #888; --brass: #777;
+    max-width: none; margin: 0; padding: 0; font: 10.5pt/1.45 Georgia, serif; color: black;
+  }
+  .paper-head, .paper-layout { display: block; position: static; max-width: none; margin: 0; }
+  .paper-head h1 { font-size: 27pt; }
+  .paper-reading h2 { margin-top: 16pt; font-size: 18pt; }
+  .paper-reading h3 { font-size: 13pt; }
+  .study-paper :is(h1,h2,h3,caption) { break-after: avoid; }
+  .paper-reading p { orphans: 3; widows: 3; }
+  .paper-reading table { font-size: 9pt; }
+  .paper-reading thead { display: table-header-group; }
+  .paper-reading :is(figure,tr,pre,aside) { break-inside: avoid; }
+  .paper-chart { max-width: 86mm; }
+  .paper-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paper-reading a { color: black; }
+  .paper-note { margin-inline: 0; }
+  .paper-plate { padding-block: 5pt; }
+}

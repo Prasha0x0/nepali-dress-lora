@@ -1,0 +1,22 @@
+---
+import { dresses, v2 } from "../../data/results";
+const [low, high] = v2.scale;
+const x = (score: number) => 16 + 292 * (score - low) / (high - low);
+---
+<figure class="paper-plate">
+  <svg class="paper-chart" viewBox="0 0 324 300" role="img" aria-labelledby="score-title score-desc">
+    <title id="score-title">Change in blind score by dress</title>
+    <desc id="score-desc">Each line joins the v1 mean, an open circle, to the v2 mean, a filled circle. Daura Suruwal is the only mean that falls. Exact values follow in the table.</desc>
+    {Array.from({ length: high - low + 1 }, (_, i) => i + low).map(t => <g>
+      <line class="chart-grid" x1={x(t)} x2={x(t)} y1="23" y2="296" />
+      <text x={x(t)} y="16" text-anchor="middle">{t}</text>
+    </g>)}
+    {dresses.rows.map((d, i) => <g transform={`translate(0 ${44 + 46 * i})`}>
+      <text x="8" y="0" class="chart-label">{d.dress}</text>
+      <line class="chart-link" x1={x(d.v1)} x2={x(d.v2)} y1="16" y2="16" />
+      <circle class="chart-open" cx={x(d.v1)} cy="16" r="5" />
+      <circle class="chart-dot" cx={x(d.v2)} cy="16" r="5" />
+    </g>)}
+  </svg>
+  <figcaption>Blind dress scores on the full rating scale. Read from the open circle (v1) to the solid circle (v2).</figcaption>
+</figure>

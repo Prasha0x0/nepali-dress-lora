@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/reading.css';
+---
+
+<Base title="This path ends here." description="Return to the Nepali dress project or read the research paper." route="/404" noindex={true}>
+  <main id="main" class="wrap trail-end">
+    <svg viewBox="0 0 440 135" aria-hidden="true" focusable="false">
+      <g class="trail-contours">
+        <path d="M5 88C55 86 65 38 119 34S201 66 237 51 282 21 313 26" />
+        <path d="M4 98C65 95 71 48 122 44S199 78 241 60 282 35 307 37" />
+        <path d="M8 111C71 105 82 59 128 56S198 90 246 72 284 46 299 48" />
+        <path d="M47 120C82 111 100 81 130 76S191 106 228 96" />
+      </g>
+      <g class="trail-stitches">
+        <path stroke-dasharray="5 3" d="M9 118C68 117 88 66 130 66S198 99 247 81 289 57 310 59" />
+        <path d="M310 59C326 56 328 41 339 45S340 65 357 59 377 42 393 47" />
+        <path d="M310 59C331 57 335 74 350 71S371 56 381 66 394 77 405 70" />
+        <path d="M310 59C328 62 335 87 351 86S373 75 382 93" />
+      </g>
+    </svg>
+    <p class="eyebrow">404</p>
+    <h1>This path ends here.</h1>
+    <p class="lead">We couldn’t find a page at this address.</p>
+    <div class="reading-actions">
+      <a class="btn" href="/">Back to the journey</a>
+      <a class="btn quiet" href="/paper/">Read the paper</a>
+    </div>
+  </main>
+</Base>

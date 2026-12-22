@@ -1,0 +1,30 @@
+---
+import { training } from "../../data/results";
+---
+<figure class="paper-plate">
+  <svg class="paper-chart" viewBox="0 0 324 362" role="img" aria-labelledby="method-title method-desc">
+    <title id="method-title">From a dress name to an image</title>
+    <desc id="method-desc">Nepali passes through translation with a dress glossary. English enters directly. The app adds the selected or detected category description. A new adapter changes the text representation. A continued UNet adapter guides denoising.</desc>
+    <defs><marker id="paper-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="chart-bar" d="M0 0L8 4L0 8Z"/></marker></defs>
+    <g class="method-path" marker-end="url(#paper-arrow)">
+      <path d="M83 38V56"/><path d="M83 104V127"/><path d="M242 38V127"/>
+      <path d="M162 173V195"/><path d="M162 245V264"/><path d="M162 315V333"/>
+    </g>
+    <g class="method-box">
+      <rect x="5" y="8" width="155" height="30"/><rect x="168" y="8" width="151" height="30"/>
+      <rect x="5" y="58" width="155" height="46"/>
+      <rect x="5" y="129" width="314" height="44"/>
+      <rect x="5" y="197" width="314" height="48"/>
+      <rect x="5" y="266" width="314" height="49"/>
+    </g>
+    <g text-anchor="middle">
+      <text x="83" y="29">Nepali prompt</text><text x="242" y="29">English prompt</text>
+      <text x="83" y="78">NLLB translation</text><text x="83" y="96">with dress glossary</text>
+      <text x="162" y="148">English prompt + dress description</text><text x="162" y="166">Category selected or name detected</text>
+      <text x="162" y="217" class="chart-heading">CLIP text encoder</text><text x="162" y="237">New rank-{training.encoderRank} adapter learns dress names</text>
+      <text x="162" y="286" class="chart-heading">UNet denoiser</text><text x="162" y="307">Rank-{training.unetRank} adapter continues from v1</text>
+      <text x="162" y="353">Decode the image</text>
+    </g>
+  </svg>
+  <figcaption>The completed v2 model has adapters in the text encoder and the denoiser. Fast mode loads an additional Hyper-SD adapter for shorter sampling.</figcaption>
+</figure>

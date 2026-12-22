@@ -1,0 +1,39 @@
+.woven-border {
+  display: block;
+  width: 100%;
+  height: 24px;
+  overflow: hidden;
+  color-scheme: light dark;
+  --warp-ink: light-dark(#221f21, #191c22);
+  --warp-brick: light-dark(#a62830, #ad3940);
+  --warp-snow: light-dark(#f4ecda, #d9d6c8);
+  --warp-gold: light-dark(#edb637, #d9a53e);
+  --warp-orange: light-dark(#d87336, #c98049);
+  --warp-pine: light-dark(#386453, #50786a);
+  --warp-indigo: light-dark(#334774, #475a80);
+  --warp-rose: light-dark(#b34569, #ad6178);
+  --warp-aqua: light-dark(#4e9191, #659494);
+}
+
+:is([data-theme="dark"], .dark) .woven-border { color-scheme: dark; }
+:is([data-theme="light"], .light) .woven-border { color-scheme: light; }
+
+.woven-ink { fill: var(--warp-ink); }
+.woven-brick { fill: var(--warp-brick); }
+.woven-snow { fill: var(--warp-snow); }
+.woven-gold { fill: var(--warp-gold); }
+.woven-orange { fill: var(--warp-orange); }
+.woven-pine { fill: var(--warp-pine); }
+.woven-indigo { fill: var(--warp-indigo); }
+.woven-rose { fill: var(--warp-rose); }
+.woven-aqua { fill: var(--warp-aqua); }
+.woven-seam { fill: #161820; opacity: 0.32; }
+
+.woven-shadow,
+.woven-glint {
+  fill: none;
+  stroke-width: 0.65;
+}
+
+.woven-shadow { stroke: #18151b; opacity: 0.42; }
+.woven-glint { stroke: #ffefd1; opacity: 0.38; }

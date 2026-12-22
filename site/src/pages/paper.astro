@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import Body from "../components/paper/Body.astro";
+import { paper } from "../data/results";
+import "../styles/paper.css";
+---
+<Base title={paper.title} description={paper.description} route="/paper">
+  <article class="study-paper" aria-labelledby="paper-title">
+    <header class="paper-head">
+      <h1 id="paper-title">{paper.title}</h1>
+      <p class="paper-byline"><span>{paper.author}</span><time datetime={paper.month}>{paper.date}</time></p>
+      <div class="paper-links"><a href={paper.pdf}>Download PDF</a><a href={paper.repo}>Code and study records</a></div>
+    </header>
+    <Body />
+  </article>
+</Base>

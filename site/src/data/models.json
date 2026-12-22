@@ -1,0 +1,2153 @@
+{
+ "version": 1,
+ "units": "m",
+ "up": "+Y",
+ "front": "+Z",
+ "compression": "EXT_meshopt_compression, KHR_mesh_quantization",
+ "textures": "WebP",
+ "models": [
+  {
+   "id": "haku-patasi",
+   "name_en": "Haku Patasi",
+   "name_ne": "हाकु पटासी",
+   "name_roman": "Haku Patasi",
+   "community": "Newar women of the Kathmandu Valley",
+   "height": 1.661,
+   "bounds": {
+    "min": [
+     -0.2468,
+     0,
+     -0.1398
+    ],
+    "max": [
+     0.2472,
+     1.6612,
+     0.3355
+    ]
+   },
+   "orbit": {
+    "target": [
+     0,
+     0.831,
+     0
+    ],
+    "distance": 3.4,
+    "azimuth": -0.32,
+    "polar": 1.47,
+    "minDistance": 0.55,
+    "maxDistance": 4.8,
+    "fov": 32
+   },
+   "pointsCount": 60000,
+   "pointsBounds": {
+    "min": [
+     -0.24617,
+     0,
+     -0.13904
+    ],
+    "max": [
+     0.24679,
+     1.66099,
+     0.33519
+    ]
+   },
+   "pointsParts": [
+    "mannequin",
+    "hair",
+    "blouse",
+    "patasi_pleats",
+    "patasi_wrap",
+    "jani",
+    "ga",
+    "coral_string",
+    "tayo",
+    "sikha",
+    "earrings",
+    "lunswan",
+    "hair_flowers",
+    "tika",
+    "bangles",
+    "kalli",
+    "slippers"
+   ],
+   "glb": "haku-patasi.glb",
+   "lite": "haku-patasi-lite.glb",
+   "points": "haku-patasi-points.bin",
+   "files": {
+    "desktop": {
+     "file": "haku-patasi.glb",
+     "bytes": 3837620,
+     "triangles": 278467,
+     "validator": {
+      "errors": 0,
+      "warnings": 17
+     }
+    },
+    "lite": {
+     "file": "haku-patasi-lite.glb",
+     "bytes": 753828,
+     "triangles": 79113,
+     "validator": {
+      "errors": 0,
+      "warnings": 9
+     }
+    },
+    "points": {
+     "bytes": 720000,
+     "stride": 12
+    }
+   },
+   "posters": [],
+   "parts": [
+    {
+     "id": "mannequin",
+     "node": "mannequin",
+     "kind": "figure",
+     "en": "Display figure",
+     "ne": null,
+     "roman": "",
+     "sentence": "A plain sculpted figure that carries the dress.",
+     "hotspot": [
+      -0.0012,
+      1.4525,
+      0.1082
+     ],
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.2411,
+       0.0121,
+       -0.1165
+      ],
+      "max": [
+       0.242,
+       1.6574,
+       0.3355
+      ]
+     }
+    },
+    {
+     "id": "hair",
+     "node": "hair",
+     "kind": "figure",
+     "en": "Hair",
+     "ne": null,
+     "roman": "",
+     "sentence": "The hair is parted in the middle and tied in a round bun.",
+     "hotspot": [
+      -0.0554,
+      1.6217,
+      0.0949
+     ],
+     "explode": [
+      0,
+      0.22,
+      -0.1
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.0845,
+       1.4954,
+       -0.1144
+      ],
+      "max": [
+       0.0795,
+       1.6612,
+       0.1194
+      ]
+     }
+    },
+    {
+     "id": "blouse",
+     "node": "blouse",
+     "kind": "garment",
+     "en": "Woven blouse",
+     "ne": null,
+     "roman": "misa lan",
+     "sentence": "A fitted blouse of black Newar cotton with woven rows of white, red and orange dashes.",
+     "hotspot": [
+      -0.188,
+      1.2001,
+      0.0215
+     ],
+     "explode": [
+      0,
+      0.1,
+      0
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.2468,
+       0.911,
+       -0.0802
+      ],
+      "max": [
+       0.2472,
+       1.5228,
+       0.1515
+      ]
+     }
+    },
+    {
+     "id": "patasi_pleats",
+     "node": "patasi_pleats",
+     "kind": "garment",
+     "en": "Pleated skirt of the patasi",
+     "ne": "हाकु पटासी",
+     "roman": "haku patasi",
+     "sentence": "The black handwoven cloth falls in narrow pleats to the calf and ends in a crimson border.",
+     "hotspot": [
+      -0.0523,
+      0.3553,
+      0.1711
+     ],
+     "explode": [
+      0,
+      -0.34,
+      0.02
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1982,
+       0.2523,
+       -0.1398
+      ],
+      "max": [
+       0.2018,
+       1.026,
+       0.1777
+      ]
+     }
+    },
+    {
+     "id": "patasi_wrap",
+     "node": "patasi_wrap",
+     "kind": "garment",
+     "en": "Upper turn of the patasi",
+     "ne": "हाकु पटासी",
+     "roman": "haku patasi",
+     "sentence": "The same cloth goes around the hips again, so that a second crimson border crosses the thighs.",
+     "hotspot": [
+      -0.0718,
+      0.6202,
+      0.1587
+     ],
+     "explode": [
+      0,
+      -0.12,
+      0.06
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1969,
+       0.5628,
+       -0.1235
+      ],
+      "max": [
+       0.1962,
+       1.031,
+       0.2012
+      ]
+     }
+    },
+    {
+     "id": "jani",
+     "node": "jani",
+     "kind": "garment",
+     "en": "Waist cloth",
+     "ne": null,
+     "roman": "jani",
+     "sentence": "A long white cotton cloth is wound around the waist to hold the skirt and to support the back at work.",
+     "hotspot": [
+      -0.048,
+      0.9879,
+      0.1694
+     ],
+     "explode": [
+      0,
+      0.02,
+      0.1
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1818,
+       0.9443,
+       -0.0973
+      ],
+      "max": [
+       0.182,
+       1.1577,
+       0.1686
+      ]
+     }
+    },
+    {
+     "id": "ga",
+     "node": "ga",
+     "kind": "garment",
+     "en": "Shawl",
+     "ne": null,
+     "roman": "ga",
+     "sentence": "A white cotton shawl with red edges crosses the chest and goes over the left shoulder.",
+     "hotspot": [
+      0.03,
+      1.2192,
+      0.1521
+     ],
+     "explode": [
+      0.16,
+      0.16,
+      0.16
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1641,
+       0.7978,
+       -0.1384
+      ],
+      "max": [
+       0.2178,
+       1.4202,
+       0.1687
+      ]
+     }
+    },
+    {
+     "id": "coral_string",
+     "node": "coral_string",
+     "kind": "ornament",
+     "en": "Coral bead string",
+     "ne": null,
+     "roman": "",
+     "sentence": "Red barrel beads with small gold spacers carry the pendant.",
+     "hotspot": [
+      -0.0043,
+      1.368,
+      0.0743
+     ],
+     "explode": [
+      0,
+      0.12,
+      0.34
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.066,
+       1.335,
+       -0.035
+      ],
+      "max": [
+       0.105,
+       1.4524,
+       0.0936
+      ]
+     }
+    },
+    {
+     "id": "tayo",
+     "node": "tayo",
+     "kind": "ornament",
+     "en": "Tayo pendant",
+     "ne": null,
+     "roman": "tayo",
+     "sentence": "The large gold pendant of Newar women: a pointed spindle below a fan with coral beads.",
+     "hotspot": [
+      0.0586,
+      1.281,
+      0.1217
+     ],
+     "explode": [
+      0,
+      0.02,
+      0.42
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       0.0052,
+       1.2561,
+       0.0914
+      ],
+      "max": [
+       0.0917,
+       1.3376,
+       0.1191
+      ]
+     }
+    },
+    {
+     "id": "sikha",
+     "node": "sikha",
+     "kind": "ornament",
+     "en": "Gold chain",
+     "ne": null,
+     "roman": "sikha",
+     "sentence": "A flat gold chain lies close to the neck.",
+     "hotspot": [
+      0.0129,
+      1.3689,
+      0.0818
+     ],
+     "explode": [
+      0,
+      0.2,
+      0.26
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.0599,
+       1.339,
+       -0.0288
+      ],
+      "max": [
+       0.0696,
+       1.4482,
+       0.1057
+      ]
+     }
+    },
+    {
+     "id": "earrings",
+     "node": "earrings",
+     "kind": "ornament",
+     "en": "Earrings",
+     "ne": null,
+     "roman": "",
+     "sentence": "Gold drops hang from a pearl.",
+     "hotspot": [
+      0.0797,
+      1.4685,
+      0.0678
+     ],
+     "explode": [
+      0,
+      0,
+      0.2
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.0891,
+       1.4629,
+       0.0373
+      ],
+      "max": [
+       0.0816,
+       1.5031,
+       0.0659
+      ]
+     }
+    },
+    {
+     "id": "lunswan",
+     "node": "lunswan",
+     "kind": "ornament",
+     "en": "Lunswan",
+     "ne": null,
+     "roman": "lunswan",
+     "sentence": "A round gold flower with a red stone, worn at the side of the hair.",
+     "hotspot": [
+      -0.0879,
+      1.602,
+      0.009
+     ],
+     "explode": [
+      -0.22,
+      0.14,
+      -0.02
+     ],
+     "view": {
+      "azimuth": -1.67,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.0872,
+       1.58,
+       -0.0322
+      ],
+      "max": [
+       -0.0547,
+       1.6235,
+       0.0106
+      ]
+     }
+    },
+    {
+     "id": "hair_flowers",
+     "node": "hair_flowers",
+     "kind": "ornament",
+     "en": "Hair flowers",
+     "ne": null,
+     "roman": "",
+     "sentence": "Red flowers beside the bun.",
+     "hotspot": [
+      -0.048,
+      1.5866,
+      -0.0507
+     ],
+     "explode": [
+      -0.2,
+      0.08,
+      -0.16
+     ],
+     "view": {
+      "azimuth": -2.129,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.0539,
+       1.5636,
+       -0.1126
+      ],
+      "max": [
+       -0.026,
+       1.6032,
+       -0.0467
+      ]
+     }
+    },
+    {
+     "id": "tika",
+     "node": "tika",
+     "kind": "ornament",
+     "en": "Tika",
+     "ne": null,
+     "roman": "tika",
+     "sentence": "A round red mark on the forehead.",
+     "hotspot": [
+      -0.012,
+      1.5707,
+      0.1496
+     ],
+     "explode": [
+      0,
+      0.06,
+      0.16
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       -0.0175,
+       1.5653,
+       0.1431
+      ],
+      "max": [
+       -0.0065,
+       1.5763,
+       0.1456
+      ]
+     }
+    },
+    {
+     "id": "bangles",
+     "node": "bangles",
+     "kind": "ornament",
+     "en": "Bangles",
+     "ne": "चुरा",
+     "roman": "chura",
+     "sentence": "Plain gold bangles on both wrists.",
+     "hotspot": [
+      -0.1979,
+      0.9551,
+      0.1575
+     ],
+     "explode": [
+      0,
+      -0.06,
+      0.22
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.2018,
+       0.9184,
+       0.1118
+      ],
+      "max": [
+       0.2157,
+       0.9972,
+       0.1684
+      ]
+     }
+    },
+    {
+     "id": "kalli",
+     "node": "kalli",
+     "kind": "ornament",
+     "en": "Anklets",
+     "ne": null,
+     "roman": "kalli",
+     "sentence": "Heavy ribbed silver rings above the feet.",
+     "hotspot": [
+      0.1011,
+      0.1178,
+      0.0201
+     ],
+     "explode": [
+      0,
+      0.02,
+      0.24
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.145,
+       0.1031,
+       -0.1139
+      ],
+      "max": [
+       0.1446,
+       0.1301,
+       0.0168
+      ]
+     }
+    },
+    {
+     "id": "slippers",
+     "node": "slippers",
+     "kind": "garment",
+     "en": "Slippers",
+     "ne": null,
+     "roman": "",
+     "sentence": "Red cloth slippers with a gold edge.",
+     "hotspot": [
+      0.1224,
+      0.0451,
+      0.1153
+     ],
+     "explode": [
+      0,
+      -0.16,
+      0.05
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1
+     },
+     "bounds": {
+      "min": [
+       -0.1688,
+       0,
+       -0.1193
+      ],
+      "max": [
+       0.1691,
+       0.0827,
+       0.1508
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "gunyu-cholo",
+   "name_en": "Gunyu Cholo",
+   "name_ne": "गुन्यु चोलो",
+   "name_roman": "Gunyu Cholo",
+   "community": "Women of the hills",
+   "height": 1.666,
+   "bounds": {
+    "min": [
+     -0.2424,
+     0,
+     -0.1372
+    ],
+    "max": [
+     0.2482,
+     1.6657,
+     0.3326
+    ]
+   },
+   "orbit": {
+    "target": [
+     0,
+     0.833,
+     0
+    ],
+    "distance": 3.4,
+    "azimuth": -0.32,
+    "polar": 1.47,
+    "minDistance": 0.55,
+    "maxDistance": 4.8,
+    "fov": 32
+   },
+   "pointsCount": 60000,
+   "pointsBounds": {
+    "min": [
+     -0.24145,
+     0,
+     -0.1362
+    ],
+    "max": [
+     0.24788,
+     1.66554,
+     0.33125
+    ]
+   },
+   "pointsParts": [
+    "mannequin",
+    "hair",
+    "cholo",
+    "gunyu",
+    "patuka",
+    "patuka_end",
+    "pote_yellow",
+    "pote_green",
+    "tilhari",
+    "naugedi",
+    "kantha",
+    "sirbandi",
+    "madwari",
+    "phuli",
+    "tika",
+    "hair_flowers",
+    "chura",
+    "slippers"
+   ],
+   "glb": "gunyu-cholo.glb",
+   "lite": "gunyu-cholo-lite.glb",
+   "points": "gunyu-cholo-points.bin",
+   "files": {
+    "desktop": {
+     "file": "gunyu-cholo.glb",
+     "bytes": 4024588,
+     "triangles": 314929,
+     "validator": {
+      "errors": 0,
+      "warnings": 15
+     }
+    },
+    "lite": {
+     "file": "gunyu-cholo-lite.glb",
+     "bytes": 902832,
+     "triangles": 93274,
+     "validator": {
+      "errors": 0,
+      "warnings": 5
+     }
+    },
+    "points": {
+     "bytes": 720000,
+     "stride": 12
+    }
+   },
+   "posters": [],
+   "parts": [
+    {
+     "id": "mannequin",
+     "node": "mannequin",
+     "kind": "figure",
+     "en": "Display figure",
+     "ne": null,
+     "roman": "",
+     "sentence": "A plain sculpted figure that carries the dress.",
+     "hotspot": [
+      0.0022,
+      1.4535,
+      0.1153
+     ],
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.2346,
+       0.012,
+       -0.1167
+      ],
+      "max": [
+       0.2437,
+       1.6578,
+       0.3326
+      ]
+     }
+    },
+    {
+     "id": "hair",
+     "node": "hair",
+     "kind": "figure",
+     "en": "Hair",
+     "ne": null,
+     "roman": "",
+     "sentence": "One long braid falls over the left shoulder.",
+     "hotspot": [
+      -0.0527,
+      1.6203,
+      0.0806
+     ],
+     "explode": [
+      0,
+      0.22,
+      -0.1
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.0793,
+       0.9215,
+       -0.0902
+      ],
+      "max": [
+       0.148,
+       1.6617,
+       0.1797
+      ]
+     }
+    },
+    {
+     "id": "cholo",
+     "node": "cholo",
+     "kind": "garment",
+     "en": "Chaubandi cholo",
+     "ne": "चौबन्दी चोलो",
+     "roman": "chaubandi cholo",
+     "sentence": "A red velvet blouse with a gold edge. The right front crosses over the left and closes with cloth ties.",
+     "hotspot": [
+      -0.047,
+      1.2374,
+      0.1438
+     ],
+     "explode": [
+      0,
+      0.14,
+      0
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.2424,
+       0.9579,
+       -0.0926
+      ],
+      "max": [
+       0.2482,
+       1.4383,
+       0.1605
+      ]
+     }
+    },
+    {
+     "id": "gunyu",
+     "node": "gunyu",
+     "kind": "garment",
+     "en": "Gunyu skirt",
+     "ne": "फरिया",
+     "roman": "gunyu, phariya",
+     "sentence": "A long wrapped skirt of bright red cotton with large blue, yellow and white flowers.",
+     "hotspot": [
+      -0.0624,
+      0.5515,
+      0.157
+     ],
+     "explode": [
+      0,
+      -0.26,
+      0.02
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1978,
+       0.1606,
+       -0.1372
+      ],
+      "max": [
+       0.2028,
+       1.031,
+       0.1789
+      ]
+     }
+    },
+    {
+     "id": "patuka",
+     "node": "patuka",
+     "kind": "garment",
+     "en": "Patuka",
+     "ne": "पटुका",
+     "roman": "patuka",
+     "sentence": "A long yellow cloth wound many times around the waist. It holds the skirt and works as a pocket.",
+     "hotspot": [
+      0,
+      0.9955,
+      0.1594
+     ],
+     "explode": [
+      0,
+      -0.02,
+      0.14
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1733,
+       0.9266,
+       -0.095
+      ],
+      "max": [
+       0.1734,
+       1.1254,
+       0.1586
+      ]
+     }
+    },
+    {
+     "id": "patuka_end",
+     "node": "patuka_end",
+     "kind": "garment",
+     "en": "Free end of the patuka",
+     "ne": "पटुका",
+     "roman": "patuka",
+     "sentence": "The end of the waist cloth hangs at the side.",
+     "hotspot": [
+      0.089,
+      0.8676,
+      0.1466
+     ],
+     "explode": [
+      0.1,
+      -0.08,
+      0.24
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1
+     },
+     "bounds": {
+      "min": [
+       0.0786,
+       0.6909,
+       0.084
+      ],
+      "max": [
+       0.1486,
+       1.0388,
+       0.1428
+      ]
+     }
+    },
+    {
+     "id": "pote_yellow",
+     "node": "pote_yellow",
+     "kind": "ornament",
+     "en": "Yellow pote",
+     "ne": "पोते",
+     "roman": "pote",
+     "sentence": "Many strings of small yellow glass beads.",
+     "hotspot": [
+      0.0206,
+      1.2385,
+      0.1462
+     ],
+     "explode": [
+      0,
+      0.1,
+      0.3
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.1046,
+       1.2299,
+       -0.0648
+      ],
+      "max": [
+       0.0968,
+       1.4485,
+       0.1427
+      ]
+     }
+    },
+    {
+     "id": "pote_green",
+     "node": "pote_green",
+     "kind": "ornament",
+     "en": "Green pote",
+     "ne": "पोते",
+     "roman": "pote",
+     "sentence": "Green glass beads that carry the tilhari.",
+     "hotspot": [
+      -0.0282,
+      1.2371,
+      0.1496
+     ],
+     "explode": [
+      0,
+      0.04,
+      0.4
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.1182,
+       1.2339,
+       -0.0634
+      ],
+      "max": [
+       0.1188,
+       1.4543,
+       0.1472
+      ]
+     }
+    },
+    {
+     "id": "tilhari",
+     "node": "tilhari",
+     "kind": "ornament",
+     "en": "Tilhari",
+     "ne": "तिलहरी",
+     "roman": "tilhari",
+     "sentence": "A ribbed gold cylinder on the green bead strings.",
+     "hotspot": [
+      0.103,
+      1.256,
+      0.1564
+     ],
+     "explode": [
+      0,
+      -0.04,
+      0.5
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.6
+     },
+     "bounds": {
+      "min": [
+       0.0893,
+       1.2167,
+       0.1244
+      ],
+      "max": [
+       0.1175,
+       1.2958,
+       0.1541
+      ]
+     }
+    },
+    {
+     "id": "naugedi",
+     "node": "naugedi",
+     "kind": "ornament",
+     "en": "Naugedi",
+     "ne": "नौगेडी",
+     "roman": "naugedi",
+     "sentence": "Nine ribbed gold beads on a red string.",
+     "hotspot": [
+      0.0101,
+      1.3103,
+      0.1148
+     ],
+     "explode": [
+      0,
+      0.16,
+      0.24
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       -0.0627,
+       1.3076,
+       -0.0318
+      ],
+      "max": [
+       0.0639,
+       1.4509,
+       0.1122
+      ]
+     }
+    },
+    {
+     "id": "kantha",
+     "node": "kantha",
+     "kind": "ornament",
+     "en": "Kantha",
+     "ne": "कण्ठा",
+     "roman": "kantha",
+     "sentence": "Gold plates on a red band, close to the neck.",
+     "hotspot": [
+      -0.0038,
+      1.3686,
+      0.0851
+     ],
+     "explode": [
+      0,
+      0.2,
+      0.18
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       -0.0624,
+       1.3334,
+       -0.0318
+      ],
+      "max": [
+       0.0633,
+       1.4507,
+       0.0978
+      ]
+     }
+    },
+    {
+     "id": "sirbandi",
+     "node": "sirbandi",
+     "kind": "ornament",
+     "en": "Sirbandi",
+     "ne": "शिरबन्दी",
+     "roman": "sirbandi",
+     "sentence": "A gold band over the forehead and along the parting, with a round pendant.",
+     "hotspot": [
+      0.002,
+      1.5937,
+      0.1569
+     ],
+     "explode": [
+      0,
+      0.2,
+      0.16
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       -0.0825,
+       1.5648,
+       0.0017
+      ],
+      "max": [
+       0.0869,
+       1.6657,
+       0.1567
+      ]
+     }
+    },
+    {
+     "id": "madwari",
+     "node": "madwari",
+     "kind": "ornament",
+     "en": "Madwari",
+     "ne": "माडवारी",
+     "roman": "madwari",
+     "sentence": "Large round gold discs at the ears.",
+     "hotspot": [
+      0.0852,
+      1.4557,
+      0.0522
+     ],
+     "explode": [
+      0,
+      0.04,
+      0.22
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       -0.1015,
+       1.4554,
+       0.0303
+      ],
+      "max": [
+       0.1087,
+       1.5077,
+       0.0759
+      ]
+     }
+    },
+    {
+     "id": "phuli",
+     "node": "phuli",
+     "kind": "ornament",
+     "en": "Phuli",
+     "ne": "फुली",
+     "roman": "phuli",
+     "sentence": "A small gold stud on the left side of the nose.",
+     "hotspot": [
+      0.0204,
+      1.4963,
+      0.1535
+     ],
+     "explode": [
+      0.03,
+      0.02,
+      0.16
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.55
+     },
+     "bounds": {
+      "min": [
+       0.0191,
+       1.4943,
+       0.1437
+      ],
+      "max": [
+       0.0259,
+       1.5022,
+       0.1495
+      ]
+     }
+    },
+    {
+     "id": "tika",
+     "node": "tika",
+     "kind": "ornament",
+     "en": "Tika",
+     "ne": null,
+     "roman": "tika",
+     "sentence": "A round red mark on the forehead.",
+     "hotspot": [
+      0.0118,
+      1.5729,
+      0.147
+     ],
+     "explode": [
+      0,
+      0.06,
+      0.16
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       0.0063,
+       1.5674,
+       0.1404
+      ],
+      "max": [
+       0.0173,
+       1.5785,
+       0.143
+      ]
+     }
+    },
+    {
+     "id": "hair_flowers",
+     "node": "hair_flowers",
+     "kind": "ornament",
+     "en": "Hair flower",
+     "ne": null,
+     "roman": "",
+     "sentence": "Red flowers at the side of the head.",
+     "hotspot": [
+      0.0941,
+      1.6017,
+      0.0473
+     ],
+     "explode": [
+      0.22,
+      0.12,
+      -0.04
+     ],
+     "view": {
+      "azimuth": 1.107,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       0.0735,
+       1.5774,
+       -0.0194
+      ],
+      "max": [
+       0.0969,
+       1.6195,
+       0.0457
+      ]
+     }
+    },
+    {
+     "id": "chura",
+     "node": "chura",
+     "kind": "ornament",
+     "en": "Bangles",
+     "ne": "चुरा",
+     "roman": "chura",
+     "sentence": "Red and gold bangles on both wrists.",
+     "hotspot": [
+      -0.1677,
+      0.9596,
+      0.1753
+     ],
+     "explode": [
+      0,
+      -0.04,
+      0.24
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.1972,
+       0.858,
+       0.0373
+      ],
+      "max": [
+       0.2338,
+       1.0946,
+       0.1925
+      ]
+     }
+    },
+    {
+     "id": "slippers",
+     "node": "slippers",
+     "kind": "garment",
+     "en": "Slippers",
+     "ne": null,
+     "roman": "",
+     "sentence": "Red velvet slippers with a gold edge.",
+     "hotspot": [
+      0.114,
+      0.0309,
+      0.1157
+     ],
+     "explode": [
+      0,
+      -0.16,
+      0.05
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1
+     },
+     "bounds": {
+      "min": [
+       -0.1661,
+       0,
+       -0.1194
+      ],
+      "max": [
+       0.1718,
+       0.0825,
+       0.1501
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "bakkhu",
+   "name_en": "Bakkhu",
+   "name_ne": "बख्खु",
+   "name_roman": "Bakkhu",
+   "community": "Sherpa, Tamang and Hyolmo women of the high valleys",
+   "height": 1.655,
+   "bounds": {
+    "min": [
+     -0.2517,
+     0,
+     -0.1151
+    ],
+    "max": [
+     0.2509,
+     1.6546,
+     0.3289
+    ]
+   },
+   "orbit": {
+    "target": [
+     0,
+     0.827,
+     0
+    ],
+    "distance": 3.4,
+    "azimuth": -0.32,
+    "polar": 1.47,
+    "minDistance": 0.55,
+    "maxDistance": 4.8,
+    "fov": 32
+   },
+   "pointsCount": 60000,
+   "pointsBounds": {
+    "min": [
+     -0.25133,
+     0,
+     -0.11474
+    ],
+    "max": [
+     0.25068,
+     1.65424,
+     0.32822
+    ]
+   },
+   "pointsParts": [
+    "mannequin",
+    "hair",
+    "blouse",
+    "cuffs",
+    "robe_top",
+    "robe",
+    "collar",
+    "belt",
+    "pangden",
+    "pangden_corners",
+    "kyetig",
+    "belt_chains",
+    "coral_string",
+    "pearl_string",
+    "ghau",
+    "earrings",
+    "bangles",
+    "boots"
+   ],
+   "glb": "bakkhu.glb",
+   "lite": "bakkhu-lite.glb",
+   "points": "bakkhu-points.bin",
+   "files": {
+    "desktop": {
+     "file": "bakkhu.glb",
+     "bytes": 5773676,
+     "triangles": 299292,
+     "validator": {
+      "errors": 0,
+      "warnings": 16
+     }
+    },
+    "lite": {
+     "file": "bakkhu-lite.glb",
+     "bytes": 1263620,
+     "triangles": 83564,
+     "validator": {
+      "errors": 0,
+      "warnings": 7
+     }
+    },
+    "points": {
+     "bytes": 720000,
+     "stride": 12
+    }
+   },
+   "posters": [],
+   "parts": [
+    {
+     "id": "mannequin",
+     "node": "mannequin",
+     "kind": "figure",
+     "en": "Display figure",
+     "ne": null,
+     "roman": "",
+     "sentence": "A plain sculpted figure that carries the dress.",
+     "hotspot": [
+      0,
+      1.4488,
+      0.1332
+     ],
+     "explode": [
+      0,
+      0,
+      0
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.2445,
+       0.0113,
+       -0.0888
+      ],
+      "max": [
+       0.2442,
+       1.6507,
+       0.3289
+      ]
+     }
+    },
+    {
+     "id": "hair",
+     "node": "hair",
+     "kind": "figure",
+     "en": "Hair",
+     "ne": null,
+     "roman": "",
+     "sentence": "The hair is parted in the middle and tied in a bun.",
+     "hotspot": [
+      -0.0526,
+      1.6215,
+      0.0786
+     ],
+     "explode": [
+      0,
+      0.22,
+      -0.1
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.0819,
+       1.4887,
+       -0.1151
+      ],
+      "max": [
+       0.0824,
+       1.6546,
+       0.1185
+      ]
+     }
+    },
+    {
+     "id": "blouse",
+     "node": "blouse",
+     "kind": "garment",
+     "en": "Inner blouse",
+     "ne": null,
+     "roman": "honju",
+     "sentence": "A cream silk blouse with long wide sleeves. Its collar lies over the edge of the robe.",
+     "hotspot": [
+      -0.1939,
+      1.1542,
+      0.0197
+     ],
+     "explode": [
+      0,
+      0.2,
+      0
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.2517,
+       0.8897,
+       -0.0931
+      ],
+      "max": [
+       0.2509,
+       1.5155,
+       0.1452
+      ]
+     }
+    },
+    {
+     "id": "cuffs",
+     "node": "cuffs",
+     "kind": "garment",
+     "en": "Turned-back cuffs",
+     "ne": null,
+     "roman": "",
+     "sentence": "The sleeve ends fold back and show the cloth of the robe.",
+     "hotspot": [
+      -0.1951,
+      0.9508,
+      0.1142
+     ],
+     "explode": [
+      0,
+      -0.02,
+      0.16
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.2189,
+       0.8868,
+       0.0112
+      ],
+      "max": [
+       0.2151,
+       1.0394,
+       0.1465
+      ]
+     }
+    },
+    {
+     "id": "robe_top",
+     "node": "robe_top",
+     "kind": "garment",
+     "en": "Robe, upper part",
+     "ne": "आङ्गी",
+     "roman": "angi",
+     "sentence": "The sleeveless robe crosses at the front, the left side over the right side.",
+     "hotspot": [
+      0.0733,
+      1.2043,
+      0.1544
+     ],
+     "explode": [
+      0,
+      0.08,
+      0.04
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1582,
+       0.9743,
+       -0.088
+      ],
+      "max": [
+       0.1589,
+       1.4151,
+       0.154
+      ]
+     }
+    },
+    {
+     "id": "robe",
+     "node": "robe",
+     "kind": "garment",
+     "en": "Robe",
+     "ne": "बख्खु",
+     "roman": "bakkhu",
+     "sentence": "Royal blue silk brocade with woven gold medallions falls straight to the feet.",
+     "hotspot": [
+      0.1283,
+      0.3025,
+      0.1326
+     ],
+     "explode": [
+      0,
+      -0.1,
+      -0.02
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1932,
+       0.0304,
+       -0.1113
+      ],
+      "max": [
+       0.202,
+       1.0561,
+       0.1658
+      ]
+     }
+    },
+    {
+     "id": "collar",
+     "node": "collar",
+     "kind": "garment",
+     "en": "Collar",
+     "ne": null,
+     "roman": "",
+     "sentence": "The cream collar of the blouse makes a clear band at the neck.",
+     "hotspot": [
+      -0.0357,
+      1.2432,
+      0.1457
+     ],
+     "explode": [
+      0,
+      0.16,
+      0.14
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.1486,
+       1.0586,
+       -0.0738
+      ],
+      "max": [
+       0.1466,
+       1.4198,
+       0.1565
+      ]
+     }
+    },
+    {
+     "id": "belt",
+     "node": "belt",
+     "kind": "garment",
+     "en": "Waist tie",
+     "ne": null,
+     "roman": "",
+     "sentence": "A tie of the same brocade holds the robe at the waist.",
+     "hotspot": [
+      0.144,
+      1.0052,
+      0.0832
+     ],
+     "explode": [
+      0,
+      0,
+      0.1
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1538,
+       0.9913,
+       -0.0767
+      ],
+      "max": [
+       0.1506,
+       1.0707,
+       0.1664
+      ]
+     }
+    },
+    {
+     "id": "pangden",
+     "node": "pangden",
+     "kind": "garment",
+     "en": "Pangden",
+     "ne": "पाङ्देन",
+     "roman": "pangden",
+     "sentence": "The striped apron of a married woman, sewn from three narrow woven panels.",
+     "hotspot": [
+      -0.0112,
+      0.6026,
+      0.1659
+     ],
+     "explode": [
+      0,
+      -0.06,
+      0.26
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1.3
+     },
+     "bounds": {
+      "min": [
+       -0.1851,
+       0.3358,
+       -0.0215
+      ],
+      "max": [
+       0.1688,
+       1.0416,
+       0.1735
+      ]
+     }
+    },
+    {
+     "id": "pangden_corners",
+     "node": "pangden_corners",
+     "kind": "garment",
+     "en": "Apron corners",
+     "ne": null,
+     "roman": "",
+     "sentence": "Gold brocade triangles protect the upper corners of the apron.",
+     "hotspot": [
+      0.0887,
+      1.0399,
+      0.0971
+     ],
+     "explode": [
+      0,
+      0,
+      0.34
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.9
+     },
+     "bounds": {
+      "min": [
+       -0.167,
+       0.8985,
+       -0.0217
+      ],
+      "max": [
+       0.1664,
+       1.0428,
+       0.1133
+      ]
+     }
+    },
+    {
+     "id": "kyetig",
+     "node": "kyetig",
+     "kind": "ornament",
+     "en": "Apron buckle",
+     "ne": null,
+     "roman": "kyetig",
+     "sentence": "Three linked silver plates with coral close the apron.",
+     "hotspot": [
+      -0.0013,
+      1.033,
+      0.1802
+     ],
+     "explode": [
+      0,
+      0.02,
+      0.42
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       -0.0581,
+       1.0156,
+       0.1693
+      ],
+      "max": [
+       0.0581,
+       1.0504,
+       0.1762
+      ]
+     }
+    },
+    {
+     "id": "belt_chains",
+     "node": "belt_chains",
+     "kind": "ornament",
+     "en": "Silver chains",
+     "ne": null,
+     "roman": "",
+     "sentence": "Silver chains hang from the belt.",
+     "hotspot": [
+      0.0834,
+      0.9825,
+      0.1667
+     ],
+     "explode": [
+      0.05,
+      -0.06,
+      0.38
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       0.067,
+       0.9387,
+       0.0959
+      ],
+      "max": [
+       0.1562,
+       1.0196,
+       0.1707
+      ]
+     }
+    },
+    {
+     "id": "coral_string",
+     "node": "coral_string",
+     "kind": "ornament",
+     "en": "Coral, turquoise and dzi string",
+     "ne": "मुगा",
+     "roman": "muga",
+     "sentence": "Coral, turquoise and patterned dzi beads, worn as wealth and as protection.",
+     "hotspot": [
+      -0.0054,
+      1.2488,
+      0.1534
+     ],
+     "explode": [
+      0,
+      0.08,
+      0.34
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.0715,
+       1.2478,
+       -0.0417
+      ],
+      "max": [
+       0.0698,
+       1.4407,
+       0.1568
+      ]
+     }
+    },
+    {
+     "id": "pearl_string",
+     "node": "pearl_string",
+     "kind": "ornament",
+     "en": "Pearl and coral string",
+     "ne": "मुगा",
+     "roman": "muga",
+     "sentence": "A second, shorter string of white beads and coral.",
+     "hotspot": [
+      0.0237,
+      1.3049,
+      0.1257
+     ],
+     "explode": [
+      0,
+      0.14,
+      0.28
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.0757,
+       1.293,
+       -0.0578
+      ],
+      "max": [
+       0.0832,
+       1.4441,
+       0.1272
+      ]
+     }
+    },
+    {
+     "id": "ghau",
+     "node": "ghau",
+     "kind": "ornament",
+     "en": "Amulet box",
+     "ne": null,
+     "roman": "ghau",
+     "sentence": "A gold box with turquoise and coral that holds a blessing.",
+     "hotspot": [
+      -0.0019,
+      1.2186,
+      0.1778
+     ],
+     "explode": [
+      0,
+      0,
+      0.46
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.6
+     },
+     "bounds": {
+      "min": [
+       -0.035,
+       1.1844,
+       0.1512
+      ],
+      "max": [
+       0.0322,
+       1.2517,
+       0.1738
+      ]
+     }
+    },
+    {
+     "id": "earrings",
+     "node": "earrings",
+     "kind": "ornament",
+     "en": "Earrings",
+     "ne": "फिरोजा",
+     "roman": "firoja",
+     "sentence": "Gold rings with turquoise and coral.",
+     "hotspot": [
+      0.0795,
+      1.4613,
+      0.0591
+     ],
+     "explode": [
+      0,
+      0.04,
+      0.2
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.7
+     },
+     "bounds": {
+      "min": [
+       -0.0897,
+       1.4575,
+       0.0461
+      ],
+      "max": [
+       0.0897,
+       1.4963,
+       0.0568
+      ]
+     }
+    },
+    {
+     "id": "bangles",
+     "node": "bangles",
+     "kind": "ornament",
+     "en": "Silver bangles",
+     "ne": "चुरा",
+     "roman": "chura",
+     "sentence": "Solid silver bangles with knob ends.",
+     "hotspot": [
+      -0.1819,
+      0.9573,
+      0.1548
+     ],
+     "explode": [
+      0,
+      -0.06,
+      0.24
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 0.8
+     },
+     "bounds": {
+      "min": [
+       -0.1844,
+       0.9147,
+       0.1006
+      ],
+      "max": [
+       0.1851,
+       1.0412,
+       0.1722
+      ]
+     }
+    },
+    {
+     "id": "boots",
+     "node": "boots",
+     "kind": "garment",
+     "en": "Boots",
+     "ne": null,
+     "roman": "",
+     "sentence": "Felt boots with a sewn sole.",
+     "hotspot": [
+      0.1224,
+      0.0385,
+      0.1153
+     ],
+     "explode": [
+      0,
+      -0.16,
+      0.05
+     ],
+     "view": {
+      "azimuth": 0,
+      "distance": 1
+     },
+     "bounds": {
+      "min": [
+       -0.169,
+       0,
+       -0.0917
+      ],
+      "max": [
+       0.1691,
+       0.1733,
+       0.1508
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "updated": "2026-12-22T11:30:24.417Z"
+}

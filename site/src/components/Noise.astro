@@ -1,0 +1,169 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { runs, stepSentence, type PromptLanguage } from '../data/denoise';
+import { links } from '../data/links';
+import viewerScript from '../scripts/noise.ts?worker&url';
+import '../styles/noise.css';
+
+const labels = { en: 'English', ne: 'नेपाली', mix: 'Mixed' } as const;
+const languages: PromptLanguage[] = ['en', 'ne', 'mix'];
+const thumbnail = async (image: ImageMetadata) => (
+  await getImage({ src: image, width: Math.min(120, image.width), format: 'webp' })
+).src;
+
+const plates = await Promise.all(runs.map(async (run, index) => {
+  const saved = [
+    { step: 0, held: run.start, expected: null, signal_left: 0 },
+    ...run.steps,
+  ];
+  const frames = await Promise.all(saved.map(async (item) => {
+    const [heldThumb, expectedThumb] = await Promise.all([
+      thumbnail(item.held),
+      item.expected ? thumbnail(item.expected) : Promise.resolve(undefined),
+    ]);
+    return {
+      ...item, heldThumb, expectedThumb,
+      sentence: stepSentence(item.step, run.steps.length, item.signal_left),
+    };
+  }));
+  return { run, index, frames };
+}));
+
+const firstLanguage = runs[0]?.lang;
+const groups = languages.map(lang => ({
+  lang,
+  plates: plates.filter(({ run }) => run.lang === lang),
+})).filter(group => group.plates.length > 0);
+---
+
+<section id="noise" class="noise" aria-labelledby="noise-title">
+  <div class="wrap">
+    <header class="noise-intro">
+      <p class="eyebrow">Inside a diffusion run</p>
+      <h2 id="noise-title">From noise to cloth</h2>
+      <p class="lead">
+        The model starts with random numbers drawn from a seed.
+        At each step, it uses the prompt to estimate the noise and removes part of it.
+        It builds the image without copying pieces from a source photo.
+        With the same settings, the same seed, prompt and model give the same image.
+      </p>
+    </header>
+
+    {groups.length > 0 && (
+      <>
+        <div class="noise-tabs js-only" role="tablist" aria-label="Prompt language">
+          {groups.map(({ lang }) => (
+            <button type="button" class="btn tiny quiet" role="tab"
+              lang={lang === 'ne' ? 'ne' : 'en'}
+              id={`noise-tab-${lang}`} aria-controls={`noise-panel-${lang}`}
+              aria-selected={lang === firstLanguage}
+              tabindex={lang === firstLanguage ? 0 : -1}>
+              {labels[lang]}
+            </button>
+          ))}
+        </div>
+        {groups.slice().sort((a, b) =>
+          Number(b.lang === firstLanguage) - Number(a.lang === firstLanguage)
+        ).map(({ lang, plates: group }) => (
+          <div id={`noise-panel-${lang}`} data-noise-panel>
+            {group.map(({ run, index, frames }) => (
+              <article class="noise-plate" data-dress={run.dress}
+                aria-labelledby={`noise-dress-${index}`}>
+                <figure class="noise-stage js-only">
+                  <div class="noise-mount">
+                    <img data-main width={run.width} height={run.height}
+                      alt={`Decoded starting noise for ${run.dress}`} decoding="async" />
+                  </div>
+                  <figcaption data-caption class="small"></figcaption>
+                </figure>
+
+                <div class="noise-controls js-only">
+                  <label for={`noise-range-${index}`}>
+                    Saved step <span data-counter>0 / {run.steps.length}</span>
+                  </label>
+                  <input id={`noise-range-${index}`} type="range" min="0"
+                    max={run.steps.length} step="1" value="0" />
+                  <button type="button" class="btn quiet tiny" data-play>Play steps</button>
+                  <fieldset class="noise-views">
+                    <legend>Image view</legend>
+                    <button type="button" class="btn quiet tiny" data-view="held"
+                      aria-pressed="true" aria-describedby={`noise-held-${index}`}>
+                      What the model holds
+                    </button>
+                    <button type="button" class="btn quiet tiny" data-view="expected"
+                      aria-pressed="false" aria-describedby={`noise-expected-${index}`}>
+                      What it expects to draw
+                    </button>
+                  </fieldset>
+                </div>
+
+                <div class="noise-notes">
+                  <h3 class="eyebrow" id={`noise-dress-${index}`}>{run.dress}
+                    <span aria-hidden="true"> / </span>
+                    <span lang={lang === 'ne' ? 'ne' : 'en'}>{labels[lang]}</span>
+                  </h3>
+                  <blockquote class="noise-prompt" lang={lang === 'mix' ? 'mul' : lang}>
+                    {run.prompt}
+                  </blockquote>
+                  <table>
+                    <caption class="sr">Settings for this saved run</caption>
+                    <tbody>
+                      {[
+                        ['Seed', run.seed], ['Model', run.model], ['Steps', run.steps.length],
+                        ['Guidance', run.guidance], ['Size', `${run.width} × ${run.height} px`],
+                      ].map(([name, value]) => (
+                        <tr><th scope="row">{name}</th><td>{value}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <details>
+                    <summary>The text that the model reads</summary>
+                    <p>A glossary keeps the dress names. A translator turns Nepali into English.</p>
+                    <blockquote lang="en">{run.sent}</blockquote>
+                  </details>
+                  <div class="noise-key small">
+                    <p id={`noise-held-${index}`}><strong>What the model holds</strong> shows the image decoded from its current state.</p>
+                    <p id={`noise-expected-${index}`}><strong>What it expects to draw</strong> shows its estimate of the finished image at that step.</p>
+                  </div>
+                </div>
+
+                <figure class="noise-film">
+                  <figcaption class="eyebrow">Saved steps</figcaption>
+                  <ol class="noise-strip" start="0">
+                    {frames.map(frame => (
+                      <li data-frame data-held={frame.held.src} data-expected={frame.expected?.src}
+                        data-held-thumb={frame.heldThumb} data-expected-thumb={frame.expectedThumb}
+                        data-sentence={frame.sentence}>
+                        <div class="noise-cell">
+                          <img src={frame.heldThumb} width="120" height="180" loading="lazy"
+                            decoding="async" alt={frame.step === 0 ? 'Starting noise' :
+                              `${run.dress}, current image after step ${frame.step}`} />
+                          <span class="noise-number" aria-hidden="true">{String(frame.step).padStart(2, '0')}</span>
+                          <button type="button" class="noise-frame-button js-only"
+                            aria-label={frame.step === 0 ? 'Show starting noise' : `Show step ${frame.step}`}
+                            aria-pressed={frame.step === 0}></button>
+                        </div>
+                        <div class="noise-static small">
+                          <p>{frame.sentence}</p>
+                          <a href={frame.held.src}>Open current image<span class="sr"> at step {frame.step}</span></a>
+                          {frame.expected && <a href={frame.expected.src}>Open estimate<span class="sr"> at step {frame.step}</span></a>}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </figure>
+              </article>
+            ))}
+          </div>
+        ))}
+        <div class="noise-colab">
+          <a href={links.colab} class="btn">Make your own in Colab</a>
+          <p class="small">Colab gives you a free GPU when one is available.
+            This page shows saved runs. It does not generate images live.</p>
+        </div>
+        <script is:inline type="module" src={viewerScript}></script>
+      </>
+    )}
+  </div>
+</section>

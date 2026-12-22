@@ -1,0 +1,142 @@
+---
+import Border from './Border.astro';
+import PlateLabel from './PlateLabel.astro';
+import { dresses, type DressId } from '../data/dresses';
+import catalog from '../data/models.json';
+import '../styles/stage.css';
+
+interface Props {
+  id: DressId;
+  index: string;
+  form?: boolean;
+}
+
+const { id, index, form = true } = Astro.props;
+const label = dresses[id];
+const model = catalog.models.find((entry) => entry.id === id);
+if (!model) throw new Error(`Missing dress model for ${id}`);
+
+const groups = [
+  { name: 'Garments', parts: model.parts.filter((part) => part.kind === 'garment') },
+  { name: 'Ornaments', parts: model.parts.filter((part) => part.kind === 'ornament') },
+].filter((group) => group.parts.length > 0);
+
+const chosen = model.parts.filter((part) => part.kind !== 'figure');
+
+const prefix = `stage-${id}`;
+---
+
+<div class="stage" data-pin data-dress={id}>
+  <div
+    class="stage-view"
+    data-stage={id}
+    tabindex="0"
+    role="group"
+    aria-roledescription="3D view"
+    aria-label={label.en}
+    aria-describedby={`${prefix}-help`}
+  >
+    <div class="stage-spots js-only" data-spots hidden inert>
+      {chosen.map((part) => (
+        <button
+          type="button"
+          class="spot"
+          data-part={part.id}
+          data-kind={part.kind}
+          aria-label={part.en}
+          aria-pressed="false"
+          aria-controls={`${prefix}-detail`}
+          disabled
+          hidden
+        >
+          <span aria-hidden="true">{part.en}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="plate" role="region" aria-labelledby={`${prefix}-title`} tabindex="0">
+    <Border pattern={label.pattern} />
+    <div class="stage-label">
+      <PlateLabel index={index} place={label.place} time={label.time} />
+      <header class="stage-title">
+        <h2 id={`${prefix}-title`}>{label.en}</h2>
+        <p><span lang="ne">{label.ne}</span> <i lang="ne-Latn">{label.roman}</i></p>
+      </header>
+
+      <div class="stage-parts js-only" aria-label="Dress parts" role="group">
+        {groups.map(({ name, parts }) => (
+          <div class="stage-group" role="group" aria-label={name}>
+            <span class="eyebrow" aria-hidden="true">{name}</span>
+            <div class="stage-chips">
+              {parts.map((part) => (
+                <button
+                  class="btn tiny quiet"
+                  type="button"
+                  data-part={part.id}
+                  aria-pressed="false"
+                  aria-controls={`${prefix}-detail`}
+                  disabled
+                >{part.en}</button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div id={`${prefix}-detail`} class="stage-detail js-only" aria-live="polite" aria-atomic="true">
+        <p class="small">Choose a part to read its label.</p>
+      </div>
+
+      <div class="stage-main js-only">
+        <button type="button" class="btn tiny quiet" data-action="isolate" aria-pressed="false" disabled>Isolate</button>
+        <button type="button" class="btn tiny quiet" data-action="reset" disabled>Reset</button>
+        {form && <button type="button" class="btn tiny" data-action="replay" disabled>Form it again</button>}
+      </div>
+
+      <details class="stage-about" open>
+        <summary>About this dress</summary>
+        <div class="stage-notes">
+          <p class="lead">{label.intro}</p>
+          <dl class="stage-facts">
+            <dt>Worn by</dt><dd>{label.facts.wornBy}</dd>
+            <dt>Marks to look for</dt><dd>{label.facts.marks}</dd>
+            <dt>Often confused with</dt><dd>{label.facts.confusedWith}</dd>
+          </dl>
+
+          <div class="stage-transcript">
+            {groups.map(({ name, parts }) => (
+              <section>
+                <h3>{name}</h3>
+                <dl>
+                  {parts.map((part) => (
+                    <div data-entry={part.id}>
+                      <dt>
+                        <strong>{part.en}</strong>
+                        {part.ne && <span lang="ne">{part.ne}</span>}
+                        {part.roman && <i lang="ne-Latn">{part.roman}</i>}
+                      </dt>
+                      <dd>{part.sentence}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
+
+          <div class="stage-tools js-only">
+            <label for={`${prefix}-pull`}>Pull the layers apart</label>
+            <input id={`${prefix}-pull`} type="range" data-pull min="0" max="1" step="0.01" value="0" disabled />
+            <div class="stage-camera">
+              <button type="button" class="btn tiny quiet" data-action="left" disabled>Turn left</button>
+              <button type="button" class="btn tiny quiet" data-action="right" disabled>Turn right</button>
+              <button type="button" class="btn tiny quiet" data-action="in" disabled>Zoom in</button>
+              <button type="button" class="btn tiny quiet" data-action="out" disabled>Zoom out</button>
+            </div>
+          </div>
+          <p class="small js-only" id={`${prefix}-help`}>Drag to turn. Use the arrow keys to turn and tilt, plus and minus to zoom.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>

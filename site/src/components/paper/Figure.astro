@@ -1,0 +1,8 @@
+---
+interface Props { href: string }
+const { href } = Astro.props;
+---
+<figure class="paper-plate paper-photo">
+  <slot />
+  <figcaption><slot name="caption" /> <a href={href}>Open the full contact sheet</a>.</figcaption>
+</figure>

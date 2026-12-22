@@ -1,0 +1,43 @@
+---
+import { dresses, paper, v2 } from '../data/results';
+import '../styles/reading.css';
+---
+
+<section id="paper" class="reading-section paper-desk" aria-labelledby="paper-title">
+  <div class="wrap">
+    <article class="journal-page">
+      <header class="journal-mast">
+        <p class="eyebrow">The paper</p>
+        <time datetime={paper.month}>{paper.date}</time>
+      </header>
+      <h2 id="paper-title">{paper.title}</h2>
+      <p class="journal-author">{paper.author}</p>
+
+      <div class="journal-body">
+        <div>
+          <h3>Abstract</h3>
+          <p class="journal-abstract">
+            This study asks whether a small image model can learn the visible parts of Nepali dress.
+            The second training round names the garments in each caption and keeps more of each tall photo in the frame.
+            It also trains the part of the model that reads the dress names.
+            Three blind runs of one AI rater scored the images against reference photos.
+            A Nepali reader found dress errors that the rater missed.
+          </p>
+        </div>
+        <div>
+          <h3>Key findings</h3>
+          <ul class="journal-findings">
+            <li>With the Newar category, v2 drew the black sari with its red border in all {v2.test1Seeds} Haku Patasi images.</li>
+            <li>Across six dresses, the mean AI score rose from {dresses.all.v1} to {dresses.all.v2} out of 5.</li>
+            <li>The reader identified errors in both the Gunyu Cholo and the Chaubandi Cholo examples.</li>
+          </ul>
+        </div>
+      </div>
+
+      <footer class="reading-actions">
+        <a class="btn" href="/paper/">Read the paper</a>
+        <a class="btn quiet" href={paper.pdf}>Open the PDF</a>
+      </footer>
+    </article>
+  </div>
+</section>

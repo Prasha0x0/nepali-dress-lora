@@ -107,6 +107,155 @@ def test_detect_category():
     assert detect("") is None
 
 
+def test_detect_category_spellings():
+    detect = NS["detect_category"]
+    for t in ("gunyu cholo", "Gunyo Cholo", "gunio cholo", "guniyo-cholo", "gunyucholo", "गुन्यु चोलो", "गुन्यू चोलो",
+              "गुन्युँ चोलो", "गुनिउ चोलो", "गुन्यु-चोलोमा सजिएकी महिला", "गुन्\u200dयु चोलो"):
+        assert detect(t) == "gunyu_cholo", t
+    for t in ("bakkhu", "a woman in a bakhu", "Bakkhoo", "bakku", "बख्खु", "बक्खु लगाएकी महिला", "बखु"):
+        assert detect(t) == "bakkhu", t
+    for t in ("choubandi cholo", "चौबन्दी चोलो", "चौबंदी चोलो"):
+        assert detect(t) == "chaubandi_cholo", t
+    for t in ("हाकु पटासी", "हाकू पतासि", "haaku patashi", "हाकु पर्सी"):
+        assert detect(t) == "newar", t
+    for t in ("दौरा सुरुवाल", "दौरा-सुर्वाल", "daura surwal"):
+        assert detect(t) == "daura_suruwal", t
+    assert detect("ढाका टोपी") == "dhaka_topi"
+    assert detect("ढाकाको टोपी लगाएको मानिस") == "dhaka_topi"
+    for t in ("the city of Baku at night", "a gun on a table", "Dhaka city street", "a photo of a kantha quilt",
+              "a topi antelope", "a man in a sherpa-lined jacket", "a churra sheep", "a British officer in a pith topee"):
+        assert detect(t) is None, t
+
+
+def test_names_of_the_garment_reference():
+    detect, names = NS["detect_category"], NS["canonical_names"]
+    for t in ("गुन्यू चोली", "गुन्यु चोली", "गुन्यो चोलो", "gunyu choli"):
+        assert detect(t) == "gunyu_cholo", t
+    for t in ("आङ्गी लगाएकी महिला", "tongkok", "बक्खु।"):
+        assert detect(t) == "bakkhu", t
+    assert detect("हाकुपटासी।") == "newar"
+    for deva, name in (("पटुका", "patuka"), ("पटुकी", "patuka"), ("फरिया", "phariya"), ("मजेत्रो", "majetro"), ("घलेक", "ghalek"),
+                       ("तिलहरी", "tilhari"), ("पोते", "potey"), ("नौगेडी", "naugedi"), ("जन्तर", "jantar"), ("कण्ठा", "kantha"),
+                       ("शिरबन्दी", "sirbandi"), ("सिरबन्दी", "sirbandi"), ("शिरफूल", "sirful"), ("चेप्टे सुन", "chyapte sun"),
+                       ("माडवारी", "madwari"), ("ढुङ्ग्री", "dhungri"), ("ढुंग्री", "dhungri"), ("बुलाकी", "bulaki"), ("फुली", "phuli"),
+                       ("मुगा", "coral"), ("फिरोजा", "turquoise"), ("पाङ्देन", "pangden"), ("पाङदेन", "pangden"), ("श्यादे", "shyade")):
+        assert names(deva) == name, deva
+        assert names(deva + "को") == name + " को", deva
+
+
+def test_ordinary_english_stays_as_it_is():
+    for t in ("a hanging chad on a ballot", "Lake Chad at sunset", "keta salmon in a river", "manis and pedis in a salon",
+              "Akash and his friends", "the Seto Inland Sea at dawn", "Sanga cattle", "Jantar Mantar in Delhi", "a kantha quilt",
+              "a topi antelope", "a portrait of my Ma in Patan", "a parade in Bali", "a churro stand", "fully dressed people",
+              "a coral reef and a turquoise sea", "a mandarin duck", "a pattern of tulips", "potted plants", "a Punjabi choir"):
+        assert NS["describe_ornaments"](to_en(t)) == t and not fake_translate.calls, t
+
+
+def fake_translate(text):
+    """A bad translator: it loses every Latin word."""
+    fake_translate.calls.append(text)
+    return "translated text"
+
+
+def to_en(text):
+    fake_translate.calls = []
+    return NS["prompt_to_english"](text, fake_translate)
+
+
+def test_prompt_english_is_not_changed():
+    user = ("Generate a beautiful young Newari woman wearing traditional Haku Patasi, traditional "
+            "ornaments, and Newari hairstyle, standing against a simple white background.")
+    assert to_en(user) == user and not fake_translate.calls
+    assert to_en("a man in a red coat near the market") == "a man in a red coat near the market"
+
+
+def test_prompt_devanagari_keeps_the_dress_name():
+    out = to_en("गुन्यु चोलो लगाएकी महिला, मन्दिर अगाडि")
+    assert len(fake_translate.calls) == 1 and "gunyu cholo" in fake_translate.calls[0]
+    assert out == "translated text, gunyu cholo"
+
+
+def test_prompt_mixed_translates_only_the_nepali_words():
+    out = to_en("a woman wearing बख्खु and पटुका near an old मन्दिर in the mountains")
+    assert fake_translate.calls == ["मन्दिर"]
+    assert out == "a woman wearing bakkhu and patuka near an old translated text in the mountains"
+
+
+def test_prompt_romanized():
+    out = to_en("euta keti gunyo cholo lagayeki, mandir ko agadi")
+    assert out == "a young woman wearing gunyu cholo, in front of temple"
+    assert to_en("rato bakhu lagaeki mahila himal ma") == "woman wearing red bakkhu, in snowy mountain"
+    assert to_en("Bhaktapur ma haku patasi") == "in Bhaktapur haku patasi" and "in Bhaktapur" in to_en("Bhaktapurma euta keti")
+    assert "water" in to_en("pani bokeki mahila") and "water" not in to_en("euti keti pani")
+    assert to_en("seto mandir") == "white temple"
+    out = to_en("haku patasi lagayeki sundar mahila, hasdai, seto patuka")
+    assert out == "beautiful woman wearing haku patasi, smiling, white patuka"
+    assert not fake_translate.calls
+
+
+def test_describe_ornaments():
+    d = NS["describe_ornaments"]
+    assert d("a woman with potey and tilhari") == ("a woman with potey, a glass bead necklace and tilhari, a long gold "
+                                                   "pendant on a green glass bead necklace")
+    assert d("a potey necklace") == "a potey, a glass bead necklace"
+    assert d("a red sari") == "a red sari"
+    assert d(d("a woman with potey")) == d("a woman with potey")
+
+
+def test_is_flagged_has_one_rule():
+    f = NS["is_flagged"]
+    assert f("newar", "tharu", 0.61) and f("newar", "tharu", "0.9")
+    assert not f("newar", "tharu", 0.6) and not f("newar", "newar", 0.9)
+
+
+def test_open_run(tmp_path):
+    open_run, finish_run = NS["open_run"], NS["finish_run"]
+    a = open_run(tmp_path, "aaaaaaaaaa", {"lr": 1})
+    assert open_run(tmp_path, "aaaaaaaaaa", {"lr": 1}) == a                  # a resume
+    b = open_run(tmp_path, "bbbbbbbbbb", {"lr": 2})
+    assert b != a                                                            # other data or settings: a new run
+    finish_run(a)
+    c = open_run(tmp_path, "aaaaaaaaaa", {}, force=True)
+    assert c not in (a, b)                                                   # forced: never the finished run
+    assert open_run(tmp_path, "aaaaaaaaaa", {}, force=True) == c             # an interrupted forced run continues
+    finish_run(c)
+    assert open_run(tmp_path, "aaaaaaaaaa", {}, force=True) not in (a, b, c)
+    d = open_run(tmp_path, "bbbbbbbbbb", {}, force=True)
+    assert d != b                                                            # forced: not the older unforced run
+
+
+def test_run_fingerprint(tmp_path):
+    fp = NS["run_fingerprint"]
+    f = tmp_path / "a.jpg"
+    f.write_bytes(b"1")
+    one = fp([f], ["p"], {"lr": 1})
+    assert one == fp([str(f)], ["p"], {"lr": 1})
+    assert one != fp([f], ["q"], {"lr": 1}) and one != fp([f], ["p"], {"lr": 2})
+    f.write_bytes(b"2")
+    assert one != fp([f], ["p"], {"lr": 1})
+
+
+def test_last_checkpoint(tmp_path):
+    for n, files in ((250, 2), (1000, 2), (1250, 1)):
+        d = tmp_path / f"step_{n}"
+        d.mkdir()
+        for name in ("state.pt", "pytorch_lora_weights.safetensors")[:files]:
+            (d / name).write_bytes(b"x")
+    assert NS["last_checkpoint"](tmp_path).name == "step_1000"
+    assert NS["last_checkpoint"](tmp_path / "none") is None
+
+
+def test_resumable_sampler_continues():
+    S = NS["ResumableSampler"]
+    take = lambda s, n: [i for _, i in zip(range(n), s)]
+    for weights in (None, [1, 5, 1, 1, 9]):
+        full = take(S(5, 42, weights), 23)
+        first = S(5, 42, weights)
+        head = take(iter(first), 8)
+        assert head + take(S(5, 42, weights, drawn=len(head)), 15) == full
+    assert sorted(take(S(5, 1), 5)) == [0, 1, 2, 3, 4]
+
+
 def test_protect_dress_names():
     assert "haku patasi" in protect_dress_names("हाकु पतासी लगाएकी महिला")
     assert "haku patasi" in protect_dress_names("हाकु पतासि")

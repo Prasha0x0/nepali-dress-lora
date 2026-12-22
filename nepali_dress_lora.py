@@ -37,11 +37,12 @@
 #
 # **Quick start (about 5 minutes):** select **Runtime > Run all**. The notebook installs what is
 # missing, downloads the trained LoRAs of this project and starts the app. Open the `gradio.live`
-# link that the app cell shows. "Run all" stops at the app cell, so it never starts the training.
-# The quick start does not use Google Drive.
+# link that the app cell shows. "Run all" stops at the app cell. If you stop the app, the notebook
+# stops too: the training never starts by accident. The quick start does not use Google Drive.
 #
-# **Full pipeline (several hours of GPU time):** in Setup 2, set `USE_DRIVE = True`, so that all
-# outputs go to `MyDrive/nepali_dress_lora/` and you can continue after a disconnect. Run the setup
+# **Full pipeline (several hours of GPU time):** in Setup 2, set `RUN_FULL_PIPELINE = True` and
+# `USE_DRIVE = True`. All outputs then go to `MyDrive/nepali_dress_lora/`, and you can continue after
+# a disconnect. Run the setup
 # cells, then one stage at a time (Stages 1 to 7). Each stage reads what it needs from Drive, so you
 # can restart the runtime between stages. Then run the app cell again to use your own LoRAs.
 #
@@ -53,11 +54,12 @@
 # %% [markdown]
 # ## Setup 1: install packages
 #
-# Colab already has most packages. This cell installs only the ones that are missing or too old,
-# so it does not upgrade (and break) the packages of Colab.
+# These are the exact versions that were tested together on a Colab T4 (December 2026: Python 3.13,
+# torch 2.14.1). Colab already has most of them, so this cell is fast. It never changes torch. If Colab
+# moves to other versions, this cell brings back the tested ones. The same list is in `requirements.txt`.
 
 # %%
-# %pip install -q "diffusers>=0.32" "transformers>=4.46" "accelerate>=0.34" "peft>=0.13" "safetensors>=0.4" sentencepiece "gradio>=4.44" imagehash pillow-heif
+# %pip install -q diffusers==0.43.0 transformers==5.24.1 accelerate==1.16.0 peft==0.22.0 safetensors==0.8.0 huggingface_hub==1.33.0 sentencepiece==0.2.3 gradio==6.33.1 imagehash==5.0.3 pillow-heif==1.9.0
 
 # %% [markdown]
 # ## Setup 2: configuration, storage and shared helpers
@@ -65,7 +67,7 @@
 # Run this cell after every runtime restart. Change the values in the CONFIG block only.
 
 # %%
-import os, re, gc, csv, json, math, shutil, random, hashlib, zipfile, datetime, warnings
+import os, re, gc, csv, json, math, shutil, random, hashlib, zipfile, datetime, warnings, urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -74,6 +76,7 @@ import matplotlib.pyplot as plt
 import torch
 import torch.nn.functional as F
 from PIL import Image, ImageOps, ImageDraw
+from PIL.PngImagePlugin import PngInfo
 from IPython.display import display
 
 warnings.filterwarnings("ignore", category=FutureWarning)
@@ -84,6 +87,14 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 # for access to your Drive.
 USE_DRIVE = False
 ALLOW_CPU = False         # True: continue without a GPU (one image then takes several minutes)
+
+# Training. False (quick start): Stages 1 to 7 do not start, also not after you stop the app.
+# True: you want to run the full pipeline (several hours of GPU time).
+RUN_FULL_PIPELINE = False
+
+# The app. Everyone who has the link can use it. Set a password to ask for a login.
+APP_USER, APP_PASSWORD = "friend", ""
+SHARE_LINK = True         # True: a public gradio.live link. False: only on this machine
 
 # Existing Nepal LoRA (Stage 1). Pin the revision so that results are reproducible.
 LORA_REPO        = "sushan98/nepal-lora-test"
@@ -112,7 +123,10 @@ CATEGORIES = {
                   "daura tunic tied with strings, fitted suruwal trousers, waistcoat and dhaka topi cap"},
     "gunyu_cholo":   {"label": "Gunyu Cholo (women)",
         "phrase": "Nepali girl wearing traditional gunyu cholo, a tied cholo blouse with a gunyu "
-                  "sari wrap and patuka waist sash"},
+                  "sari wrap and patuka waist sash",      # the words of the v1 and v2 training captions
+        "app_phrase": "Nepali woman wearing traditional gunyu cholo, a red velvet cross-over cholo blouse, a "
+                      "long red flower-print gunyu wrap skirt, a wide yellow patuka waist sash and "
+                      "green and yellow potey bead necklaces"},
     "newar":         {"label": "Newar dress (Haku Patasi)",
         # v2: the words of the v2 captions; the waist cloth is the patuka (tapalan is the men's dress)
         "phrase": "Newar woman wearing haku patasi, a black sari with a red border, white patuka "
@@ -139,8 +153,20 @@ CATEGORIES = {
         "phrase": "Limbu woman wearing a traditional mekhli dress with a dhaka shawl "
                   "and gold jewelry"},
 }
+# Dresses for the next model (v3). The app can use them now, but v1 and v2 have no training photos of them.
+# They are not in CATEGORIES, so Stages 2 to 7 still make the same v1 and v2.
+NEW_CATEGORIES = {
+    "bakkhu": {"label": "Bakkhu (experimental, not trained yet)",
+        "phrase": "Nepali woman wearing a bakkhu, a floor-length sleeveless Himalayan wrap robe tied at the "
+                  "waist, over a white long-sleeved silk blouse, coral and turquoise bead necklace"},
+}
 EVAL_TEMPLATE = "a full-body photo of a {phrase}, standing outdoors in Kathmandu, natural light, high detail"
 # ====================================================================
+
+# Environment variables for scripts and tests (tools/run_cells.py). In Colab, change the CONFIG block instead.
+RUN_FULL_PIPELINE = RUN_FULL_PIPELINE or os.environ.get("NEPALI_FULL_PIPELINE") == "1"
+SHARE_LINK = SHARE_LINK and os.environ.get("NEPALI_SHARE") != "0"
+APP_PASSWORD = os.environ.get("NEPALI_APP_PASSWORD", APP_PASSWORD)
 
 # ---- storage: Google Drive (USE_DRIVE) or /content on Colab, a local folder elsewhere
 try:
@@ -148,7 +174,9 @@ try:
     IN_COLAB = True
 except ImportError:
     IN_COLAB = False
-if IN_COLAB and USE_DRIVE:
+if os.environ.get("NEPALI_PROJECT_DIR"):
+    PROJECT_DIR = Path(os.environ["NEPALI_PROJECT_DIR"]).resolve()
+elif IN_COLAB and USE_DRIVE:
     from google.colab import drive
     if not Path("/content/drive/MyDrive").is_dir():   # already mounted: also works in a background job
         drive.mount("/content/drive")
@@ -214,6 +242,104 @@ def sha256_file(path, chunk=1 << 20):
         for block in iter(lambda: f.read(chunk), b""):
             h.update(block)
     return h.hexdigest()
+
+
+class StopNotebook(Exception):
+    """Stops "Run all" with a short message and no traceback."""
+    def _render_traceback_(self):
+        return [str(self)]
+
+
+def full_pipeline_only(stage):
+    """The first line of each stage. "Run all" is the quick start, so it must never start the long stages."""
+    if not RUN_FULL_PIPELINE:
+        raise StopNotebook(f"{stage} did not start. The quick start is complete and needs no more cells. "
+                           f"To run the full pipeline (several hours of GPU time), set RUN_FULL_PIPELINE = True "
+                           f"in Setup 2 and run Setup 2 again.")
+
+
+# ---- released files of this project: one fixed commit, and the hash of each file
+RELEASE_URL = "https://raw.githubusercontent.com/Prasha0x0/nepali-dress-lora/14414ab61e074ca64a4655259e804d0779753dda"
+RELEASE_SHA256 = {
+    "results/finetuned_lora/training_config.json": "dc64487e1436928932ee62bc67db1a63733c07a91c161d877edd5c69b9260b9e",
+    "results/finetuned_lora/pytorch_lora_weights.safetensors":
+        "0a684bddbcbadaa4613bac8584a1afd467030a04406e60e65256931f7212e029",
+    "results/finetuned_lora_v2/training_config.json": "d7f71d5395e9e1b46a25d118eaa7569a44164344d09d3615ff3952bdc3963d40",
+    "results/finetuned_lora_v2/ship.json": "cb14dec9891caf0c41f9db1b858cd8e9d7d3ab4b325e2d187cadd02e9d7773e6",
+    "results/finetuned_lora_v2/pytorch_lora_weights.safetensors":
+        "038f6cc2f2ad834f9d2e1c7a166a9c45824b7a5495d0ef947388ca734e35c33f",
+    "results/v2/haku_review.csv": "d3844382c4e715b13944072497354ac93aede5392064ccdd10e340f875cd9cba",
+}
+RELEASED_V1_DIR, RELEASED_V2_DIR = PROJECT_DIR / "released_lora" / "v1", PROJECT_DIR / "released_lora" / "v2"
+RELEASE_V1_FILES = ("training_config.json", "pytorch_lora_weights.safetensors")
+RELEASE_V2_FILES = ("training_config.json", "ship.json", "pytorch_lora_weights.safetensors")
+
+
+def fetch_release_file(path, dest):
+    """Download one released file and check its SHA-256. A good local copy is reused."""
+    dest = Path(dest)
+    if dest.exists() and sha256_file(dest) == RELEASE_SHA256[path]:
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(f".{dest.name}.part")
+    urllib.request.urlretrieve(f"{RELEASE_URL}/{path}", tmp)
+    if sha256_file(tmp) != RELEASE_SHA256[path]:
+        tmp.unlink()
+        raise RuntimeError(f"The download of {path} does not match its SHA-256. Run this cell again.")
+    os.replace(tmp, dest)
+    return dest
+
+
+def lora_complete(folder):
+    """A finished LoRA folder: the weights match the hash in training_config.json (which is written last)."""
+    cfg, weights = Path(folder) / "training_config.json", Path(folder) / "pytorch_lora_weights.safetensors"
+    return (cfg.exists() and weights.exists()
+            and sha256_file(weights) == json.loads(cfg.read_text()).get("weights_sha256"))
+
+
+def first_complete_lora(*folders):
+    return next((f for f in folders if lora_complete(f)), None)
+
+
+def keep_previous_lora(folder):
+    """Before a new training result is saved: move the old one to previous/<hash>, so that it is never lost."""
+    folder = Path(folder)
+    weights = folder / "pytorch_lora_weights.safetensors"
+    if weights.exists():
+        old = folder / "previous" / sha256_file(weights)[:12]
+        old.mkdir(parents=True, exist_ok=True)
+        for p in [p for p in folder.iterdir() if p.is_file()]:
+            os.replace(p, old / p.name)
+        print("The older LoRA is kept in", old)
+
+
+# ---- training helpers
+def freeze(*models):
+    for m in models:
+        m.requires_grad_(False)
+
+
+def rng_state():
+    return {"python": random.getstate(), "numpy": np.random.get_state(), "torch": torch.get_rng_state(),
+            "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else []}
+
+
+def set_rng_state(state):
+    random.setstate(state["python"]); np.random.set_state(state["numpy"]); torch.set_rng_state(state["torch"])
+    if state["cuda"] and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(state["cuda"])
+
+
+def optimizer_step(scaler, optimizer, params, max_norm=1.0):
+    """Clip and step. Returns False if GradScaler skipped the update (fp16 overflow): then the weights did
+    not change, so the step counter and the learning rate must not change either."""
+    scaler.unscale_(optimizer)
+    torch.nn.utils.clip_grad_norm_(params, max_norm)
+    before = scaler.get_scale()
+    scaler.step(optimizer)
+    scaler.update()
+    optimizer.zero_grad(set_to_none=True)
+    return scaler.get_scale() >= before
 
 
 def free_gpu(*names):
@@ -370,9 +496,12 @@ def load_pipeline(adapters=()):
 
 
 def generate_image(pipe, prompt, seed, adapter=None, scale=1.0, steps=25, guidance=7.5,
-                   negative_prompt=NEGATIVE_PROMPT, height=RESOLUTION, width=RESOLUTION, extra_adapters=()):
+                   negative_prompt=NEGATIVE_PROMPT, height=RESOLUTION, width=RESOLUTION, extra_adapters=(),
+                   on_step=None):
     """adapter=None means the base model without any LoRA. extra_adapters: (name, weight) pairs that are
-    active as well, for example the Hyper-SD speed LoRA of the app. Returns (image, nsfw_flag)."""
+    active as well, for example the Hyper-SD speed LoRA of the app. on_step(number, latents): called with
+    the start noise (0) and after each step; if it returns False, the generation stops.
+    Returns (image, nsfw_flag)."""
     listed = pipe.get_list_adapters() if hasattr(pipe, "get_list_adapters") else {}
     names = ([adapter] if adapter is not None else []) + [n for n, _ in extra_adapters]
     weights = ([scale] if adapter is not None else []) + [w for _, w in extra_adapters]
@@ -386,34 +515,49 @@ def generate_image(pipe, prompt, seed, adapter=None, scale=1.0, steps=25, guidan
         if te and adapter not in te:
             pipe.text_encoder.disable_adapters()   # a UNet-only LoRA (v1) must not use the v2 text adapter
     g = torch.Generator(SEED_DEVICE).manual_seed(int(seed))
-    out = pipe(prompt, negative_prompt=negative_prompt, num_inference_steps=int(steps),
-               guidance_scale=float(guidance), height=int(height), width=int(width), generator=g)
+    watch = {}
+    if on_step is not None:
+        # the same numbers that the pipeline draws from this seed
+        on_step(0, torch.randn((1, 4, int(height) // 8, int(width) // 8), device=SEED_DEVICE, dtype=GEN_DTYPE,
+                               generator=torch.Generator(SEED_DEVICE).manual_seed(int(seed))))
+
+        def after_step(p, i, _t, tensors):
+            if on_step(i + 1, tensors["latents"]) is False:
+                p._interrupt = True
+            return {}
+        watch = {"callback_on_step_end": after_step, "callback_on_step_end_tensor_inputs": ["latents"]}
+    out = pipe(prompt, negative_prompt=negative_prompt, num_inference_steps=int(steps), guidance_scale=float(guidance),
+               height=int(height), width=int(width), generator=g, **watch)
     nsfw = bool(out.nsfw_content_detected[0]) if getattr(out, "nsfw_content_detected", None) else False
     return out.images[0], nsfw
 
 
 def generate_or_reuse(jobs, adapters):
     """Restart-safe generation. jobs: dicts with prompt, seed, adapter, path.
-    An image that is already on Drive is reused; only missing images are generated (the
-    pipeline is loaded only if something is missing). Each image is saved at once, so a
-    runtime stop loses at most the image in progress."""
+    An image that exists is reused if its record (inside the PNG file) has the same prompt, seed, LoRA
+    weights and base model; the other images are generated (the pipeline is loaded only if one is
+    needed). Each image is saved at once, so a runtime stop loses at most the image in progress."""
     pipe, results, made = None, [], 0
+    lora_sha = {name: sha256_file(Path(folder) / "pytorch_lora_weights.safetensors") for name, folder in adapters}
     for j in jobs:
         p = Path(j["path"])
         p.parent.mkdir(parents=True, exist_ok=True)
-        flags_file = p.parent / "nsfw.json"
-        flags = json.loads(flags_file.read_text()) if flags_file.exists() else {}
-        if p.exists():
-            img, nsfw = Image.open(p).convert("RGB"), bool(flags.get(p.name, False))
+        made_from = json.dumps([j["prompt"], NEGATIVE_PROMPT, j["seed"], lora_sha.get(j["adapter"]), BASE_MODEL,
+                                BASE_REVISION, RESOLUTION])
+        old = Image.open(p) if p.exists() else None
+        if old is not None and old.info.get("made_from") == made_from:
+            img, nsfw = old.convert("RGB"), old.info.get("nsfw") == "True"
         else:
             if pipe is None:
                 pipe = load_pipeline(adapters)
             img, nsfw = generate_image(pipe, j["prompt"], j["seed"], adapter=j["adapter"])
-            tmp = p.with_name(p.stem + ".part.png")
-            img.save(tmp)
-            os.replace(tmp, p)                       # atomic: never a half-written image
-            flags[p.name] = nsfw
-            flags_file.write_text(json.dumps(flags))
+            if old is not None:
+                old.close()
+            tmp, record = p.with_name(p.stem + ".part.png"), PngInfo()
+            record.add_text("made_from", made_from)
+            record.add_text("nsfw", str(nsfw))
+            img.save(tmp, pnginfo=record)
+            os.replace(tmp, p)                       # atomic: the image and its record change together
             made += 1
         results.append((img, nsfw))
     if pipe is not None:
@@ -425,10 +569,11 @@ def generate_or_reuse(jobs, adapters):
 
 # ---- CLIP judge: automatic proxy metrics (Stage 4 label check, Stages 2 and 6 metrics)
 class ClipJudge:
-    def __init__(self, name="openai/clip-vit-large-patch14"):
+    def __init__(self, name="openai/clip-vit-large-patch14", revision="32bd64288804d66eefd0ccbe215aa642df71cc41"):
         from transformers import CLIPModel, CLIPProcessor
-        self.model = CLIPModel.from_pretrained(name, torch_dtype=torch.float16).to(DEVICE).eval()
-        self.proc = CLIPProcessor.from_pretrained(name)
+        self.model = CLIPModel.from_pretrained(name, revision=revision, use_safetensors=True,
+                                               torch_dtype=torch.float16).to(DEVICE).eval()
+        self.proc = CLIPProcessor.from_pretrained(name, revision=revision)
 
     @staticmethod
     def _features(out):
@@ -479,8 +624,13 @@ print("Setup complete.")
 
 # %%
 # v2 helpers (pure functions; tests/test_v2_helpers.py loads this cell alone)
+import hashlib
+import json
 import math as _math
+import random
 import re
+import unicodedata
+from pathlib import Path
 
 # Kaggle item labels -> caption words. The name comes first, so that the model learns the name.
 ITEM_NAMES = {
@@ -581,16 +731,192 @@ def negative_for(category):
     return TUNED_NEG
 
 
-# Nepali dress names -> English, applied before NLLB (NLLB turned "हाकु पतासी" into "Haku Dotasi")
-DRESS_GLOSSARY = {"हाकु पतासी": "haku patasi", "हाकु पतासि": "haku patasi", "हाकुपतासी": "haku patasi",
-                  "दौरा सुरुवाल": "daura suruwal", "दौरा-सुरुवाल": "daura suruwal", "ढाका टोपी": "dhaka topi",
-                  "गुन्यू चोलो": "gunyu cholo", "गुन्यु चोलो": "gunyu cholo", "चौबन्दी चोलो": "chaubandi cholo",
-                  "न्यापु सिखः": "nyapu shikha", "तपालन": "tapalan"}
+# ---- prompt words: English, Devanagari, romanized Nepali and a mix of them
+def _deva(pattern):
+    """A Devanagari name as a whole word. A case ending (मा, को, ले ...) may follow; it becomes a separate word."""
+    return re.compile(rf"(?<![ऀ-ॿ])(?:{pattern})(?=(?:मा|को|का|की|ले|लाई|सँग|सहित|र)?(?![ऀ-ॿ]))")
+
+
+def _roman(pattern):
+    return re.compile(rf"(?<![a-z])(?:{pattern})(?![a-z])", re.I)
+
+
+_CHOLO, _CHOLO_NP, _GAP = r"chh?ol[oi]", r"चोल(?:ो|ी|ि)", r"[\s-]*"
+_GUNYU, _GUNYU_NP = r"gun(?:iy|ey|y|i|e)(?:oo|ou|u|o)n?", r"गुन(?:्य[ुूो]|िय[ुूो]|ि[उऊ])ँ?"
+_CHAU, _CHAU_NP = r"ch(?:au|ou|aw)bandh?(?:i|ee)", r"चौब(?:न्|ं)[दध][िी]"
+_NOT_CLOTH = r"(?!\s*(?:quilt|stitch|embroider|work|sari|saree|blanket|throw|scarf|cloth))"     # Bengali kantha
+_DHAKA, _DHAKA_NP = r"dhaa?kaa?(?:\s+ko|ko)?", r"ढाका(?:\s*को)?"
+# (name in the prompt, romanized spellings, Devanagari spellings). The first match wins, so the longer names come first.
+DRESS_NAMES = [(name, _roman(roman), _deva(deva)) for name, roman, deva in [
+    ("haku patasi", rf"haa?ku{_GAP}(?:pataa?sh?(?:i|ee)|patsi|parsh?i)", rf"हाक[ुू]{_GAP}(?:प[टत]ास[िी]|पर्स[िी])"),
+    ("gunyu cholo", rf"{_GUNYU}{_GAP}{_CHOLO}", rf"{_GUNYU_NP}{_GAP}{_CHOLO_NP}"),
+    ("chaubandi cholo", rf"{_CHAU}{_GAP}{_CHOLO}", rf"{_CHAU_NP}{_GAP}{_CHOLO_NP}"),
+    ("dhaka cholo", rf"{_DHAKA}{_GAP}{_CHOLO}", rf"{_DHAKA_NP}{_GAP}{_CHOLO_NP}"),
+    ("daura suruwal", rf"daa?u?raa?{_GAP}s(?:uru|oor[uo]o?|ur)[wv]aa?l", rf"द(?:ौ|ाउ)रा{_GAP}सुर[ुू्]?वाल"),
+    ("dhaka topi", rf"{_DHAKA}{_GAP}top(?:i|ee)", rf"{_DHAKA_NP}{_GAP}टोप[िी]"),
+    # angi, tongkok and angdung are forms of the bakkhu
+    ("bakkhu", r"ba(?:khkh|kkh|khh|kh|kk)(?:u|oo)|tongkok|angdung", r"ब(?:ख्ख|क्ख|ख)[ुू]|आ(?:ङ्|ं)गी"),
+    ("gunyu", _GUNYU, _GUNYU_NP),
+    ("chaubandi", _CHAU, _CHAU_NP),
+    ("nyapu shikha", rf"nh?yaa?pu{_GAP}sh?ikhaa?h?", rf"न्ह?्?याप[ुू]{_GAP}[शस]िख(?:ा|ः|:)?"),
+    ("patuka", r"pat(?:u|oo)k(?:aa?|i)", r"पट[ुू]क[ाी]"),
+    ("cholo", r"chh?olo", r"चोलो"),
+    ("dhaka", r"dhaakaa?", r"ढाका"),
+    ("topi", r"topi", r"टोप[िी]"),
+    ("tapalan", r"tapaa?lan", r"तपालन"),
+    ("pangden", r"pang[\s-]?d(?:h?e|ai)n", r"पा(?:ङ्?|ं)[दड]ेन"),
+    ("chuba", r"chh?ub(?:aa?)", r"[चछ][ुू][बप]ा"),
+    ("ghalek", r"ghal[ae]?ek", r"घलेक"),
+    ("phariya", r"(?:ph|f)ariyaa?", r"फरिया"), ("majetro", r"m[au]jh?etro", r"म[ुू]?जेत्रो"),
+    ("shyade", r"sh?yaa?de", r"[शस]्यादे"),
+    ("mekhli", r"mekha?l(?:i|ee)", r"मेख्?ल[िी]"),
+    ("tharu", r"thaaru", r"थार[ुू]"),
+    ("tilhari", r"tila?haa?r(?:i|ee)", r"तिल्?हर[िी]"),
+    ("naugedi", r"n[ao]u[\s-]?ged(?:i|ee)", r"नौ\s?गेड[िी]"),
+    ("potey", r"pote[y]?|potay", r"पोते"),
+    ("sirbandi", r"sh?ir[\s-]?bandh?(?:i|ee)", r"[शस]िर\s?ब(?:न्|ं)द[िी]"),
+    ("sirful", r"sh?ir[\s-]?(?:ph|f)(?:u|oo)l", r"[शस]िर\s?फ[ुू]ल"),
+    ("tayo", r"taayo|tayo", r"तायो|तायः"),
+    ("chyapte sun", r"ch(?:h?ya|e)pte[\s-]*sun", r"च(?:े|्या)प्टे\s*सुन"), ("phuli", r"(?:ph|f)ul(?:i|ee)", r"फुली"),
+    ("bulaki", r"bulaa?k(?:i|ee)", r"बुला[ँ]?क[िी]"),
+    ("mundri", r"mundar?(?:i|ee)|mundr(?:i|ee)", r"मु(?:न्|ं|ँ)द्र[िी]|मुन्दर[िी]"),
+    ("dhungri", r"dhunga?r(?:i|ee)", r"ढु(?:ङ्|ं|ँ)ग्र[िी]"),
+    ("chura", r"ch(?:u|oo)raa?", r"चुरा"),
+    ("kantha", rf"kanthaa?{_NOT_CLOTH}", r"क(?:ण्|ं|न्)ठा"),
+    ("hansuli", r"han?sul(?:i|ee)", r"ह(?:ँ|ं)?सु?ल[िी]"),
+    ("jantar", r"jantar(?!\s*mantar)", r"ज(?:न्|ं)तर"),
+    ("madwari", r"maa?ndwaa?r(?:i|ee)|madwaa?r(?:i|ee)", r"मा(?:ड|ँड|ण्ड)वार[िी]"),
+    ("ghau", r"ghau", r"घौ"),
+    ("coral", r"mu(?:n|m)?gaako|mungaa", r"म(?:ु|ू)(?:ँ|ं)?गा"),
+    ("turquoise", r"(?:f|ph)iro[jz]aa?", r"फि?ी?रोज़?ा"),
+    # places that NLLB often spells wrong
+    ("Bhaktapur", r"bhaktapur", r"भक्तपुर"), ("Kathmandu", r"kathmandu", r"काठमा(?:डौ|ण्डौ|न्डौ|ंडौ)[ंँ]?"),
+    ("Patan", r"patan", r"पाटन"), ("Lalitpur", r"lalitpur", r"ललितपुर"), ("Kirtipur", r"kirtipur", r"कीर्तिपुर|किर्तिपुर"),
+    ("Pokhara", r"pokhara", r"पोखरा"),
+]]
+# What each ornament looks like, in the words of the v2 captions where the training data has the item
+ORNAMENT_WORDS = {n: ITEM_NAMES[n] for n in ("nyapu shikha", "naugedi", "potey", "sirbandi", "sirful", "chura", "hansuli")}
+ORNAMENT_WORDS.update({
+    "tilhari": "tilhari, a long gold pendant on a green glass bead necklace",
+    "tayo": "tayo, a large gold pendant", "bulaki": "bulaki, a gold nose ornament",
+    "mundri": "mundri, gold earrings", "dhungri": "dhungri, small gold ear studs",
+    "kantha": "kantha, a gold bead necklace", "jantar": "jantar, a square gold amulet necklace",
+    "madwari": "madwari, large gold disc earrings", "phuli": "phuli, a small gold nose stud",
+    "chyapte sun": ITEM_NAMES["chyapte sun"], "shyade": "shyade, a round wool cap", "ghau": "ghau, a gold amulet box pendant"})
+_PEOPLE = "young woman|older woman|woman|young man|man|person|people|bride|groom|couple"
+# These words are also names or English words (Chad, Akash, keta salmon). They count only next to clear Nepali words.
+_UNCLEAR = set("chad keta manis kalo seto nilo sanga sundar sundari akash himal naya stri bato ful phul gau ghar nach "
+               "khola gham parba bazar nadi sahar rukh purano luga mandir jatra pahad rangin baseko thulo pani".split())
+ROMAN_WORDS = {   # romanized Nepali -> English
+    **dict.fromkeys(("lagayeko lagaeko lagayeki lagaeki lagayera lagaera laeko laeki layeko layeki lagaune laune "
+                     "pahireko pahireki pahirera pahirne").split(), "wearing"),
+    **dict.fromkeys("keti ketee yuwati".split(), "young woman"), **dict.fromkeys("keta yuwa".split(), "young man"),
+    **dict.fromkeys("mahila aimai stri".split(), "woman"), "purush": "man", "manche": "person", "manchhe": "person",
+    "manis": "person", "budhi": "older woman", "budho": "older man", "dulahi": "bride", "dulaha": "groom",
+    "sundar": "beautiful", "sundari": "beautiful", "ramro": "beautiful", "ramri": "beautiful",
+    "rato": "red", "raato": "red", "kalo": "black", "kaalo": "black", "seto": "white", "hariyo": "green",
+    "nilo": "blue", "pahelo": "yellow", "pahenlo": "yellow", "gulabi": "pink", "sunaulo": "golden", "rangin": "colorful",
+    "thulo": "large", "purano": "old", "naya": "new", "euta": "a", "eutaa": "a", "euti": "a", "duita": "two",
+    "himal": "snowy mountain", "pahad": "hills", "mandir": "temple", "gaun": "village", "gau": "village",
+    "ghar": "house", "sahar": "city", "bazar": "market", "bato": "road", "nadi": "river", "khola": "river",
+    "jharana": "waterfall", "rukh": "tree", "aakash": "sky", "akash": "sky", "phool": "flower", "phul": "flower",
+    "ful": "flower", "jatra": "street festival", "chadparba": "festival", "chad": "festival", "parba": "festival",
+    "bihe": "wedding", "nach": "dance", "gham": "sunlight", "ujyalo": "bright light", "bihana": "morning",
+    "sanjh": "evening", "saanjh": "evening", "gahana": "jewelry", "gahanaa": "jewelry", "sunko": "gold",
+    "chandiko": "silver", "ubhieko": "standing", "ubhiyeko": "standing", "ubhieki": "standing", "ubhiyeki": "standing",
+    "baseko": "sitting", "baseki": "sitting", "hasdai": "smiling", "hasdei": "smiling", "hansdai": "smiling",
+    "haseko": "smiling", "nachdai": "dancing", "nachdei": "dancing", "nacheko": "dancing", "hinddai": "walking",
+    "herdai": "looking", "bokeko": "carrying", "bokeki": "carrying", "sanga": "with", "sangai": "with",
+    "lugaa": "clothes", "luga": "clothes", "poshak": "dress", "pahiran": "dress"}
+_PLACE_WORDS = {"agadi": "in front of", "agaadi": "in front of", "pachhadi": "behind", "pachadi": "behind",
+                "najik": "near", "mathi": "on", "bhitra": "inside", "bahira": "outside", "chheuma": "beside",
+                "bichma": "in the middle of"}
+_PLACES = "Bhaktapur|Kathmandu|Patan|Lalitpur|Kirtipur|Pokhara"
+_SMALL_WORDS = {"ra": "and", "ko": "", "ka": "", "ki": "", "le": "", "lai": "", "pani": "", "ani": "and"}
+
+
+def canonical_names(text, found=None):
+    """One spelling for each dress and ornament name, for all scripts. found: a list that gets the names."""
+    text = unicodedata.normalize("NFC", str(text)).replace("\u200c", "").replace("\u200d", "")
+    text = re.sub(r"\s*[।॥]", ",", text)                 # the Nepali full stop is no part of a word
+    for name, roman, deva in DRESS_NAMES:
+        def put(m, name=name):
+            if found is not None and name not in found:
+                found.append(name)
+            return m.group() if " ".join(m.group().lower().split()) == name.lower() else name
+        text = roman.sub(put, text)
+        text = re.sub(r"(?<=[a-z])(?=[ऀ-ॿ])", " ", deva.sub(put, text))
+    return text
 
 
 def protect_dress_names(text):
-    for np_name, en in DRESS_GLOSSARY.items():
-        text = text.replace(np_name, en)
+    return canonical_names(text)
+
+
+def romanized_to_english(text):
+    """Word by word, with the place words and "wearing" moved to the English order. The CLIP text encoder
+    of SD 1.5 needs the words, not the grammar. A text with no known romanized Nepali word is not changed."""
+    text = re.sub(rf"(?<!in )\b({_PLACES})\s*maa?\b", r"in \1", text, flags=re.I)
+    words = re.findall(r"[A-Za-z]+", text)
+    stem = lambda w: w[:-2] if w[-2:] in ("ma", "ko") and w[:-2] in ROMAN_WORDS else w
+    known = [stem(w.lower()) for w in words if stem(w.lower()) in ROMAN_WORDS]
+    hits = len(known)
+    if all(w in _UNCLEAR for w in known) and (hits < 2 or 2 * hits < len(words)):
+        return text
+    nepali = hits >= 2 or hits / len(words) >= 0.2       # enough to read "ma", "ko", "ra" as Nepali too
+    text = re.sub(r"\bpani (?=bok|bhar|li(?:era|yera|eki|yeki))", "water ", text, flags=re.I)   # pani: water, or "also"
+    place = "|".join(_PLACE_WORDS)
+    if nepali:
+        text = re.sub(rf"\b([A-Za-z]+?)(?:\s*ko)?\s+({place})\b", lambda m: f", {_PLACE_WORDS[m[2].lower()]} {m[1]}",
+                      text, flags=re.I)
+        text = re.sub(r"\b([A-Za-z]+)\s+maa?\b", r", in \1", text, flags=re.I)
+
+    def one(m):
+        w = m.group().lower()
+        if w in ROMAN_WORDS:
+            return ROMAN_WORDS[w]
+        if stem(w) != w:
+            return (", in " if w.endswith("ma") else "") + ROMAN_WORDS[stem(w)]
+        return _SMALL_WORDS.get(w, m.group()) if nepali else m.group()
+    text = re.sub(r"[A-Za-z]+", one, text)
+    out = []
+    for part in (re.sub(r"\s+", " ", p).strip() for p in text.split(",")):
+        who = rf"((?:a |two )?(?:beautiful )?(?:{_PEOPLE}))"
+        part = re.sub(rf"^(?!{who})(.+?) wearing {who}\b", r"\3 wearing \2", part)     # X lagayeki keti
+        part = re.sub(rf"^{who} (?!wearing)(.+?) wearing\b", r"\1 wearing \2", part)   # keti X lagayeki
+        if part:
+            out.append(part)
+    return ", ".join(out)
+
+
+def prompt_to_english(text, translate):
+    """Any mix of English, Devanagari and romanized Nepali -> an English prompt. translate: a function that
+    translates Devanagari text (None: Devanagari text stays as it is). Dress names never go missing."""
+    found = []
+    text = canonical_names(text, found)
+    text = romanized_to_english(text)
+    if translate and re.search(r"[ऀ-ॿ]", text):
+        text = re.sub(r"लगाए(?=(?:की|को|का)(?![ऀ-ॿ]))", "पहिरे", text)     # NLLB reads लगाएकी (wears) as "planted"
+        rest = text
+        for n in found:
+            rest = re.sub(re.escape(n), " ", rest, flags=re.I)
+        n_np, n_en = len(re.findall(r"[ऀ-ॿ]+", rest)), len(re.findall(r"[A-Za-z]+", rest))
+        if n_np >= n_en:
+            text = translate(text)                      # a Nepali sentence: translate it as a whole
+        else:                                           # an English sentence with some Nepali words
+            text = re.sub(r"[ऀ-ॿ]+(?:\s+[ऀ-ॿ]+)*", lambda m: re.sub(r"^(the|a|an) ", "", translate(m.group()).strip(" ."), flags=re.I), text)
+    missing = [n for n in found if n.lower() not in text.lower() and not any(n != o and n in o for o in found)]
+    return re.sub(r"\s+", " ", text + "".join(f", {n}" for n in missing)).strip(" ,")
+
+
+def describe_ornaments(text, dress=""):
+    """Add a short description after the first use of each ornament name ("potey" -> "potey, a glass bead necklace").
+    dress: the dress description before the prompt. Its ornaments need no second description (CLIP reads 77 tokens)."""
+    for name, words in ORNAMENT_WORDS.items():
+        if words not in text.lower() and name not in dress:
+            extra = words[len(name):]
+            text = re.sub(rf"\b{name}\b{_NOT_CLOTH}(?!\s*mantar)(?:\s+(?:{extra.split()[-1]}))?", lambda m: m.group()[:len(name)] + extra, text,
+                          count=1, flags=re.I)
     return text
 
 
@@ -600,61 +926,114 @@ DRESS_KEYWORDS = [
     ("newar", r"haku\s*pat[a]?si|haku\s*parsi|jyapu|newar[i]?\s+(dress|attire|costume|outfit|sari)"),
     ("daura_suruwal", r"daura|suruwal|labeda"),
     ("sari_cholo", r"dhaka\s+cholo|dhaka\s+blouse|sari\s+with\s+(a\s+)?dhaka"),
-    ("dhaka_topi", r"dhaka\s+topi|dhaka\s+cap|\btopi\b"),
-    ("gunyu_cholo", r"gun[yi][ou]"),
+    ("dhaka_topi", r"dhaka\s+topi|dhaka\s+cap|\btopi\b(?!\s+antelope)"),
+    ("gunyu_cholo", r"\bgunyu\b"),
     ("chaubandi_cholo", r"chaubandi"),
+    ("bakkhu", r"\bbakkhu\b"),
     ("gurung", r"gurung|ghalek|makhamali"),
-    ("sherpa", r"sherpa|\bchuba\b|pangden"),
+    ("sherpa", r"sherpa(?!([\s-]*(lined|fleece|jacket|hoodie|blanket|collar)))|\bchuba\b|pangden"),
     ("tharu", r"\btharu\b"),
     ("limbu", r"limbu|mekhli"),
 ]
 
 
 def detect_category(text):
-    """The dress category named in an English prompt, or None (used when no category is chosen)."""
-    t = str(text or "").lower()
+    """The dress category named in a prompt (any spelling), or None (used when no category is chosen)."""
+    t = canonical_names(text or "").lower()
     return next((cat for cat, pat in DRESS_KEYWORDS if re.search(pat, t)), None)
+
+
+def is_flagged(category, predicted, p_predicted, limit=0.6):
+    """Stage 4: CLIP is sure that an image shows another dress category."""
+    return predicted != category and float(p_predicted) > limit
+
+
+# ---- training runs (Stages 5 and 7): one folder for each run, and a sample order that can continue
+def training_files(metadata):
+    """A metadata.jsonl file and all images that it names: the data part of the fingerprint."""
+    metadata = Path(metadata)
+    if not metadata.exists():
+        raise RuntimeError(f"{metadata} is missing. Run Stage 3 (collect), Stage 4 (clean and caption) and, for v2, "
+                           f"Stage 7a first.")
+    rows = [json.loads(line) for line in metadata.read_text(encoding="utf-8").splitlines()]
+    return [metadata] + [metadata.parent / r["file_name"] for r in rows]
+
+
+def run_fingerprint(data_files, parents, settings):
+    """A hash of the training data (names and bytes), the start weights and the settings."""
+    h = hashlib.sha256()
+    for p in sorted(Path(p) for p in data_files):
+        h.update(p.name.encode() + b"\0" + hashlib.sha256(p.read_bytes()).digest())
+    h.update(json.dumps([sorted(parents), settings], sort_keys=True, default=str).encode())
+    return h.hexdigest()
+
+
+def open_run(root, fingerprint, settings, force=False):
+    """The checkpoint folder of a training run. It continues the newest run with the same fingerprint, else it
+    starts a new folder. force=True never continues a finished run or a run that was not forced."""
+    root = Path(root)
+    runs = []
+    for f in root.glob("run_*/run.json"):
+        info_ = json.loads(f.read_text())
+        if info_["fingerprint"] == fingerprint and (not force or (info_["forced"] and not info_["finished"])):
+            runs.append((info_["number"], f.parent))
+    if runs:
+        return max(runs)[1]
+    number = 1 + max([int(p.name.split("_")[1]) for p in root.glob("run_*_*")], default=0)
+    folder = root / f"run_{number:03d}_{fingerprint[:8]}"
+    folder.mkdir(parents=True)
+    (folder / "run.json").write_text(json.dumps({"number": number, "fingerprint": fingerprint, "forced": bool(force),
+                                                 "finished": False, "settings": settings}, indent=2, default=str))
+    return folder
+
+
+def finish_run(folder):
+    f = Path(folder) / "run.json"
+    f.write_text(json.dumps({**json.loads(f.read_text()), "finished": True}, indent=2))
+
+
+def last_checkpoint(folder, files=("state.pt", "pytorch_lora_weights.safetensors")):
+    """The newest complete step_N folder, or None."""
+    ok = [c for c in Path(folder).glob("step_*") if all((c / f).exists() for f in files)]
+    return max(ok, key=lambda c: int(c.name.split("_")[1]), default=None)
+
+
+class ResumableSampler:
+    """Endless sample order, fixed by the seed: epoch k is always the same list. `drawn` is the position,
+    so a resumed run continues with the next image and does not start the order again."""
+    def __init__(self, n, seed, weights=None, drawn=0):
+        self.n, self.seed, self.weights, self.drawn = n, seed, weights, drawn
+
+    def _epoch(self, k):
+        r = random.Random(f"{self.seed}-{k}")
+        return r.choices(range(self.n), self.weights, k=self.n) if self.weights else r.sample(range(self.n), self.n)
+
+    def __iter__(self):
+        while True:
+            k, pos = divmod(self.drawn, self.n)
+            for i in self._epoch(k)[pos:]:
+                self.drawn += 1
+                yield i
 
 
 # %% [markdown]
 # ## Quick start: use the trained LoRAs (no training)
 #
 # **Runtime > Run all** runs this cell and the app cell below it. The next cell downloads the
-# original Nepal LoRA (Hugging Face) and the trained v1 and v2 LoRAs of this project (GitHub), and
-# checks their SHA-256. It does not replace LoRAs that you trained yourself. To train everything
-# yourself, skip this cell and the app cell, and run Stages 1 to 7 first.
+# original Nepal LoRA (Hugging Face) and the released v1 and v2 LoRAs of this project (GitHub, one
+# fixed commit), and checks their SHA-256 against the values in this notebook. The files go to
+# `released_lora/`, not to the folders of the training stages, so they never replace a LoRA that you
+# trained and the training never looks finished. To train everything yourself, skip this cell and the
+# app cell, set `RUN_FULL_PIPELINE = True`, and run Stages 1 to 7 first.
 
 # %%
-# Quick start: download the trained LoRAs of this project
-import urllib.request
-
-GITHUB_REPO, GITHUB_BRANCH = "Prasha0x0/nepali-dress-lora", "main"
-RELEASES = {FINETUNED_DIR: ("results/finetuned_lora", ["training_config.json", "pytorch_lora_weights.safetensors"]),
-            PROJECT_DIR / "finetuned_lora_v2": ("results/finetuned_lora_v2",
-                                                ["training_config.json", "ship.json",
-                                                 "pytorch_lora_weights.safetensors"])}
-
-
-def release_ok(folder):
-    cfg, weights = folder / "training_config.json", folder / "pytorch_lora_weights.safetensors"
-    return (cfg.exists() and weights.exists()
-            and sha256_file(weights) == json.loads(cfg.read_text())["weights_sha256"])
-
-
+# Quick start: download the released LoRAs of this project
 ensure_original_copy()
-for folder, (src, names) in RELEASES.items():
-    if release_ok(folder):
-        print(f"Found a complete LoRA in {folder}: kept as it is.")
-        continue
-    folder.mkdir(parents=True, exist_ok=True)
+for folder, src, names in ((RELEASED_V1_DIR, "results/finetuned_lora", RELEASE_V1_FILES),
+                           (RELEASED_V2_DIR, "results/finetuned_lora_v2", RELEASE_V2_FILES)):
     for name in names:
-        url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}/{src}/{name}"
-        tmp = folder / f".{name}.part"
-        urllib.request.urlretrieve(url, tmp)
-        os.replace(tmp, folder / name)
-    if not release_ok(folder):
-        raise RuntimeError(f"The download to {folder} does not match its SHA-256. Run this cell again.")
-    print(f"Downloaded and verified {folder}")
+        fetch_release_file(f"{src}/{name}", folder / name)
+    print(f"Released LoRA ready (SHA-256 verified): {folder}")
 print("Quick start ready. Now run the next cell (the app).")
 
 # %% [markdown]
@@ -663,25 +1042,40 @@ print("Quick start ready. Now run the next cell (the app).")
 #
 # This cell starts the app and keeps running. Open the `gradio.live` link that it shows (or use the
 # app below the cell). The first start downloads SD 1.5 (2.7 GB); the Nepali translator (2.5 GB)
-# loads in the background, so English prompts work at once. To stop the app, stop this cell.
+# loads in the background, so English prompts work at once. To stop the app, stop this cell. The
+# notebook then stops too: it does not go on to the training.
 #
-# - Prompt in Nepali or English (Nepali is translated to English with NLLB-200, because the
-#   SD 1.5 text encoder only understands English). Dress names are kept by a small glossary.
-# - Choose the model: base, original Nepal LoRA, our fine-tuned v1, or v2 (Stage 7).
-# - Optional dress category: adds the exact dress description to the prompt, and sets the
-#   negative prompt for that dress.
-# - Mode: **Fast** (default) adds the Hyper-SD 8-step LoRA: 8 steps, guidance 5, about 2.5 s per image
-#   on a T4. **Standard** is the tested v2 setting: 30 steps, guidance 9, about 7 to 8.5 s per image.
-# - Defaults from the tests: portrait 512x768; the v2 default model and strength come from
-#   `finetuned_lora_v2/ship.json`, written after the blind-rater tests.
-# - **Compare** generates the same prompt and seed with all models side by side.
+# - **Prompt:** English, Nepali (Devanagari), romanized Nepali, or a mix. NLLB-200 translates
+#   Devanagari, because the SD 1.5 text encoder only understands English. A glossary knows the dress
+#   and ornament names in many spellings and never loses them.
+# - **From noise to image:** the app shows the image while it forms. After that, a slider goes
+#   through every step, from pure noise to the final image.
+# - **Dress (optional):** adds the exact dress description to the prompt, and sets the negative
+#   prompt for that dress. With no choice, the app looks for a dress name in the prompt.
+# - **Mode:** **Fast** (default) adds the Hyper-SD 8-step LoRA: 8 steps, guidance 5, about 2.5 s per
+#   image on a T4. **Standard** is the tested v2 setting: 30 steps, guidance 9, about 7 to 8.5 s.
+# - **More settings:** the model (base, original Nepal LoRA, v1, v2), strength, size, steps, guidance,
+#   seed and negative prompt. **Compare models** makes the same prompt and seed with each model.
+# - **Who can use it:** everyone who has the link. To ask for a password, set `APP_PASSWORD` in Setup 2.
+#   One image is made at a time; other people wait in a short queue.
 
 # %%
 import gradio as gr
+import io
+import logging
+import queue
 import threading
+import time
 # Import the translator classes here, in the main thread: imports inside a background thread can
 # deadlock with the imports of the SD 1.5 load (Python 3.13 _DeadlockError).
 from transformers import AutoTokenizer, M2M100ForConditionalGeneration
+from diffusers import AutoencoderTiny, DDIMScheduler
+from huggingface_hub import hf_hub_download
+
+free_gpu("app_pipe", "tiny_vae", "nllb")              # a second run of this cell: release the first app
+logging.getLogger("diffusers.pipelines.stable_diffusion.safety_checker").setLevel(logging.ERROR)   # the app tells it
+APP_CLOSED = threading.Event()                        # set when this cell stops
+GPU_LOCK = threading.Lock()                           # one pipeline: one image at a time, on every route
 
 NLLB_DEVICE = "cuda" if DEVICE == "cuda" else "cpu"   # on a TPU, text generation recompiles per prompt
 nllb_name = "facebook/nllb-200-distilled-600M"
@@ -691,50 +1085,45 @@ NLLB_REVISION = "a3e77be725cf30383f1faeb8d2f0b0ea98ac554e"
 nllb_ready, nllb_error = threading.Event(), []
 
 
-def load_nllb():
+def load_nllb(closed, ready, error):
     """Load the translator model in the background, so the app starts while it downloads (2.5 GB)."""
     global nllb
     try:
-        nllb = M2M100ForConditionalGeneration.from_pretrained(
+        model = M2M100ForConditionalGeneration.from_pretrained(
             nllb_name, revision=NLLB_REVISION, use_safetensors=True,
-            torch_dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32).to(NLLB_DEVICE).eval()
+            torch_dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32)
+        if not closed.is_set():
+            nllb = model.to(NLLB_DEVICE).eval()
     except Exception as e:
-        nllb_error.append(e)
+        error.append(e)
     finally:
-        nllb_ready.set()
+        ready.set()
 
 
-def to_english(text):
-    names = [en for np_name, en in DRESS_GLOSSARY.items() if np_name in text]
-    text = protect_dress_names(text)
-    if not SOURCE_LANG or not re.search(r"[ऀ-ॿ]", text):
-        return text                      # no Devanagari -> already English
-    if not nllb_ready.wait(timeout=600):
-        raise gr.Error("The Nepali translator is still loading. Try again in a minute.")
+def nllb_translate(text):
+    if not nllb_ready.wait(timeout=180):
+        raise gr.Error("The Nepali translator is still loading. Try again in a minute, or write in English.")
     if nllb_error:
         raise gr.Error(f"The Nepali translator did not load: {nllb_error[0]}")
     inp = nllb_tok(text, return_tensors="pt", truncation=True).to(NLLB_DEVICE)
     with torch.no_grad():
-        out = nllb.generate(**inp, max_length=200,
-                            forced_bos_token_id=nllb_tok.convert_tokens_to_ids("eng_Latn"))
-    en_text = nllb_tok.batch_decode(out, skip_special_tokens=True)[0]
-    missing = [n for n in dict.fromkeys(names) if n.lower() not in en_text.lower()]
-    return en_text + "".join(f", {n}" for n in missing)   # never lose a dress name in translation
+        out = nllb.generate(**inp, max_length=200, forced_bos_token_id=nllb_tok.convert_tokens_to_ids("eng_Latn"))
+    return nllb_tok.batch_decode(out, skip_special_tokens=True)[0]
 
 
-V2_DIR = PROJECT_DIR / "finetuned_lora_v2"
-v2_ship = json.loads((V2_DIR / "ship.json").read_text()) if (V2_DIR / "ship.json").exists() else {}
+# Your own trained LoRAs come first. Without them, the app uses the released LoRAs (Quick start).
+V1_DIR = first_complete_lora(FINETUNED_DIR, RELEASED_V1_DIR)
+V2_APP_DIR = first_complete_lora(PROJECT_DIR / "finetuned_lora_v2", RELEASED_V2_DIR)
+v2_ship = json.loads((V2_APP_DIR / "ship.json").read_text()) if V2_APP_DIR and (V2_APP_DIR / "ship.json").exists() else {}
 app_adapters = [("original", ORIGINAL_DIR)]
-if (FINETUNED_DIR / "pytorch_lora_weights.safetensors").exists():
-    app_adapters.append(("finetuned", FINETUNED_DIR))
-if (V2_DIR / "pytorch_lora_weights.safetensors").exists():
-    app_adapters.append(("finetuned_v2", V2_DIR))
+if V1_DIR:
+    app_adapters.append(("finetuned", V1_DIR))
+if V2_APP_DIR:
+    app_adapters.append(("finetuned_v2", V2_APP_DIR))
 app_pipe = load_pipeline(adapters=app_adapters)
 
 # Fast mode: the Hyper-SD 8-step LoRA (ByteDance) makes an image in 8 steps instead of 30 (about 3 times
 # faster). In the blind test of 13 December 2026 it also scored higher (results/benchmarks_2026-12-13/).
-from diffusers import DDIMScheduler
-from huggingface_hub import hf_hub_download
 HYPER_REPO, HYPER_FILE = "ByteDance/Hyper-SD", "Hyper-SD15-8steps-CFG-lora.safetensors"
 HYPER_REVISION = "bc08d970a87c74c71209491d64e3525845698863"
 app_pipe.load_lora_weights(hf_hub_download(HYPER_REPO, HYPER_FILE, revision=HYPER_REVISION),
@@ -744,23 +1133,34 @@ SCHEDULERS = {"standard": app_pipe.scheduler,
 MODES = {"Fast (8 steps)": ("fast", 8, 5.0), "Standard (30 steps)": ("standard", 30, 9.0)}  # kind, steps, guidance
 DEFAULT_MODE = "Fast (8 steps)"
 
+# A tiny image decoder (TAESD, 5 MB) for the steps in the slider. Without it, the slider shows rough previews.
+try:
+    tiny_vae = AutoencoderTiny.from_pretrained("madebyollin/taesd", revision="614f76814bbe30edbe2e627ace1c2234c81a2c0e",
+                                               torch_dtype=GEN_DTYPE).to(DEVICE).eval()
+except Exception as e:
+    print("The slider shows rough previews, because TAESD did not load:", e)
+    tiny_vae = None
+
 # Start the translator load only now, after the model loads above: their imports must not run at the
 # same time as the imports of the background thread.
 if SOURCE_LANG:
     nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
-    threading.Thread(target=load_nllb, daemon=True).start()
+    threading.Thread(target=load_nllb, args=(APP_CLOSED, nllb_ready, nllb_error), daemon=True).start()
 
 MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
-if any(n == "finetuned" for n, _ in app_adapters):
+if V1_DIR:
     MODEL_CHOICES["Fine-tuned v1 (ours)"] = "finetuned"
-if any(n == "finetuned_v2" for n, _ in app_adapters):
+if V2_APP_DIR:
     MODEL_CHOICES["Fine-tuned v2 (ours)"] = "finetuned_v2"
-DEFAULT_MODEL = ("Fine-tuned v2 (ours)" if v2_ship.get("default") and "Fine-tuned v2 (ours)" in MODEL_CHOICES
+DEFAULT_MODEL = ("Fine-tuned v2 (ours)" if v2_ship.get("default", True) and "Fine-tuned v2 (ours)" in MODEL_CHOICES
                  else "Fine-tuned v1 (ours)" if "Fine-tuned v1 (ours)" in MODEL_CHOICES else list(MODEL_CHOICES)[-1])
 DEFAULT_STRENGTH = float(v2_ship.get("strength", 1.0)) if DEFAULT_MODEL == "Fine-tuned v2 (ours)" else 1.0
 SIZES = {"Portrait 512x768": (512, 768), "Square 512x512": (512, 512)}
-CATEGORY_CHOICES = ["(none)"] + [v["label"] for v in CATEGORIES.values()]
-LABEL_TO_CAT = {v["label"]: k for k, v in CATEGORIES.items()}
+APP_CATEGORIES = {**CATEGORIES, **NEW_CATEGORIES}
+ANY_DRESS = "Find it in my prompt"
+CATEGORY_CHOICES = [ANY_DRESS] + [v["label"] for v in APP_CATEGORIES.values()]
+LABEL_TO_CAT = {v["label"]: k for k, v in APP_CATEGORIES.items()}
+MAX_PROMPT_CHARS, MAX_STEPS = 600, 50
 print("Models:", MODEL_CHOICES, "| default:", DEFAULT_MODEL, "strength", DEFAULT_STRENGTH)
 
 
@@ -772,24 +1172,31 @@ def build_prompt(user_prompt, category_label, negative):
     """Returns (English prompt, negative prompt, note). With no category chosen, a dress named in the
     prompt (detect_category) selects the category; its negative prompt is used if the box was not edited."""
     if not user_prompt or not user_prompt.strip():
-        raise gr.Error("Please enter a prompt.")
-    prompt_en = to_english(user_prompt.strip())
+        raise gr.Error("Please describe the image first.")
+    prompt_en = prompt_to_english(user_prompt.strip()[:MAX_PROMPT_CHARS], nllb_translate if SOURCE_LANG else None)
     cat = LABEL_TO_CAT.get(category_label)
     auto = cat is None and detect_category(prompt_en) is not None
     if auto:
         cat = detect_category(prompt_en)
-    if cat:
-        prompt_en = f"a photo of a {CATEGORIES[cat]['phrase']}, {prompt_en}"
-    negative = negative or ""
+    dress = APP_CATEGORIES[cat].get("app_phrase", APP_CATEGORIES[cat]["phrase"]) if cat else ""
+    prompt_en = describe_ornaments(prompt_en, dress)
+    if dress:
+        prompt_en = f"a photo of a {dress}, {prompt_en}"
+    negative = (negative or "")[:MAX_PROMPT_CHARS]
     if auto and negative.strip() == negative_for(None).strip():
         negative = negative_for(cat)
-    note = f"[dress found in the prompt: {CATEGORIES[cat]['label']}] " if auto else ""
+    note = f"[dress found in the prompt: {APP_CATEGORIES[cat]['label']}] " if auto else ""
     return prompt_en, negative, note
 
 
 def pick_seed(seed):
     seed = -1 if seed is None else int(seed)       # an empty seed box means random
-    return int(torch.randint(0, 2**31, (1,)).item()) if seed < 0 else seed
+    return int(torch.randint(0, 2**31, (1,)).item()) if seed < 0 else seed % 2**32
+
+
+def mode_defaults(mode):
+    _, steps, guidance = MODES[mode]
+    return steps, guidance
 
 
 def use_mode(mode):
@@ -799,78 +1206,264 @@ def use_mode(mode):
     return [("hyper8", 1.0)] if kind == "fast" else []
 
 
-def mode_defaults(mode):
-    _, steps, guidance = MODES[mode]
-    return steps, guidance
+# ---- the image while it forms
+# SD 1.5 works on 4 x 96 x 64 numbers ("latents"). This matrix turns them into rough colors, at almost no cost.
+LATENT_TO_RGB = torch.tensor([[0.298, 0.207, 0.208], [0.187, 0.286, 0.173], [-0.158, 0.189, 0.264],
+                              [-0.184, -0.271, -0.473]])
+
+
+def rough_preview(latents, scale=4):
+    x = latents[0].float().cpu().permute(1, 2, 0) @ LATENT_TO_RGB
+    im = Image.fromarray(((x / 2 + 0.5).clamp(0, 1) * 255).byte().numpy())
+    return im.resize((im.width * scale, im.height * scale), Image.BICUBIC)
+
+
+@torch.no_grad()
+def safe_preview(latents):
+    """The rough preview, or None if the safety checker of the pipeline does not accept it."""
+    im, checker = rough_preview(latents), getattr(app_pipe, "safety_checker", None)
+    if checker is None:
+        return im
+    px = app_pipe.feature_extractor(im, return_tensors="pt").pixel_values.to(DEVICE, GEN_DTYPE)
+    return None if checker(images=np.zeros((1, 8, 8, 3)), clip_input=px)[1][0] else im
+
+
+def to_bytes(im, kind="JPEG", **kw):
+    buf = io.BytesIO()
+    im.save(buf, format=kind, **kw)
+    return buf.getvalue()
+
+
+@torch.no_grad()
+def step_frames(latents, final):
+    """The images for the slider (JPEG bytes): noise, each step, and the final image."""
+    frames = []
+    with GPU_LOCK:                               # the app must not remove the decoder while it works
+        if tiny_vae is not None and not APP_CLOSED.is_set():
+            for i in range(0, len(latents) - 1, 8):
+                x = tiny_vae.decode(torch.cat(latents[:-1][i:i + 8]).to(DEVICE, GEN_DTYPE)).sample
+                x = ((x.float() / 2 + 0.5).clamp(0, 1) * 255).byte().permute(0, 2, 3, 1).cpu().numpy()
+                frames += [Image.fromarray(a) for a in x]
+    frames = frames or [rough_preview(x, scale=8) for x in latents[:-1]]
+    return [to_bytes(f, quality=80) for f in frames] + [to_bytes(final, "PNG")]
+
+
+def locked_generate(mode, on_step=None, **job):
+    """The only way to the shared pipeline. The lock is held by the thread that uses the GPU, so a visitor who
+    closes the page can never leave it locked. The scheduler and the adapters change inside the lock."""
+    with GPU_LOCK:
+        if APP_CLOSED.is_set():
+            raise gr.Error("The app is stopped.")
+        return generate_image(app_pipe, extra_adapters=use_mode(mode), on_step=on_step, **job)
+
+
+def generate_steps(mode, **job):
+    """Generator: ("step", number, latents) while the image forms, then ("done", image, nsfw, all latents)."""
+    events, stop, closed, latents = queue.Queue(), threading.Event(), APP_CLOSED, []
+
+    def on_step(i, x):
+        latents.append(x.detach().clone())
+        events.put(("step", i, latents[-1]))
+        return not (stop.is_set() or closed.is_set())      # False: stop this image
+
+    def work():
+        try:
+            events.put(("done", *locked_generate(mode, on_step=on_step, **job), latents))
+        except BaseException as e:
+            events.put(("error", e))
+
+    threading.Thread(target=work, daemon=True).start()
+    try:
+        while True:
+            event = events.get()
+            while event[0] == "step" and not events.empty():     # a slow connection: show the newest step only
+                event = events.get()
+            if event[0] == "error":
+                raise event[1]
+            yield event
+            if event[0] == "done":
+                return
+    finally:
+        stop.set()
 
 
 def app_generate(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size,
                  mode=DEFAULT_MODE):
+    steps = min(max(int(steps), 1), MAX_STEPS)
+    yield {out_status: "Reading your prompt.", step_in: gr.update(interactive=False), out_frames: []}
     (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
     w, h = SIZES[size]
-    img, nsfw = generate_image(app_pipe, prompt_en, seed, adapter=MODEL_CHOICES[model_label],
-                               scale=float(strength), steps=steps, guidance=guidance, negative_prompt=negative,
-                               height=h, width=w, extra_adapters=use_mode(mode))
+    yield {out_status: "Starting from noise.", out_prompt: note + prompt_en, out_seed: seed}
+    checked = 0.0
+    for event in generate_steps(mode, prompt=prompt_en, seed=seed, adapter=MODEL_CHOICES[model_label],
+                                scale=float(strength), steps=steps, guidance=guidance, negative_prompt=negative,
+                                height=h, width=w):
+        if event[0] == "step":
+            # the first quarter of the steps is almost only noise: no check necessary
+            preview = None
+            if event[1] < steps / 4:
+                preview = rough_preview(event[2])
+            elif time.time() - checked > 0.4:            # the check shares the GPU with the image: not at every step
+                checked, preview = time.time(), safe_preview(event[2])
+            yield {out_status: f"Forming the image. Step {event[1]} of {steps}.",
+                   step_in: gr.update(maximum=steps, value=event[1]), **({out_img: preview} if preview else {})}
+    _, img, nsfw, latents = event
     if nsfw:
         gr.Warning("The safety checker blocked this image. Try another seed.")
-    return img, note + prompt_en, seed
+        yield {out_img: None, out_status: "The safety checker blocked this image. Try another seed."}
+        return
+    yield {out_img: img, out_status: "Image ready. Move the slider to go back to the noise."}
+    frames = step_frames(latents, img)
+    last = len(frames) - 1
+    yield {out_frames: frames, step_in: gr.update(maximum=last, value=last, interactive=True)}
+
+
+def show_step(frames, step):
+    if not frames:
+        return gr.skip()
+    return Image.open(io.BytesIO(frames[min(max(int(step), 0), len(frames) - 1)]))
 
 
 def app_compare(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size,
                 mode=DEFAULT_MODE):
+    steps, gallery = min(max(int(steps), 1), MAX_STEPS), []
+    yield {out_status: "Reading your prompt.", out_gallery: gr.update(value=[], visible=True)}
     (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
     w, h = SIZES[size]
-    extra, gallery = use_mode(mode), []
-    for label, adapter in MODEL_CHOICES.items():
-        img, _ = generate_image(app_pipe, prompt_en, seed, adapter=adapter, scale=float(strength),
-                                steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w,
-                                extra_adapters=extra)
-        gallery.append((img, label))
-    return gallery, note + prompt_en, seed
+    yield {out_prompt: note + prompt_en, out_seed: seed}
+    for n, (label, adapter) in enumerate(MODEL_CHOICES.items(), 1):
+        yield {out_status: f"Making image {n} of {len(MODEL_CHOICES)}: {label}."}
+        img, nsfw = locked_generate(mode, prompt=prompt_en, seed=seed, adapter=adapter, scale=float(strength),
+                                    steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w)
+        gallery.append((img, label + (" (blocked by the safety checker)" if nsfw else "")))
+        yield {out_gallery: gallery}
+    yield {out_status: "Comparison ready. All images have the same prompt and seed."}
 
 
-with gr.Blocks(title="Nepali Traditional Dress Generator") as demo:
-    gr.Markdown("## Nepali Traditional Dress Generator\n"
-                "Type a description in Nepali or English. Choose a dress category for the most "
-                "authentic result. With no category, the app looks for a dress name in your prompt "
-                "(for example Haku Patasi or Daura Suruwal) and uses that dress.")
-    with gr.Row():
-        with gr.Column():
-            prompt_in = gr.Textbox(label="Prompt", lines=3,
-                                   placeholder="e.g. a woman at a festival in Bhaktapur, smiling")
-            category_in = gr.Dropdown(CATEGORY_CHOICES, value="(none)", label="Dress category")
-            model_in = gr.Dropdown(list(MODEL_CHOICES), value=DEFAULT_MODEL, label="Model")
-            strength_in = gr.Slider(0.0, 1.5, value=DEFAULT_STRENGTH, step=0.05, label="LoRA strength")
-            size_in = gr.Radio(list(SIZES), value="Portrait 512x768", label="Image size")
-            mode_in = gr.Radio(list(MODES), value=DEFAULT_MODE, label="Mode (Fast: Hyper-SD, 8 steps)")
-            steps_in = gr.Slider(4, 50, value=MODES[DEFAULT_MODE][1], step=1, label="Steps")
-            guid_in = gr.Slider(1, 12, value=MODES[DEFAULT_MODE][2], step=0.5, label="Guidance")
-            seed_in = gr.Number(value=-1, label="Seed (-1 = random)")
-            neg_in = gr.Textbox(value=negative_for(None), label="Negative prompt (set by the dress category)",
-                                lines=3)
-            with gr.Row():
-                gen_btn = gr.Button("Generate", variant="primary")
-                cmp_btn = gr.Button("Compare all models")
-        with gr.Column():
-            out_img = gr.Image(label="Generated image")
-            out_gallery = gr.Gallery(label="Comparison (same prompt and seed)", columns=4)
-            out_prompt = gr.Textbox(label="English prompt sent to the model")
-            out_seed = gr.Number(label="Seed used")
-    category_in.change(negative_for_label, category_in, neg_in)
-    mode_in.change(mode_defaults, mode_in, [steps_in, guid_in])
+# ---- look: black cotton, a red border and a small woven pattern
+APP_FONT = ["system-ui", "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", "Mangal", "sans-serif"]
+APP_THEME = gr.themes.Base(primary_hue="rose", secondary_hue="stone", neutral_hue="stone", font=APP_FONT,
+                           font_mono=["ui-monospace", "Consolas", *APP_FONT]).set(
+    body_background_fill="#f7f5f0", body_background_fill_dark="#191817",
+    block_background_fill="#fffdf8", block_background_fill_dark="#232120",
+    body_text_color="#24211f", body_text_color_dark="#f7f2e9",
+    body_text_color_subdued="#59534e", body_text_color_subdued_dark="#c9c1b7",
+    block_title_text_color="*body_text_color", block_title_text_color_dark="*body_text_color",
+    block_label_text_color="*body_text_color", block_label_text_color_dark="*body_text_color",
+    input_background_fill="#ffffff", input_background_fill_dark="#1c1b1a",
+    input_border_color="#817970", input_border_color_dark="#91877d",
+    input_placeholder_color="#6b645d", input_placeholder_color_dark="#b3aaa0",
+    slider_color="#81283a", slider_color_dark="#efa5ad",
+    checkbox_background_color_selected="#81283a", checkbox_background_color_selected_dark="#b8485c",
+    checkbox_border_color_selected="#81283a", checkbox_border_color_selected_dark="#efa5ad",
+    button_primary_background_fill="#81283a", button_primary_background_fill_hover="#692031",
+    button_primary_text_color="#ffffff", button_primary_background_fill_dark="#efa5ad",
+    button_primary_background_fill_hover_dark="#fac0c5", button_primary_text_color_dark="#2b1519",
+    button_primary_text_color_hover_dark="#2b1519")
+APP_CSS = """
+#nd-app { max-width: 72rem; margin-inline: auto; gap: 1.1rem; line-height: 1.55; }
+#nd-header { position: relative; overflow: hidden; padding: 1.5rem clamp(1rem, 3vw, 2rem) 1.1rem;
+  background: var(--block-background-fill); border: 1px solid var(--border-color-primary); border-radius: .8rem; }
+#nd-header::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; background:
+  conic-gradient(from 135deg at 50% 0%, #f5d99c 90deg, transparent 0) top / 16px 4px repeat-x,
+  conic-gradient(from 315deg at 50% 100%, #f5d99c 90deg, transparent 0) bottom / 16px 4px repeat-x, #81283a; }
+#nd-header h1 { font-size: 1.5rem; margin: 0 0 .3rem; }
+#nd-layout { align-items: flex-start; gap: clamp(1rem, 3vw, 2rem); }
+#nd-stage { width: min(100%, 512px); margin-inline: auto; }
+#nd-stage img { width: 100%; height: auto; }
+#nd-generate, #nd-compare { min-height: 44px; }
+#nd-caption, #nd-status { width: min(100%, 512px); margin-inline: auto; }
+#nd-caption p { color: var(--body-text-color-subdued); font-size: .92rem; }
+#nd-status { min-height: 1.6em; }
+#nd-status p { font-weight: 600; }
+#nd-app :focus-visible { outline: 3px solid var(--body-text-color) !important; outline-offset: 2px; }
+@media (max-width: 720px) { #nd-layout { flex-direction: column; align-items: stretch; } }
+@media (prefers-reduced-motion: reduce) {
+  #nd-app *, #nd-app *::before, #nd-app *::after { animation-duration: .01ms !important; transition-duration: 0s !important; } }
+"""
+EXAMPLES = ["A young woman in Haku Patasi, white background",
+            "हाकु पटासी लगाएकी महिला, पुरानो मन्दिर अगाडि",
+            "haku patasi lagayeki mahila, mandir ko agadi",
+            "A smiling woman in हाकु पटासी at a jatra in Patan"]
+# On a phone the picture is below the buttons: bring it into view
+SHOW_RESULT = """() => { if (innerWidth <= 720) document.querySelector("#nd-result").scrollIntoView({behavior: "smooth"}); }"""
+
+with gr.Blocks(title="Nepali dress image studio", delete_cache=(600, 1800)) as demo:
+    with gr.Column(elem_id="nd-app"):
+        gr.Markdown("# Nepali dress image studio\n"
+                    "Describe a picture in English, नेपाली or romanized Nepali. Haku Patasi works. "
+                    "Gunyu Cholo and Chaubandi Cholo still come out wrong. We are working on them.",
+                    elem_id="nd-header")
+        with gr.Row(elem_id="nd-layout"):
+            with gr.Column(elem_id="nd-controls"):
+                prompt_in = gr.Textbox(label="Describe the image", lines=3, max_length=MAX_PROMPT_CHARS,
+                                       placeholder="The dress, the person, the place, the light", elem_id="nd-prompt")
+                gr.Examples([[e] for e in EXAMPLES], prompt_in, label="Try one of these", elem_id="nd-examples",
+                            api_visibility="private")
+                category_in = gr.Dropdown(CATEGORY_CHOICES, value=ANY_DRESS, label="Dress", elem_id="nd-dress")
+                mode_in = gr.Radio(list(MODES), value=DEFAULT_MODE, label="Mode", elem_id="nd-mode")
+                with gr.Row():
+                    gen_btn = gr.Button("Generate", variant="primary", min_width=120, elem_id="nd-generate")
+                    cmp_btn = gr.Button("Compare models", min_width=120, elem_id="nd-compare")
+                with gr.Accordion("More settings", open=False, elem_id="nd-more"):
+                    model_in = gr.Dropdown(list(MODEL_CHOICES), value=DEFAULT_MODEL, label="Model")
+                    strength_in = gr.Slider(0.0, 1.5, value=DEFAULT_STRENGTH, step=0.05, label="LoRA strength")
+                    size_in = gr.Radio(list(SIZES), value="Portrait 512x768", label="Image size")
+                    steps_in = gr.Slider(4, MAX_STEPS, value=MODES[DEFAULT_MODE][1], step=1, label="Steps")
+                    guid_in = gr.Slider(1, 12, value=MODES[DEFAULT_MODE][2], step=0.5, label="Guidance")
+                    seed_in = gr.Number(value=-1, precision=0, label="Seed (-1 = random)", elem_id="nd-seed-in")
+                    neg_in = gr.Textbox(value=negative_for(None), lines=3, max_length=MAX_PROMPT_CHARS,
+                                        label="Negative prompt (set by the dress)")
+            with gr.Column(elem_id="nd-result"):
+                out_img = gr.Image(label="Image", elem_id="nd-stage", format="webp", interactive=False,
+                                   buttons=["download", "fullscreen"])
+                step_in = gr.Slider(0, MODES[DEFAULT_MODE][1], value=0, step=1, interactive=False, elem_id="nd-slider",
+                                    label="Step: from pure noise (0) to the final image")
+                out_status = gr.Markdown("Write a prompt or choose an example.", elem_id="nd-status")
+                gr.Markdown("The model starts from random noise. At each step it removes a part of the noise, "
+                            "guided by your words, until only the picture is left.",
+                            elem_id="nd-caption")
+                out_prompt = gr.Textbox(label="English prompt sent to the model", lines=2, interactive=False,
+                                        elem_id="nd-english")
+                out_seed = gr.Number(label="Seed used", precision=0, interactive=False, elem_id="nd-seed")
+        out_gallery = gr.Gallery(label="Comparison (same prompt and seed)", columns=4, visible=False,
+                                 object_fit="contain", height="auto", interactive=False, elem_id="nd-gallery")
+    out_frames = gr.State([], time_to_live=1800)
+    hidden = {"api_visibility": "private"}
+    category_in.change(negative_for_label, category_in, neg_in, show_progress="hidden", **hidden)
+    mode_in.change(mode_defaults, mode_in, [steps_in, guid_in], show_progress="hidden", **hidden)
+    step_in.input(show_step, [out_frames, step_in], out_img, show_progress="hidden", trigger_mode="always_last",
+                  concurrency_limit=4, **hidden)
     inputs = [prompt_in, category_in, model_in, strength_in, steps_in, guid_in, seed_in, neg_in, size_in, mode_in]
-    # one queue for both buttons: they share one pipeline and its adapter state
-    gen_btn.click(app_generate, inputs, [out_img, out_prompt, out_seed], concurrency_id="gpu")
-    cmp_btn.click(app_compare, inputs, [out_gallery, out_prompt, out_seed], concurrency_id="gpu")
+    # one queue for both buttons: they share one pipeline and its adapter state (GPU_LOCK protects it as well)
+    gen_btn.click(None, js=SHOW_RESULT, **hidden)
+    cmp_btn.click(None, js=SHOW_RESULT, **hidden)
+    gen_btn.click(app_generate, inputs, [out_img, step_in, out_status, out_prompt, out_seed, out_frames],
+                  concurrency_id="gpu", concurrency_limit=1, show_progress="hidden", **hidden)
+    cmp_btn.click(app_compare, inputs, [out_gallery, out_status, out_prompt, out_seed], concurrency_id="gpu",
+                  show_progress="hidden", **hidden)
 
-demo.launch(share=True, debug=True)
+# api_open=False: nobody can skip the queue. The queue, the sessions and the image cache have a limit.
+demo.queue(api_open=False, max_size=20)
+try:
+    demo.launch(share=SHARE_LINK, debug=True, auth=(APP_USER, APP_PASSWORD) if APP_PASSWORD else None,
+                theme=APP_THEME, css=APP_CSS, ssr_mode=False, footer_links=[], max_file_size="1mb",
+                state_session_capacity=40)
+finally:
+    # Gradio returns normally when you stop this cell. Release the GPU, then stop the notebook.
+    APP_CLOSED.set()
+    demo.close()
+    with GPU_LOCK:
+        free_gpu("app_pipe", "tiny_vae", "nllb", "SCHEDULERS")
+if not RUN_FULL_PIPELINE:
+    raise StopNotebook("The app is stopped. Run this cell again to start it. The training stages below did not run.")
 
 # %% [markdown]
 # ---
 # ## Stage 1: download and inspect the existing Nepal LoRA
 #
-# **The full pipeline starts here.** "Run all" stops at the app cell above, so the stages below run
-# only when you run them. Set `USE_DRIVE = True` in Setup 2 first, so that your work is kept.
+# **The full pipeline starts here.** The stages below run only if `RUN_FULL_PIPELINE = True` in Setup 2.
+# Set `USE_DRIVE = True` there too, so that your work is kept.
 #
 # We check four things before we continue training:
 # 1. **Preserved copy:** download a pinned revision and record a SHA-256 for every file.
@@ -883,6 +1476,8 @@ demo.launch(share=True, debug=True)
 import yaml
 from safetensors.torch import load_file
 from safetensors import safe_open
+
+full_pipeline_only("Stage 1")
 
 # 1. Preserved copy of the original LoRA (download once with a SHA-256 manifest, or verify it)
 ensure_original_copy()
@@ -1039,6 +1634,7 @@ del raw_sd, peft_sd
 
 # %%
 STAGE2_DIR = EVAL_DIR / "stage2"
+full_pipeline_only("Stage 2")
 jobs = [{"model": model, "category": cat, "seed": seed, "prompt": prompt, "adapter": adapter,
          "path": str(STAGE2_DIR / model / f"{cat}_s{seed}.png")}
         for cat, prompt in eval_prompts().items() for seed in EVAL_SEEDS[:2]
@@ -1111,6 +1707,7 @@ free_gpu("pipe", "judge")
 #   category, you confirm it).
 
 # %%
+full_pipeline_only("Stage 3")
 for cat in CATEGORIES:
     (RAW_DIR / cat).mkdir(parents=True, exist_ok=True)
 
@@ -1488,6 +2085,7 @@ if empty:
 # %%
 import imagehash
 
+full_pipeline_only("Stage 4")
 MIN_SIDE = 448
 MAX_ASPECT = 2.5
 PHASH_MAX_DIST = 5          # smaller = stricter duplicate test
@@ -1591,21 +2189,21 @@ if few:
 
 # %%
 # Categorize: flag images that CLIP assigns to a different category (check them by hand)
-flagged = []
-if STAGE4_DONE:   # the CLIP results were saved in clean_report.csv by the complete run
-    flagged = [k for k in kept if k.get("clip_pred") and k["clip_pred"] != k["category"]
-               and float(k.get("clip_p_own") or 0) < 0.4]
-else:
+# The CLIP results are saved in clean_report.csv, so a second run shows the same flags without CLIP.
+# (A report of an older notebook version has no clip_p_pred column: then CLIP runs one more time.)
+to_check = [k for k in kept if k.get("clip_p_pred") in (None, "")]
+if to_check:
     judge = ClipJudge()
-    for i in range(0, len(kept), 32):
-        chunk = kept[i:i + 32]
+    for i in range(0, len(to_check), 32):
+        chunk = to_check[i:i + 32]
         cats, probs = judge.category_probs([Image.open(k["path"]).convert("RGB") for k in chunk])
         for k, pr in zip(chunk, probs):
-            pred = cats[int(pr.argmax())]
-            k["clip_pred"], k["clip_p_own"] = pred, float(pr[cats.index(k["category"])])
-            if pred != k["category"] and float(pr.max()) > 0.6:
-                flagged.append(k)
+            k["clip_pred"], k["clip_p_pred"] = cats[int(pr.argmax())], float(pr.max())
+            k["clip_p_own"] = float(pr[cats.index(k["category"])])
     free_gpu("judge")
+    if STAGE4_DONE:
+        pd.DataFrame(kept).to_csv(CLEAN_REPORT, index=False)
+flagged = [k for k in kept if is_flagged(k["category"], k["clip_pred"], k["clip_p_pred"])]
 print(f"{len(flagged)} images look like another category. Check them, move wrong ones to the "
       f"correct raw/<category> folder, then run Stage 4 again.")
 if flagged:
@@ -1635,8 +2233,10 @@ if STAGE4_DONE:
     cap_rows = old.to_dict("records")
 else:
     blip_name = "Salesforce/blip-image-captioning-large"
-    blip_proc = BlipProcessor.from_pretrained(blip_name)
-    blip = BlipForConditionalGeneration.from_pretrained(blip_name, torch_dtype=torch.float16).to(DEVICE).eval()
+    blip_rev = "353689b859fcf0523410b1806dace5fb46ecdf41"
+    blip_proc = BlipProcessor.from_pretrained(blip_name, revision=blip_rev)
+    blip = BlipForConditionalGeneration.from_pretrained(blip_name, revision=blip_rev, use_safetensors=True,
+                                                        torch_dtype=torch.float16).to(DEVICE).eval()
     train_items = [k for k in kept if k["split"] == "train"]
     for i in range(0, len(train_items), 16):
         chunk = train_items[i:i + 16]
@@ -1687,7 +2287,13 @@ if not STAGE4_DONE:
 #    them. The notebook checks every tensor (all 256 must match exactly) before training starts.
 #    A normal new LoRA starts with `lora_B = 0`; ours starts from the original LoRA's result.
 # 4. Train only the LoRA parameters. Save a checkpoint to Drive every 250 steps. If Colab
-#    disconnects, run this stage again: it continues from the last checkpoint.
+#    disconnects, run this stage again: it continues from the last checkpoint, with the same sample
+#    order and random numbers.
+#
+# Each training run has its own folder, `checkpoints/run_NNN_<fingerprint>/`. The fingerprint is a hash
+# of the training images, the captions, the start weights and the settings. A run continues only if its
+# fingerprint is the same. If you change something, or set `FORCE_RETRAIN = True`, a new run starts from
+# the original LoRA.
 #
 # **Changes from the original training run, and why**
 # - `random_flip = False`: some garments are not symmetric (the Daura ties, the Ghalek crossing),
@@ -1707,6 +2313,7 @@ from diffusers import (AutoencoderKL, DDPMScheduler, UNet2DConditionModel, Stabl
 from diffusers.optimization import get_scheduler
 from diffusers.training_utils import compute_snr, cast_training_params
 
+full_pipeline_only("Stage 5")
 # ---- training settings
 MAX_TRAIN_STEPS   = 1000     # optimizer steps; 1000 x 4 = 4000 image views (about 1 hour on a T4)
 TRAIN_BATCH_SIZE  = 1
@@ -1735,15 +2342,29 @@ if info["problems"]:
 verify_original_copy()
 
 # Restart safety: skip Stage 5 when the final LoRA of a finished run is already on Drive.
+STAGE5_SETTINGS = {k: globals()[k] for k in (
+    "BASE_MODEL", "BASE_REVISION", "RESOLUTION", "MAX_TRAIN_STEPS", "TRAIN_BATCH_SIZE", "GRAD_ACCUM", "LEARNING_RATE",
+    "LR_SCHEDULER", "LR_WARMUP_STEPS", "SNR_GAMMA", "NOISE_OFFSET", "CENTER_CROP", "RANDOM_FLIP", "CAPTION_DROPOUT",
+    "BALANCE_CATEGORIES", "SEED")}
 _cfg = FINETUNED_DIR / "training_config.json"
-STAGE5_DONE = (not FORCE_RETRAIN and (FINETUNED_DIR / "pytorch_lora_weights.safetensors").exists()
-               and _cfg.exists() and json.loads(_cfg.read_text()).get("steps", 0) >= MAX_TRAIN_STEPS)
+_done = json.loads(_cfg.read_text()) if lora_complete(FINETUNED_DIR) else {}
+STAGE5_DONE = not FORCE_RETRAIN and _done.get("steps", 0) >= MAX_TRAIN_STEPS
 if STAGE5_DONE:
-    print(f"Stage 5 is already done ({json.loads(_cfg.read_text())['steps']} steps, finished "
-          f"{json.loads(_cfg.read_text()).get('finished_utc')}). Skipping all Stage 5 cells. "
-          f"Set FORCE_RETRAIN = True to train again.")
+    print(f"Stage 5 is already done ({_done['steps']} steps, finished {_done.get('finished_utc')}). "
+          f"Skipping all Stage 5 cells. Set FORCE_RETRAIN = True to train again.")
+    if _done["weights_sha256"] == RELEASE_SHA256["results/finetuned_lora/pytorch_lora_weights.safetensors"]:
+        print("Note: these weights are the released v1 LoRA of this project.")
+if not STAGE5_DONE or (_done.get("run_fingerprint") and (PROC_DIR / "metadata.jsonl").exists()):
+    stage5_key = run_fingerprint(training_files(PROC_DIR / "metadata.jsonl"), [info["sha256"]], STAGE5_SETTINGS)
+    if STAGE5_DONE and _done["run_fingerprint"] != stage5_key:
+        print("WARNING: the data, the start weights or the settings are not the same as in that run. "
+              "Set FORCE_RETRAIN = True to train with the new ones.")
 
 if not STAGE5_DONE:
+    RUN5_DIR = open_run(CKPT_DIR, stage5_key, STAGE5_SETTINGS, force=FORCE_RETRAIN)
+    print("Training run:", RUN5_DIR)
+    if any(CKPT_DIR.glob("step_*")):
+        print(f"Note: the step_* folders directly in {CKPT_DIR} are from an older notebook version. They are not used.")
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     tokenizer = CLIPTokenizer.from_pretrained(BASE_MODEL, subfolder="tokenizer", revision=BASE_REVISION)
     text_encoder = CLIPTextModel.from_pretrained(BASE_MODEL, subfolder="text_encoder", revision=BASE_REVISION,
@@ -1753,8 +2374,7 @@ if not STAGE5_DONE:
     unet = UNet2DConditionModel.from_pretrained(BASE_MODEL, subfolder="unet", revision=BASE_REVISION,
                                                 torch_dtype=torch.float16).to(DEVICE)
     noise_scheduler = DDPMScheduler.from_pretrained(BASE_MODEL, subfolder="scheduler", revision=BASE_REVISION)
-    for m in (text_encoder, vae, unet):
-        m.requires_grad_(False)
+    freeze(text_encoder, vae, unet)
 
     # trainable adapter with the same shape as the original LoRA
     unet.add_adapter(LoraConfig(r=info["rank"], lora_alpha=info["alpha"], init_lora_weights="gaussian",
@@ -1762,9 +2382,8 @@ if not STAGE5_DONE:
     cast_training_params(unet, dtype=torch.float32)       # LoRA params -> fp32 BEFORE loading the weights
 
     # start from the last complete checkpoint if there is one, else from the original LoRA
-    ckpts = sorted(CKPT_DIR.glob("step_*"), key=lambda p: int(p.name.split("_")[1]))
-    ckpts = [c for c in ckpts if (c / "state.pt").exists() and (c / "pytorch_lora_weights.safetensors").exists()]
-    init_file = (ckpts[-1] if ckpts else ORIGINAL_DIR) / "pytorch_lora_weights.safetensors"
+    resume_from = last_checkpoint(RUN5_DIR)
+    init_file = (resume_from or ORIGINAL_DIR) / "pytorch_lora_weights.safetensors"
     n_loaded = load_lora_into_unet(unet, init_file)
     print(f"Initialized the trainable adapter from {init_file}: {n_loaded} tensors, all verified equal.")
 
@@ -1799,22 +2418,18 @@ class DressDataset(Dataset):
 
 
 if not STAGE5_DONE:
-    if not (PROC_DIR / "metadata.jsonl").exists():
-        raise RuntimeError("Stage 4 has not run yet. Run Stage 3 (collect) and Stage 4 (clean and caption) first.")
     train_ds = DressDataset(PROC_DIR)
     if len(train_ds) == 0:
         raise RuntimeError(f"{PROC_DIR / 'metadata.jsonl'} lists 0 images: Stage 4 found no usable images. "
                            f"Add images to {RAW_DIR}/<category>/ (Stage 3), then run Stage 4 again.")
-    if BALANCE_CATEGORIES:
-        from collections import Counter
-        from torch.utils.data import WeightedRandomSampler
-        cat_counts = Counter(r["category"] for r in train_ds.rows)
-        weights = [cat_counts[r["category"]] ** -0.5 for r in train_ds.rows]   # square-root balancing
-        sampler = WeightedRandomSampler(weights, num_samples=len(weights), replacement=True)
-        loader = DataLoader(train_ds, batch_size=TRAIN_BATCH_SIZE, sampler=sampler, num_workers=0, drop_last=True)
-        print("Images per category:", dict(cat_counts))
-    else:
-        loader = DataLoader(train_ds, batch_size=TRAIN_BATCH_SIZE, shuffle=True, num_workers=0, drop_last=True)
+    from collections import Counter
+    cat_counts = Counter(r["category"] for r in train_ds.rows)
+    weights = [cat_counts[r["category"]] ** -0.5 for r in train_ds.rows]       # square-root balancing
+    sampler = ResumableSampler(len(train_ds), SEED, weights if BALANCE_CATEGORIES else None)
+    # num_workers=0: the sampler position is then exactly the number of images that were used
+    loader = DataLoader(train_ds, batch_size=TRAIN_BATCH_SIZE, sampler=sampler, num_workers=0, drop_last=True,
+                        generator=torch.Generator())     # its own generator: a new iterator must not change the global one
+    print("Images per category:", dict(cat_counts))
     print(f"Training images: {len(train_ds)}; image views planned: "
           f"{MAX_TRAIN_STEPS * GRAD_ACCUM * TRAIN_BATCH_SIZE} "
           f"(about {MAX_TRAIN_STEPS * GRAD_ACCUM * TRAIN_BATCH_SIZE / len(train_ds):.1f} epochs)")
@@ -1823,12 +2438,14 @@ if not STAGE5_DONE:
     lr_sched = get_scheduler(LR_SCHEDULER, optimizer=optimizer, num_warmup_steps=LR_WARMUP_STEPS,
                              num_training_steps=MAX_TRAIN_STEPS)
     scaler = torch.amp.GradScaler("cuda")
-    global_step = 0
+    global_step = n_skipped = n_overflow = 0
     loss_log = []
-    if ckpts:
-        state = torch.load(ckpts[-1] / "state.pt", map_location="cpu", weights_only=False)
+    if resume_from:
+        state = torch.load(resume_from / "state.pt", map_location="cpu", weights_only=False)
         optimizer.load_state_dict(state["optimizer"]); lr_sched.load_state_dict(state["lr_scheduler"])
         scaler.load_state_dict(state["scaler"]); global_step = state["step"]; loss_log = state["loss_log"]
+        sampler.drawn = state["samples_drawn"]; set_rng_state(state["rng"])
+        n_skipped, n_overflow = state["bad_steps"]
         print(f"Resuming from checkpoint step {global_step}")
 
 
@@ -1844,7 +2461,7 @@ def run_validation(step):
             g = torch.Generator(DEVICE).manual_seed(EVAL_SEEDS[0])
             imgs.append(vpipe(eval_prompts()[cat], negative_prompt=NEGATIVE_PROMPT, num_inference_steps=25,
                               guidance_scale=7.5, generator=g).images[0])
-    out = CKPT_DIR / "validation"; out.mkdir(exist_ok=True)
+    out = RUN5_DIR / "validation"; out.mkdir(exist_ok=True)
     grid = image_grid(imgs, cols=len(imgs), labels=[f"step {step} {c}" for c in VALIDATION_CATEGORIES])
     grid.save(out / f"step_{step:05d}.png"); display(grid)
     del vpipe
@@ -1854,15 +2471,16 @@ def run_validation(step):
 def save_checkpoint(step):
     # Write into a temporary folder, then rename: a runtime stop during the write
     # never leaves a half-written step_N folder that the resume code would trust.
-    d, tmp = CKPT_DIR / f"step_{step}", CKPT_DIR / f".tmp_step_{step}"
+    d, tmp = RUN5_DIR / f"step_{step}", RUN5_DIR / f".tmp_step_{step}"
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     save_lora(unet, tmp)
     torch.save({"optimizer": optimizer.state_dict(), "lr_scheduler": lr_sched.state_dict(),
-                "scaler": scaler.state_dict(), "step": step, "loss_log": loss_log}, tmp / "state.pt")
+                "scaler": scaler.state_dict(), "step": step, "loss_log": loss_log,
+                "samples_drawn": sampler.drawn, "rng": rng_state(), "bad_steps": (n_skipped, n_overflow)}, tmp / "state.pt")
     shutil.rmtree(d, ignore_errors=True)
     tmp.rename(d)
-    old = sorted(CKPT_DIR.glob("step_*"), key=lambda p: int(p.name.split("_")[1]))[:-KEEP_CHECKPOINTS]
+    old = sorted(RUN5_DIR.glob("step_*"), key=lambda p: int(p.name.split("_")[1]))[:-KEEP_CHECKPOINTS]
     for o in old:
         shutil.rmtree(o, ignore_errors=True)
 
@@ -1871,18 +2489,11 @@ def save_checkpoint(step):
 from tqdm.auto import tqdm
 
 
-def infinite(dl):
-    while True:
-        for b in dl:
-            yield b
-
-
 if STAGE5_DONE:
     global_step, MAX_LOOP = 0, 0      # nothing to train: the loop below does not run
 else:
-    data_iter = infinite(loader)
+    data_iter = iter(loader)          # endless: see ResumableSampler
     pred_type = noise_scheduler.config.prediction_type
-    n_skipped = 0
     unet.train()
     pbar = tqdm(total=MAX_TRAIN_STEPS, initial=global_step, desc="training")
     MAX_LOOP = MAX_TRAIN_STEPS
@@ -1921,10 +2532,12 @@ while global_step < MAX_LOOP:
         if n_skipped > 20:
             raise RuntimeError("Too many non-finite losses. Lower LEARNING_RATE or check the images.")
         continue
-    scaler.unscale_(optimizer)
-    torch.nn.utils.clip_grad_norm_(lora_params, 1.0)
-    scaler.step(optimizer); scaler.update()
-    optimizer.zero_grad(set_to_none=True)
+    if not optimizer_step(scaler, optimizer, lora_params):
+        n_overflow += 1
+        print(f"step {global_step}: fp16 overflow, the update was skipped (normal a few times at the start)")
+        if n_overflow > 50:
+            raise RuntimeError("Too many fp16 overflows. Lower LEARNING_RATE or check the images.")
+        continue
     lr_sched.step()
     global_step += 1
     loss_log.append((global_step, step_loss, lr_sched.get_last_lr()[0]))
@@ -1942,13 +2555,15 @@ if STAGE5_DONE:
     loss_log = read_csv_safe(FINETUNED_DIR / "loss_log.csv", ["step", "loss", "lr"]).astype(float).values.tolist()
     print("Stage 5 already done: the fine-tuned LoRA in", FINETUNED_DIR, "is kept as it is.")
 else:
+    keep_previous_lora(FINETUNED_DIR)
     save_lora(unet, FINETUNED_DIR)
     verify_original_copy()     # the preserved original must still be unchanged
     ds_counts = pd.Series([r["category"] for r in train_ds.rows]).value_counts().to_dict()
     train_record = {
         "parent_lora": {"repo": info["repo"], "revision": info["revision"], "sha256": info["sha256"]},
         "initialized_from": str(ORIGINAL_DIR / "pytorch_lora_weights.safetensors"),
-        "resumed_from_checkpoint": str(init_file) if ckpts else None,
+        "resumed_from_checkpoint": str(init_file) if resume_from else None,
+        "run": RUN5_DIR.name, "run_fingerprint": stage5_key,
         "base_model": BASE_MODEL, "base_revision": BASE_REVISION,
         "rank": info["rank"], "alpha": info["alpha"], "target_modules": info["target_modules"],
         "steps": global_step, "train_batch_size": TRAIN_BATCH_SIZE, "grad_accum": GRAD_ACCUM,
@@ -1962,6 +2577,7 @@ else:
     pd.DataFrame(loss_log, columns=["step", "loss", "lr"]).to_csv(FINETUNED_DIR / "loss_log.csv", index=False)
     # written last: its presence (with the step count) is what marks Stage 5 as done
     (FINETUNED_DIR / "training_config.json").write_text(json.dumps(train_record, indent=2))
+    finish_run(RUN5_DIR)
     print("Saved fine-tuned LoRA to", FINETUNED_DIR)
 
 if loss_log:
@@ -1971,7 +2587,8 @@ if loss_log:
         plt.plot(s[24:], np.convolve(l, np.ones(25) / 25, mode="valid"), label="moving average (25)")
     plt.xlabel("step"); plt.title("Continued training loss"); plt.legend(); plt.show()
 
-free_gpu("unet", "vae", "text_encoder", "optimizer", "lr_sched", "scaler", "loader", "train_ds", "data_iter")
+free_gpu("unet", "vae", "text_encoder", "optimizer", "lr_sched", "scaler", "loader", "train_ds", "data_iter", "lora_params",
+         "state", "batch", "pixels", "latents", "enc", "noise", "t", "noisy", "target", "pred", "snr", "w", "loss")
 
 # Optional: upload to a PRIVATE Hugging Face repo (needs a write token). Off by default.
 # from huggingface_hub import HfApi
@@ -1996,18 +2613,12 @@ free_gpu("unet", "vae", "text_encoder", "optimizer", "lr_sched", "scaler", "load
 # and a rating sheet.
 
 # %%
-assert (FINETUNED_DIR / "pytorch_lora_weights.safetensors").exists(), "Run Stage 5 first."
+full_pipeline_only("Stage 6")
+if not lora_complete(FINETUNED_DIR):
+    raise RuntimeError("Run Stage 5 first.")
 verify_original_copy()
 MODELS = {"base": None, "original": "original", "finetuned": "finetuned"}
 STAGE6_DIR = EVAL_DIR / "stage6"
-# images of the fine-tuned model are valid only for the weights that made them
-ft_sha = sha256_file(FINETUNED_DIR / "pytorch_lora_weights.safetensors")
-ft_stamp = STAGE6_DIR / "finetuned" / "weights_sha256.txt"
-if ft_stamp.exists() and ft_stamp.read_text().strip() != ft_sha:
-    print("The fine-tuned LoRA changed: its old Stage 6 images are generated again.")
-    shutil.rmtree(STAGE6_DIR / "finetuned", ignore_errors=True)
-(STAGE6_DIR / "finetuned").mkdir(parents=True, exist_ok=True)
-ft_stamp.write_text(ft_sha)
 
 jobs = [{"model": model, "category": cat, "seed": seed, "prompt": prompt, "adapter": adapter,
          "path": str(STAGE6_DIR / model / f"{cat}_s{seed}.png")}
@@ -2104,16 +2715,20 @@ else:
 #   model knows. v2 adds a new text-encoder adapter (it starts as a no-op).
 # - **Lineage:** the v2 UNet adapter starts from the learned weights of v1 (all 256 tensors are
 #   checked). v2 is saved to new folders; `original_lora/` and `finetuned_lora/` are not changed.
+#   If you have no v1 of your own, Stage 7 starts from the released v1 (Quick start cell).
 #
 # Long stages can also run as a background job on Colab:
 # `python tools/run_cells.py nepali_dress_lora.py "# v2 helpers" "# Stage 7a" "# Stage 7b" "# Stage 7c" "# Stage 7d"`.
 
 # %%
 # Stage 7a: captions v2 (restart-safe: reused while its inputs do not change)
+full_pipeline_only("Stage 7a")
 CAPTIONS_V2_CSV = DATASET_DIR / "captions_v2.csv"
 META_V2 = PROC_DIR / "metadata_v2.jsonl"
 HAKU_REVIEW_CSV = DATASET_DIR / "haku_review.csv"   # by-eye labels of the "haku patasi" images
 STAGE7A_STAMP = DATASET_DIR / "stage7a_done.json"
+if not HAKU_REVIEW_CSV.exists():
+    fetch_release_file("results/v2/haku_review.csv", HAKU_REVIEW_CSV)   # the labels of the Kaggle images
 V2_EXCLUDE = set()   # processed files kept out of v2 (Commons rater references); none are in the dataset
 CAPTION_V2_VERSION = "v2.1"
 
@@ -2148,7 +2763,9 @@ else:
             continue
         items = item_tags.get(Path(r["raw"]).name) or []
         if "haku patasi" in items and r["file"] not in review:
-            raise RuntimeError(f"{r['file']} has the 'haku patasi' label but no row in {HAKU_REVIEW_CSV}")
+            raise RuntimeError(f"{r['file']} has the 'haku patasi' label but no row in {HAKU_REVIEW_CSV}. Look at the "
+                               f"image and add a row with its file name and one review word: wrap, drape, man, "
+                               f"group, dance_trousers, dance_skirt or other.")
         desc = blip_desc(r["auto_caption"], items, r["category"])
         person = person_from_desc(desc)
         rv = review.get(r["file"]) or None
@@ -2185,7 +2802,7 @@ else:
 
 # %%
 # Stage 7b: v2 setup (models, adapters, data). Restart-safe: resumes from the last complete checkpoint.
-from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
+from torch.utils.data import Dataset, DataLoader
 from torchvision import transforms as T
 from peft import LoraConfig
 from peft.utils import get_peft_model_state_dict, set_peft_model_state_dict
@@ -2196,6 +2813,7 @@ from diffusers.optimization import get_scheduler
 from diffusers.training_utils import compute_snr, cast_training_params
 from diffusers.utils import convert_state_dict_to_diffusers
 
+full_pipeline_only("Stage 7b")
 # The V2_* environment variables only serve a short smoke test (for example V2_STEPS=6 into scratch folders).
 V2_DIR = PROJECT_DIR / os.environ.get("V2_DIR_NAME", "finetuned_lora_v2")
 CKPT_V2_DIR = PROJECT_DIR / os.environ.get("V2_CKPT_DIR_NAME", "checkpoints_v2")
@@ -2216,14 +2834,35 @@ HAKU_TEST_PROMPT = ("Generate a beautiful young Newari woman wearing traditional
 for d in (V2_DIR, CKPT_V2_DIR):
     d.mkdir(parents=True, exist_ok=True)
 
-V1_FILE = FINETUNED_DIR / "pytorch_lora_weights.safetensors"
+STAGE7_V1_DIR = first_complete_lora(FINETUNED_DIR, RELEASED_V1_DIR)     # your v1, else the released v1
+if STAGE7_V1_DIR is None:
+    raise RuntimeError("No complete v1 LoRA. Run Stage 5 first, or run the Quick start cell to use the released v1.")
+V1_FILE = STAGE7_V1_DIR / "pytorch_lora_weights.safetensors"
 V1_SHA = sha256_file(V1_FILE)
+STAGE7_SETTINGS = {k: globals()[k] for k in (
+    "BASE_MODEL", "BASE_REVISION", "V2_STEPS", "V2_GRAD_ACCUM", "V2_LR_UNET", "V2_LR_TE", "V2_WARMUP", "V2_SNR_GAMMA",
+    "V2_CAPTION_DROPOUT", "HAKU_SHARE", "TE_TARGETS", "V2_SEED", "BUCKETS")}
 _cfg2 = V2_DIR / "training_config.json"
-STAGE7_DONE = (not FORCE_RETRAIN_V2 and (V2_DIR / "pytorch_lora_weights.safetensors").exists() and _cfg2.exists()
-               and json.loads(_cfg2.read_text()).get("steps", 0) >= V2_STEPS)
+_done2 = json.loads(_cfg2.read_text()) if lora_complete(V2_DIR) else {}
+STAGE7_DONE = not FORCE_RETRAIN_V2 and _done2.get("steps", 0) >= V2_STEPS
 if STAGE7_DONE:
-    print(f"Stage 7 is already done ({json.loads(_cfg2.read_text())['steps']} steps). "
-          f"Set FORCE_RETRAIN_V2 = True to train again.")
+    print(f"Stage 7 is already done ({_done2['steps']} steps). Set FORCE_RETRAIN_V2 = True to train again.")
+    if _done2["weights_sha256"] == RELEASE_SHA256["results/finetuned_lora_v2/pytorch_lora_weights.safetensors"]:
+        print("Note: these weights are the released v2 LoRA of this project.")
+
+
+if not META_V2.exists() and not STAGE7_DONE:
+    raise RuntimeError("Run Stage 7a first.")
+if not STAGE7_DONE or (_done2.get("run_fingerprint") and META_V2.exists()):
+    stage7_key = run_fingerprint(training_files(META_V2), [V1_SHA], STAGE7_SETTINGS)
+    if STAGE7_DONE and _done2["run_fingerprint"] != stage7_key:
+        print("WARNING: the data, the v1 weights or the settings are not the same as in that run. "
+              "Set FORCE_RETRAIN_V2 = True to train with the new ones.")
+if not STAGE7_DONE:
+    RUN7_DIR = open_run(CKPT_V2_DIR, stage7_key, STAGE7_SETTINGS, force=FORCE_RETRAIN_V2)
+    print("Training run:", RUN7_DIR, "| v1 weights:", V1_FILE)
+    if any(CKPT_V2_DIR.glob("step_*")):
+        print(f"Note: the step_* folders directly in {CKPT_V2_DIR} are from an older notebook version. They are not used.")
 
 
 def check_loaded(model, peft_sd):
@@ -2268,8 +2907,6 @@ class DressDatasetV2(Dataset):
 
 
 if not STAGE7_DONE:
-    if not META_V2.exists():
-        raise RuntimeError("Run Stage 7a first.")
     random.seed(V2_SEED); np.random.seed(V2_SEED); torch.manual_seed(V2_SEED)
     info = load_stage1_info()
     verify_original_copy()
@@ -2281,8 +2918,7 @@ if not STAGE7_DONE:
     unet = UNet2DConditionModel.from_pretrained(BASE_MODEL, subfolder="unet", revision=BASE_REVISION,
                                                 torch_dtype=torch.float16).to(DEVICE)
     noise_scheduler = DDPMScheduler.from_pretrained(BASE_MODEL, subfolder="scheduler", revision=BASE_REVISION)
-    for m in (text_encoder, vae, unet):
-        m.requires_grad_(False)
+    freeze(text_encoder, vae, unet)
     unet.add_adapter(LoraConfig(r=info["rank"], lora_alpha=info["alpha"], init_lora_weights="gaussian",
                                 target_modules=info["target_modules"]))
     text_encoder.add_adapter(LoraConfig(r=info["rank"], lora_alpha=info["alpha"], init_lora_weights="gaussian",
@@ -2290,15 +2926,13 @@ if not STAGE7_DONE:
     cast_training_params(unet, dtype=torch.float32)
     cast_training_params(text_encoder, dtype=torch.float32)
 
-    ckpts_v2 = sorted([c for c in CKPT_V2_DIR.glob("step_*") if (c / "state.pt").exists()],
-                      key=lambda p: int(p.name.split("_")[1]))
-    state_v2 = None
-    if ckpts_v2:
-        state_v2 = torch.load(ckpts_v2[-1] / "state.pt", map_location="cpu", weights_only=False)
+    resume_v2, state_v2 = last_checkpoint(RUN7_DIR), None
+    if resume_v2:
+        state_v2 = torch.load(resume_v2 / "state.pt", map_location="cpu", weights_only=False)
         set_peft_model_state_dict(unet, state_v2["unet_lora"])
         set_peft_model_state_dict(text_encoder, state_v2["te_lora"])
         n_u, n_t = check_loaded(unet, state_v2["unet_lora"]), check_loaded(text_encoder, state_v2["te_lora"])
-        print(f"Resuming v2 from {ckpts_v2[-1].name}: {n_u} UNet + {n_t} text-encoder tensors verified.")
+        print(f"Resuming v2 from {resume_v2.name}: {n_u} UNet + {n_t} text-encoder tensors verified.")
     else:
         n_loaded = load_lora_into_unet(unet, V1_FILE)     # the lineage: the v2 UNet adapter starts from v1
         print(f"v2 UNet adapter initialized from v1 ({V1_FILE}, sha256 {V1_SHA[:12]}): {n_loaded} tensors verified.")
@@ -2319,19 +2953,21 @@ if not STAGE7_DONE:
         w[is_haku] = HAKU_SHARE / (1 - HAKU_SHARE) * w[~is_haku].sum() / is_haku.sum()
     share = pd.Series(w, index=[r["weight_group"] for r in v2_rows]).groupby(level=0).sum() / w.sum()
     print("Share of image views per group:", share.round(3).to_dict())
-    sampler = WeightedRandomSampler(w.tolist(), num_samples=len(w), replacement=True,
-                                    generator=torch.Generator().manual_seed(V2_SEED))
-    loader_v2 = DataLoader(train_ds_v2, batch_size=1, sampler=sampler, num_workers=0, drop_last=True)
+    sampler = ResumableSampler(len(w), V2_SEED, w.tolist())
+    loader_v2 = DataLoader(train_ds_v2, batch_size=1, sampler=sampler, num_workers=0, drop_last=True,
+                           generator=torch.Generator())  # its own generator: a new iterator must not change the global one
 
     optimizer = torch.optim.AdamW([{"params": unet_params, "lr": V2_LR_UNET},
                                    {"params": te_params, "lr": V2_LR_TE}],
                                   betas=(0.9, 0.999), weight_decay=1e-2, eps=1e-8)
     lr_sched = get_scheduler("cosine", optimizer=optimizer, num_warmup_steps=V2_WARMUP, num_training_steps=V2_STEPS)
     scaler = torch.amp.GradScaler("cuda")
-    global_step, loss_log = 0, []
+    global_step, loss_log, n_skipped, n_overflow = 0, [], 0, 0
     if state_v2:
         optimizer.load_state_dict(state_v2["optimizer"]); lr_sched.load_state_dict(state_v2["lr_scheduler"])
         scaler.load_state_dict(state_v2["scaler"]); global_step = state_v2["step"]; loss_log = state_v2["loss_log"]
+        sampler.drawn = state_v2["samples_drawn"]; set_rng_state(state_v2["rng"])
+        n_skipped, n_overflow = state_v2["bad_steps"]
 
 
 def run_validation_v2(step):
@@ -2348,20 +2984,21 @@ def run_validation_v2(step):
             g = torch.Generator(DEVICE).manual_seed(EVAL_SEEDS[0])
             imgs.append(vpipe(p, negative_prompt=negative_for(c), num_inference_steps=30, guidance_scale=9.0,
                               height=768, width=512, generator=g).images[0])
-    out = CKPT_V2_DIR / "validation"; out.mkdir(exist_ok=True)
+    out = RUN7_DIR / "validation"; out.mkdir(exist_ok=True)
     image_grid(imgs, cols=len(imgs), labels=[f"step {step} {n}" for n, _, _ in prompts]).save(out / f"step_{step:05d}.png")
     del vpipe
     unet.train(); text_encoder.train()
 
 
 def save_checkpoint_v2(step):
-    d, tmp = CKPT_V2_DIR / f"step_{step}", CKPT_V2_DIR / f".tmp_step_{step}"
+    d, tmp = RUN7_DIR / f"step_{step}", RUN7_DIR / f".tmp_step_{step}"
     shutil.rmtree(tmp, ignore_errors=True)
     tmp.mkdir(parents=True)
     save_lora_v2(tmp)                                   # diffusers file, for evaluation of this checkpoint
     torch.save({"unet_lora": get_peft_model_state_dict(unet), "te_lora": get_peft_model_state_dict(text_encoder),
                 "optimizer": optimizer.state_dict(), "lr_scheduler": lr_sched.state_dict(),
-                "scaler": scaler.state_dict(), "step": step, "loss_log": loss_log}, tmp / "state.pt")
+                "scaler": scaler.state_dict(), "step": step, "loss_log": loss_log,
+                "samples_drawn": sampler.drawn, "rng": rng_state(), "bad_steps": (n_skipped, n_overflow)}, tmp / "state.pt")
     shutil.rmtree(d, ignore_errors=True)
     tmp.rename(d)
 
@@ -2372,13 +3009,8 @@ from tqdm.auto import tqdm
 if STAGE7_DONE:
     global_step, V2_LOOP = 0, 0     # nothing to train: the loop below does not run
 else:
-    def _infinite(dl):
-        while True:
-            for b in dl:
-                yield b
-    data_iter_v2 = _infinite(loader_v2)
+    data_iter_v2 = iter(loader_v2)          # endless: see ResumableSampler
     pred_type = noise_scheduler.config.prediction_type
-    n_skipped = 0
     unet.train(); text_encoder.train()
     pbar = tqdm(total=V2_STEPS, initial=global_step, desc="training v2", mininterval=30)
     V2_LOOP = V2_STEPS
@@ -2412,10 +3044,12 @@ while global_step < V2_LOOP:
         if n_skipped > 20:
             raise RuntimeError("Too many non-finite losses. Lower the learning rates or check the images.")
         continue
-    scaler.unscale_(optimizer)
-    torch.nn.utils.clip_grad_norm_(unet_params + te_params, 1.0)
-    scaler.step(optimizer); scaler.update()
-    optimizer.zero_grad(set_to_none=True)
+    if not optimizer_step(scaler, optimizer, unet_params + te_params):
+        n_overflow += 1
+        print(f"step {global_step}: fp16 overflow, the update was skipped (normal a few times at the start)")
+        if n_overflow > 50:
+            raise RuntimeError("Too many fp16 overflows. Lower the learning rates or check the images.")
+        continue
     lr_sched.step()
     global_step += 1
     loss_log.append((global_step, step_loss, lr_sched.get_last_lr()[0]))
@@ -2434,6 +3068,7 @@ if not STAGE7_DONE:
 if STAGE7_DONE:
     print("Stage 7 already done: the v2 LoRA in", V2_DIR, "is kept as it is.")
 else:
+    keep_previous_lora(V2_DIR)
     save_lora_v2(V2_DIR)
     verify_original_copy()
     if sha256_file(V1_FILE) != V1_SHA:
@@ -2441,6 +3076,7 @@ else:
     pd.DataFrame(loss_log, columns=["step", "loss", "lr"]).to_csv(V2_DIR / "loss_log.csv", index=False)
     record = {
         "version": "v2", "initialized_from": str(V1_FILE), "initialized_from_sha256": V1_SHA,
+        "run": RUN7_DIR.name, "run_fingerprint": stage7_key,
         "unet_adapter": {"rank": info["rank"], "alpha": info["alpha"], "target_modules": info["target_modules"],
                          "learning_rate": V2_LR_UNET},
         "text_encoder_adapter": {"rank": info["rank"], "alpha": info["alpha"], "target_modules": TE_TARGETS,
@@ -2454,8 +3090,11 @@ else:
         "weights_sha256": sha256_file(V2_DIR / "pytorch_lora_weights.safetensors"), "finished_utc": utc_now(),
     }
     (V2_DIR / "training_config.json").write_text(json.dumps(record, indent=2))   # written last: marks Stage 7 done
+    finish_run(RUN7_DIR)
     print("Saved v2 LoRA to", V2_DIR)
-    free_gpu("unet", "vae", "text_encoder", "optimizer", "lr_sched", "scaler", "loader_v2", "train_ds_v2", "data_iter_v2")
+    free_gpu("unet", "vae", "text_encoder", "optimizer", "lr_sched", "scaler", "loader_v2", "train_ds_v2", "data_iter_v2",
+             "unet_params", "te_params", "state_v2", "batch", "pixels", "latents", "enc", "noise", "t", "noisy", "target",
+             "pred", "snr", "wgt", "loss")
 
 # %% [markdown]
 # ---

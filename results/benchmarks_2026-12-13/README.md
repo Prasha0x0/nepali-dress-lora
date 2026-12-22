@@ -3,7 +3,7 @@
 This test asks two questions:
 
 1. Can the app make images faster on a free Colab T4 without a loss of authenticity?
-2. Do newer small base models make better Nepali dresses than our SD 1.5 + v2 LoRA, even without training?
+2. Do newer small base models score higher than our SD 1.5 + v2 LoRA, without training on our photos?
 
 ## Setups
 
@@ -38,6 +38,10 @@ T4. Z-Image used bf16, because fp16 is reported to give empty images.
 | `klein4b` | 3.22 | 4.00 | 48% | 33% | +0.54, better 8, worse 6, same 7 (p = 0.11) |
 | `sd15_v2_hyper8` | 3.03 | 3.10 | 37% | 22% | +0.35, better 10, worse 1, same 10 (p = 0.005) |
 | `sd15_v2` | 2.68 | 3.02 | 25% | 32% | |
+
+**klein against Fast mode:** the mean difference is +0.19 (3.22 against 3.03), with a paired 95% interval
+of -0.33 to +0.75 (same prompt and seed, 21 pairs). klein was better on 6 pairs, worse on 9 and the same
+on 6. This is not a clear difference.
 
 Authentic score per prompt (mean of 3 raters and 3 seeds):
 
@@ -76,11 +80,12 @@ Colab T4. The memory was capped at 15 GiB on the L4 to match a T4.
 1. **Fast mode is now the app default.** The Hyper-SD 8-step LoRA makes images about 3 times faster,
    and in this test its images scored higher than the 30-step images (p = 0.005). Standard mode
    (30 steps) stays in the app.
-2. **Newer base models are promising, even without training.** Z-Image Turbo scored highest, but it
-   does not fit a T4 with diffusers. FLUX.2 klein 4B fits a T4 (about 21 s per image) and has an
-   Apache 2.0 licence. Without training it is already much better on the dresses with the fewest
-   training photos (Daura Suruwal 3.67 against 2.00, Dhaka topi 4.33 against 1.44), but worse on
-   Chaubandi Cholo and Gunyu Cholo.
+2. **Z-Image Turbo scored clearly higher than Standard mode, without training on our photos. klein did not
+   (p = 0.11).** Z-Image Turbo does not fit a T4 with diffusers. FLUX.2 klein 4B fits a T4 (about 21 s per image) and has an
+   Apache 2.0 licence. Its mean score is not clearly different from Fast mode (+0.19, interval -0.33 to
+   +0.75). Against Fast mode it is better on Daura Suruwal (3.67 against 2.00) and Dhaka topi (4.33
+   against 2.00), and worse on Gunyu Cholo (2.00 against 3.44) and Chaubandi Cholo (2.00 against 2.67).
+   All four dresses have few training photos (6, 31, 17 and 18).
 3. **Next step:** train a LoRA on FLUX.2 klein 4B Base with the project's data. A tested free-T4
    training path exists (Unsloth Studio, fp16).
 
@@ -88,7 +93,9 @@ Colab T4. The memory was capped at 15 GiB on the L4 to match a T4.
 
 - 21 images per setup (7 prompts x 3 seeds) is a small test. The p-values do not include a correction
   for three comparisons.
-- The raters are AI models, not people who know Nepali dress.
+- The raters are AI models, not people who know Nepali dress. After this test, a Nepali reviewer looked at
+  the images of the app: Haku Patasi is right, but the Gunyu Cholo and Chaubandi Cholo images are wrong.
+  The AI raters did not find this fault. The reviewer did not rate the images of the other setups.
 - The newer models made 768x1152 images that were resized to 512x768 for the raters. Their images have
   more detail than the 512x768 SD 1.5 images.
 

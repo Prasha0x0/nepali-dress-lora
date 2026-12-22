@@ -3,7 +3,8 @@
 usage:
   blind_v2.py build <out_dir> <test> haku|dress      -> blind_<test>/, rating_sheet_blank.csv, <test>_KEY.csv
   blind_v2.py merge <out_dir> <test> haku|dress <ratings_dir>  -> <test>_rated.csv and printed tables
-<out_dir>/<test>_results.csv must have the job columns and a 'path' column.
+<out_dir>/<test>_results.csv must have the job columns and a 'path' column (the image, absolute or relative to
+<out_dir>). colab_eval_v2.py writes this file; its older versions had the name in a 'file' column.
 """
 import csv
 import random
@@ -23,6 +24,10 @@ SHEETS = {
 }
 
 
+def image_path(out, row):
+    return out / (row.get("path") or row["file"])      # an absolute path stays as it is
+
+
 def build(out, test, kind):
     rows = list(csv.DictReader((out / f"{test}_results.csv").open(encoding="utf-8")))
     blind = out / f"blind_{test}"
@@ -37,7 +42,7 @@ def build(out, test, kind):
         ws.writerow(cols)
         for i, r in enumerate(rows, 1):
             bid = f"{test}_b{i:03d}"
-            shutil.copy(r["path"], blind / f"{bid}.png")
+            shutil.copy(image_path(out, r), blind / f"{bid}.png")
             wk.writerow([bid, r["id"]])
             extra = [LABELS[r["category"]]] if kind == "dress" else []
             ws.writerow([bid] + extra + [""] * (len(cols) - 1 - len(extra)))

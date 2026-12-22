@@ -5,3 +5,5 @@ __pycache__/
 nepali_dress_lora_work/
 *.part
 *.part.png
+# local data, never part of the repo
+datasets/

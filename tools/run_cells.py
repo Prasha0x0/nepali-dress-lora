@@ -52,6 +52,7 @@ def main(argv):
     if len(argv) < 2:
         raise SystemExit(__doc__)
     os.environ.setdefault("MPLBACKEND", "Agg")
+    os.environ.setdefault("NEPALI_FULL_PIPELINE", "1")    # you name the cells here, so the stages may run
     path, keys = argv[0], argv[1:]
     with open(path, encoding="utf-8") as f:
         cells = split_cells(f.read())
@@ -61,7 +62,12 @@ def main(argv):
     for k, cell in zip(keys, select_cells(cells, keys)):
         t0 = time.time()
         print(f"\n===== cell: {_first_line(cell)[:70]}", flush=True)
-        exec(compile(cell["source"], f"<cell {k}>", "exec"), ns)
+        try:
+            exec(compile(cell["source"], f"<cell {k}>", "exec"), ns)
+        except Exception as e:
+            if type(e).__name__ != "StopNotebook":        # defined in the setup cell
+                raise
+            raise SystemExit(str(e))
         print(f"===== done in {time.time() - t0:.0f} s", flush=True)
 
 

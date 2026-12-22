@@ -23,7 +23,8 @@ A setup that needs reference photos can be added as a report-only row. It does n
 - 12:00 UTC: the present app is commit 02732d5.
 - 12:35 UTC: the description text and the translation step of the klein setups are named, after two tests on the development prompts (`dev/`).
 - 12:35 UTC: an independent age check flagged 6 of the 24 reference photos, because a person can be under 18. The reference photos and the training photos were checked again and changed (see the next line).
-- 12:55 UTC: the photo set changed again (set 5; the age rule is now: a photo stays out if a person in it is clearly a child or a young teenager). The reference sheets have held-out photos only (Haku Patasi 4, Gunyu Cholo 7, Bakkhu 7), so no trained setup has seen them. The trained candidates give the faces in the photos zero weight in the loss.
+- 12:55 UTC: the photo set changed again (set 6; the age rule is now: a photo stays out if a person in it is clearly a child or a young teenager). The reference sheets have held-out photos only (set 6: Haku Patasi 7, Gunyu Cholo 8, Bakkhu 8), so no setup of this test has trained on them. The trained candidates give the faces in the photos zero weight in the loss.
+- 13:00 UTC: the description text `final` is now the third version for Haku Patasi and Gunyu Cholo and the first version for Bakkhu, after development test 3.
 
 ## Prompts and seeds
 

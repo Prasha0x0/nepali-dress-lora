@@ -32,7 +32,7 @@ echo "On h0 run now: bash ~/work/nepali-dress/bin/pull.sh <this host> $RUN   (h0
 SH=$($PY shares.py v7.jsonl)
 for try in 1 2 3; do
   if [ "$KIND" = klein ]; then
-    $PY klein_train.py --manifest v7.jsonl --cache ../cache/v7 --out ../runs/$RUN --steps 2000 --save-every 75 --keep-every 250 --levels lo:0.5,hi:0.5 \
+    $PY klein_train.py --manifest v7.jsonl --cache ../cache/v7 --out ../runs/$RUN --steps ${KLEIN_STEPS:-1000} --save-every 75 --keep-every 250 --levels lo:0.5,hi:0.5 \
       --no-ckpt-blocks 8 --shares "$SH" >> $L 2>&1 && break
   else
     $PY sd15_train.py --manifest v7.jsonl --images ../data/v6m --cache ../cache/v7 --out ../runs/$RUN --init lora_v2 --steps 1250 --save-every 125 --shares "$SH" >> $L 2>&1 && break

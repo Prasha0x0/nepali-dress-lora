@@ -28,6 +28,7 @@ A setup that needs reference photos can be added as a report-only row. It does n
 - 2026-12-22, about 14:05 UTC: the training list lost three more photos (two show a child, one probably a young teenager), and the trained candidates started again from step 0. The held-out reference photos were screened too and stay.
 - 2026-12-22, decided 14:32 UTC, written here at about 14:35 UTC: rule 5 (`sd15_v3` against the klein winner). The plan had no rule for this case. At this time the test images of `app_fast` and 13 of `klein_detail` had been made (from 13:20 UTC), but nobody had looked at them or rated them.
 - 2026-12-22, about 15:20 UTC: `klein_lora` can have a different LoRA strength for each dress (also 0), chosen on the development prompts only. Reason: in development test 4 an earlier LoRA helped Bakkhu (+0.31 [0.06, 0.62]) and not Gunyu Cholo (-0.31 [-0.62, 0.00]). Where the strength is 0, `klein_lora` and `klein_detail` make the same image. That image is rated one time and counts for both. No test image had been seen or rated at this time.
+- 2026-12-22, about 15:22 UTC: klein v7 trains for 1000 steps, and the learning rate goes down over these 1000 steps. Before, the plan was 2000 steps. Reason: development test 4 showed no gain over all dresses. Candidates are steps 500, 750 and 1000.
 
 The times above are approximate. The git history has the exact times.
 

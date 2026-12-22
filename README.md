@@ -2,7 +2,7 @@
 
 <p align="center">
   A LoRA for Stable Diffusion 1.5 that makes images of Nepali traditional dresses.<br>
-  Trained in two rounds, measured by blind raters, with a Gradio app for Nepali and English prompts.
+  Trained in two rounds, rated blind by AI raters, with a Gradio app for English and Nepali prompts.
 </p>
 
 <p align="center">
@@ -11,19 +11,23 @@
 
 <p align="center">
   <img src="assets/v2_haku_patasi_outdoor.jpg" width="140" alt="v2: a woman in Haku Patasi, outdoors">
-  <img src="assets/v2_gunyu_cholo.jpg" width="140" alt="v2: a woman in Gunyu Cholo">
-  <img src="assets/v2_chaubandi_cholo.jpg" width="140" alt="v2: a woman in Chaubandi Cholo">
+  <img src="assets/v2_gunyu_cholo.jpg" width="140" alt="v2 image for the Gunyu Cholo prompt: a printed blouse and a wrap skirt">
+  <img src="assets/v2_chaubandi_cholo.jpg" width="140" alt="v2 image for the Chaubandi Cholo prompt: a printed blouse and a wrap skirt">
   <img src="assets/v2_tharu.jpg" width="140" alt="v2: a woman in Tharu dress">
   <img src="assets/v2_haku_patasi_studio.jpg" width="140" alt="v2: a woman in Haku Patasi, studio">
   <br>
-  <sub>Made by v2. Left to right: Haku Patasi, Gunyu Cholo, Chaubandi Cholo, Tharu dress, Haku Patasi.</sub>
+  <sub>Made by v2. Prompts, left to right: Haku Patasi, Gunyu Cholo, Chaubandi Cholo, Tharu dress, Haku Patasi.</sub>
 </p>
 
+> **What a Nepali reviewer says (December 2026):** the Haku Patasi images are right. The Gunyu Cholo and
+> Chaubandi Cholo images are **wrong**: they do not show the dress that people in Nepal know by these
+> names. Work on this is in progress. Until then, use this project for Haku Patasi.
+
 General image models often make "Nepali-inspired" clothes: a red bridal sari, or a costume from
-another culture. This project teaches Stable Diffusion 1.5 the real dresses. It continues the
-training of an existing Nepal LoRA
-([`sushan98/nepal-lora-test`](https://huggingface.co/sushan98/nepal-lora-test)) on photos of Nepali
-dresses. Three blind AI raters measure each version.
+another culture. This project trains Stable Diffusion 1.5 on photos of the real dresses. It continues
+the training of an existing Nepal LoRA
+([`sushan98/nepal-lora-test`](https://huggingface.co/sushan98/nepal-lora-test)). An AI model rates the
+images of each version in three independent blind runs.
 
 ## v1 and v2 side by side
 
@@ -52,8 +56,10 @@ dresses. Three blind AI raters measure each version.
 </table>
 
 <sub>Each column uses the same prompt and seed for v1 and v2. The score is the mean of 3 blind AI
-raters. These 4 pairs show large gains. The mean gain over all seeds is smaller (see
-[Results](#results)).</sub>
+raters. **We picked these 4 pairs because their scores rose a lot.** They are not typical: the mean gain
+over all seeds is smaller (see [Results](#results)). The AI raters gave 4.0 to the Chaubandi Cholo and
+Gunyu Cholo images of v2, but the Nepali reviewer says that images of both dresses are wrong. Trust the
+reviewer.</sub>
 
 ## Quick start in Google Colab (about 3 minutes)
 
@@ -63,16 +69,30 @@ raters. These 4 pairs show large gains. The mean gain over all seeds is smaller 
    Click **Run anyway**.
 3. Wait for the `gradio.live` link in the app cell (about 2 to 3 minutes). The app also shows
    below the cell. The link stays open while the cell runs.
-4. Type a prompt in Nepali or English, for example: "A young Newari woman wearing traditional Haku
-   Patasi, standing against a white background."
+4. Type a prompt in English, Nepali or romanized Nepali, for example: "A young Newari woman wearing
+   traditional Haku Patasi, standing against a white background." Then select **Generate**.
 
-"Run all" stops at the app cell, so it does not start the training. The quick start does not use
-Google Drive, so it does not ask for access. The Nepali translator loads in the background: English
-prompts work at once, and Nepali prompts work about one minute later.
+"Run all" stops at the app cell. If you stop the app, the notebook stops too. The training starts only
+if you set `RUN_FULL_PIPELINE = True`. The quick start does not use Google Drive, so it does not ask for access. The
+Nepali translator loads in the background: English prompts work at once, and Devanagari prompts work
+about one minute later.
+
+Everyone who has the `gradio.live` link can use the app while the cell runs. To ask for a login, set
+`APP_PASSWORD` in Setup 2 (the user name is `friend`). The app makes one image at a time, and at most
+20 requests wait in the queue.
 
 If Colab gives you no GPU, the notebook stops with a message. Try again later.
 
 ## What the app does
+
+- **See the image form from noise:** a diffusion model starts from random noise and removes a part of
+  it at each step. The app shows each step live. After that, a slider goes from pure noise (step 0) to
+  the final image.
+- **Prompts in English, नेपाली, romanized Nepali, or a mix:** for example "हाकु पटासी लगाएकी महिला",
+  "haku patasi lagayeki mahila" or "a woman in हाकु पटासी". A glossary knows many spellings of the dress
+  and ornament names (gunyu, gunyo or gunio cholo; bakkhu, bakhu or bakkhoo). NLLB-200 translates the
+  other Devanagari words, because SD 1.5 reads English only. Common romanized words are translated one
+  by one, so write simple phrases.
 
 <img src="assets/app_example.jpg" align="right" width="230" alt="An image from the app in Fast mode: a woman in a black sari with a red border, a white shawl and red bead necklaces">
 
@@ -81,16 +101,16 @@ If Colab gives you no GPU, the notebook stops with a message. Try again later.
   LoRA: 8 steps, guidance 5. **Standard** is the setting of the v2 tests: 30 steps, guidance 9. In a
   blind test, Fast mode was about 3 times faster and also scored higher (see
   [Fast mode and newer base models](#fast-mode-and-newer-base-models)).
-- **Dress category (optional):** adds the exact description of the dress to the prompt. With no
-  category, the app looks for a dress name in the prompt (for example "Haku Patasi") and uses that
-  dress. The box "English prompt sent to the model" shows the dress that it found.
-- **Nepali prompts:** NLLB-200 translates Nepali to English, because SD 1.5 reads English only. A
-  small glossary keeps the dress names correct.
+- **Dress (optional):** adds the exact description of the dress to the prompt. With no choice, the
+  app looks for a dress name in the prompt (for example "Haku Patasi") and uses that dress. The box
+  "English prompt sent to the model" shows the dress that it found. **Bakkhu** is in the list for the
+  next model. v2 has no training photos of it.
 - **Defaults from the tests:** portrait 512x768, LoRA strength 1.0, and a negative prompt for each
   dress.
 - **Compare:** makes the same prompt and seed with all models, side by side.
-- **Speed on a free Colab T4:** one 512x768 image takes about 3.5 seconds in Fast mode and about
-  8 seconds in Standard mode (measured in the browser, through the `gradio.live` link).
+- **Speed on a T4:** one 512x768 image takes about 4 to 5.5 seconds in Fast mode and about 9 to 10
+  seconds in Standard mode, from the click to the final image in the browser (December 2026). The live
+  steps add less than 0.2 seconds.
 
 The image on the right comes from the app in Fast mode (seed 77, on a T4). The prompt was "Generate a
 beautiful young Newari woman wearing traditional Haku Patasi, traditional ornaments, and Newari
@@ -114,7 +134,7 @@ Settings: 512x768, guidance 9, 30 steps, LoRA strength 1.0. Full report: [`resul
 | ---- | -- | -- |
 | Haku Patasi prompt with the Newar category (8 seeds) | 2.42 | **3.96** (black sari with red border in 100%, generic 0%) |
 | Haku Patasi prompt with no category (8 seeds) | 1.12 | 1.88 |
-| 6 dresses with training photos (6 seeds each) | 2.24 | **2.91** (no dress clearly worse, Chaubandi Cholo clearly better) |
+| 6 dresses with training photos (6 seeds each) | 2.24 | **2.91** (no dress clearly worse; the score of Chaubandi Cholo rose clearly) |
 
 - With the Newar category, v2 is close to the target of 4.0 of 5. With no category, the plain prompt
   does not bring the dress. The app closes this gap: it finds the dress name in the prompt and adds
@@ -122,7 +142,8 @@ Settings: 512x768, guidance 9, 30 steps, LoRA strength 1.0. Full report: [`resul
 - Paired over the same seeds, v2 is better than v1 on the Haku Patasi prompt (Wilcoxon p = 0.008
   with the category, p = 0.016 without).
 - Weak spots: Daura Suruwal (6 training photos) still shows Western suits. Dhaka topi images often
-  cut off the cap. The 4 dresses without training photos did not change.
+  cut off the cap. The 4 dresses without training photos (Sari with Dhaka cholo, Gurung, Sherpa, Limbu)
+  were not in this test, so we do not know how v2 changed them.
 
 <details>
 <summary>All 8 seeds of the Haku Patasi test, v1 and v2</summary>
@@ -140,20 +161,21 @@ v2 at strength 1.25 and the step-1000 checkpoint of v2 (3.83 to 3.92 of 5).
 ### Fast mode and newer base models
 
 A second blind test (13 December 2026, 7 prompts x 3 seeds, 3 AI raters) compared the app with
-Fast mode and with two newer base models that got **no training**. Full report:
+Fast mode and with two newer base models that got **no training on this project's photos**. Full report:
 [`results/benchmarks_2026-12-13/`](results/benchmarks_2026-12-13/README.md).
 
-| Setup | Authentic (1 to 5) | Seconds per image on a T4 | Against the 30-step app (same prompt and seed) |
+| Setup | Authentic, AI raters (1 to 5) | Seconds per image on a T4 | Against the 30-step app (same prompt and seed) |
 | ----- | ------------------ | ------------------------- | ---------------------------------------------- |
 | [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), no training | **3.49** | does not fit a T4 (diffusers) | +0.81 (p = 0.001) |
 | [FLUX.2 klein 4B](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), no training | 3.22 | 20.9 (768x1152) | +0.54 (p = 0.11, not clear) |
 | SD 1.5 + v2, **Fast mode** (Hyper-SD, 8 steps) | 3.03 | **2.5** | +0.35 (p = 0.005) |
 | SD 1.5 + v2, Standard mode (30 steps) | 2.68 | 7.0 | |
 
-- Fast mode is now the app default. It is faster and, in this test, also better.
-- FLUX.2 klein 4B fits a T4 and has an Apache 2.0 licence. Without training, it is already much better
-  on the dresses with the fewest training photos (Daura Suruwal, Dhaka topi). A klein LoRA trained on
-  this project's photos is the next step.
+- Fast mode is now the app default. It is faster and, in this test, also scored higher.
+- FLUX.2 klein 4B fits a T4 and has an Apache 2.0 licence. Against Fast mode, its mean score is only
+  0.19 higher, with a paired 95% interval of -0.33 to +0.75. This is not a clear difference. It scored
+  higher on Daura Suruwal and Dhaka topi, and lower on Gunyu Cholo and Chaubandi Cholo. All four have
+  few training photos. A klein LoRA trained on this project's photos is the next step.
 - This test is small (21 images per setup). The newer models made larger images (768x1152).
 
 <details>
@@ -177,17 +199,18 @@ v1 repaired the original LoRA: better on 24 of 30 image pairs (p < 0.0001). v1 w
 better than the base model (p = 0.68). The CLIP scores made the gain look larger than it was.
 Details: [`results/blind_review/`](results/blind_review/).
 
-### What made v2 better
+### What changed in v2
 
 A test of the Haku Patasi prompt ([`results/haku_patasi_test/`](results/haku_patasi_test/README.md))
-found three causes of generic images in v1. Prompt tuning alone stopped at 2.92 of 5.
+found three probable causes of generic images in v1. Prompt tuning alone stopped at 2.92 of 5. v2 changed
+all three together, so we do not know the effect of each one.
 
 1. **Captions:** the captions said "a person in traditional Newar dress" for men and women. v2
    captions name the person and each garment item, with the item name first.
 2. **Framing:** v1 training cut a 512x512 square from the middle of tall photos, so heads, feet and
    the red hem were lost. v2 trains each image in the size group nearest its shape.
-3. **Text encoder:** v1 trained only the UNet, so the model never learned the dress names. v2 adds a
-   new text-encoder adapter.
+3. **Text encoder:** v1 trained only the UNet, so its text part did not learn the dress names. v2 adds
+   a new text-encoder adapter.
 
 The v2 UNet adapter starts from the learned weights of v1, and the notebook checks all 256 tensors.
 Design: [`docs/retraining/2026-12-12-retraining-design.md`](docs/retraining/2026-12-12-retraining-design.md).
@@ -210,11 +233,13 @@ makes "Run all" a quick start.
 
 ### Full pipeline: train it yourself
 
-1. In Setup 2, set `USE_DRIVE = True`. Then the notebook keeps all files on Google Drive, in
+1. In Setup 2, set `RUN_FULL_PIPELINE = True` (without it, the stages do not start) and
+   `USE_DRIVE = True`. Then the notebook keeps all files on Google Drive, in
    `MyDrive/nepali_dress_lora/`, and Colab asks for access to your Drive.
 2. Run Setup 1, Setup 2 and Setup 3. Skip the Quick start cell and the app cell.
 3. Run Stages 1 to 7 in order, one cell at a time.
-4. Run the app cell again to use your own LoRAs.
+4. After Stage 7, run the app cell. It uses your own LoRAs first. The released LoRAs are in a separate folder
+   (`released_lora/`), so they never replace yours.
 
 A free Colab T4 needs about 35 minutes for Stage 5 and about 85 minutes for Stage 7. Stages 2, 4
 and 6 also need GPU time.
@@ -223,10 +248,14 @@ All stages are restart-safe. After a runtime stop, run the setup cells again and
 
 - Stage 1 verifies the saved LoRA. Stage 3 skips images that it already downloaded.
 - Stage 4 and Stage 7a reuse cleaned images and captions while their inputs do not change.
-- Stages 5 and 7 continue from the last checkpoint, or skip a finished run.
-- Stages 2 and 6 make only the missing images. The blind review sheet is never overwritten.
+- Stages 5 and 7 continue from the last checkpoint, or skip a finished run. Each run has its own folder
+  with a fingerprint of the images, captions, start weights and settings. A run continues only if the
+  fingerprint is the same. The sample order and the random numbers continue too.
+- Stages 2 and 6 make only the images that are missing or that have another prompt, seed or LoRA. The
+  blind review sheet is never overwritten.
 - To do a stage again on purpose, set `FORCE_STAGE4`, `FORCE_RETRAIN`, `FORCE_RETRAIN_V2` or
-  `FORCE_NEW_BLIND_REVIEW` to `True`.
+  `FORCE_NEW_BLIND_REVIEW` to `True`. A forced training starts from the parent LoRA in a new folder, and
+  the older result moves to `previous/`.
 
 ### Dataset (Stage 3)
 
@@ -270,14 +299,14 @@ Copies of the trained LoRAs are in `results/finetuned_lora/` (v1) and `results/f
 (v2). On a Linux machine with an NVIDIA GPU and [uv](https://docs.astral.sh/uv/), from this folder:
 
 ```bash
-uv run --python 3.12 --with huggingface_hub python tools/prepare_serving.py
-uv run --python 3.12 --with torch --with diffusers --with transformers --with accelerate --with peft \
-  --with safetensors --with sentencepiece --with gradio --with pandas --with matplotlib --with ipython \
+uv run --python 3.13 --with-requirements requirements.txt python tools/prepare_serving.py
+NEPALI_SHARE=0 uv run --python 3.13 --with-requirements requirements.txt \
   python tools/run_cells.py nepali_dress_lora.py "# v2 helpers" "import gradio as gr"
 ```
 
 The first command builds `nepali_dress_lora_work/` and checks the SHA-256 of all LoRA files. The second
-command starts the app. Open http://127.0.0.1:7860 or the printed `gradio.live` link.
+command starts the app at http://127.0.0.1:7860. Without `NEPALI_SHARE=0`, it also makes a public
+`gradio.live` link. `requirements.txt` has the exact package versions of the tests.
 
 <details>
 <summary>On a Colab TPU VM (tested on a TPU v5e-1)</summary>
@@ -321,9 +350,13 @@ faster for this project (about 8.5 seconds).
 | `assets/` | The images in this README (web-sized copies of test images). |
 | `tools/run_cells.py` | Runs chosen notebook cells as a background job (for long stages and the app). |
 | `tools/prepare_serving.py` | Prepares a machine outside Colab to run the app. |
-| `tests/` | Tests of the helpers and the cell runner. |
+| `tools/check_notebook.py` | Checks that the notebook equals the script, and that all imports exist in the pinned packages. |
+| `requirements.txt` | The exact package versions of the tests. |
+| `tests/` | Tests of the helpers, the app (with a stand-in for the model, no GPU) and the cell runner. |
 
-Run the tests with `uv run --with pytest pytest tests`.
+Fast tests: `uv run --with pytest pytest tests`. All tests, with the app and the training helpers:
+`uv run --python 3.13 --with-requirements requirements.txt --with pytest pytest tests`. GitHub Actions
+runs all of them for each push.
 
 ## Licenses and credits
 
@@ -352,11 +385,13 @@ Run the tests with `uv run --with pytest pytest tests`.
   CLIP measures, and the [Hyper-SD](https://huggingface.co/ByteDance/Hyper-SD) SD 1.5 8-step LoRA
   (ByteDance) for Fast mode. Its licence for SD 1.5 models is the ByteDance OpenRAIL-style licence in
   the `LICENSE.md` of that repository (section "For other SD-related models"), with use restrictions.
+  [TAESD](https://huggingface.co/madebyollin/taesd) (MIT) makes the pictures for the step slider.
 
 ## Limits
 
-- The raters are AI models, not people who know Nepali dress. A review by people from the communities
-  is necessary before any claim of authenticity.
+- The raters are AI models, not people who know Nepali dress. One Nepali reviewer looked at the images:
+  Haku Patasi is right, Gunyu Cholo and Chaubandi Cholo are wrong. The AI raters did not find this fault.
+  A review by more people from the communities is necessary before any claim of authenticity.
 - The data is the main limit: 4 of the 10 dresses have no training photos, and 4 more have 31 or fewer.
 - Because of the translation model license and the unclear photo rights, use this project for study
   and non-commercial work only.

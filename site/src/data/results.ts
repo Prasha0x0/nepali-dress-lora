@@ -119,7 +119,7 @@ export const dresses = {
     { dress: "Chaubandi Cholo", v1: 2.06, v2: 3.06, difference: 1.00, p: 0.031 },
     { dress: "Gunyu Cholo", v1: 2.17, v2: 3.00, difference: 0.83, p: 0.156 },
     { dress: "Dhaka topi", v1: 1.44, v2: 2.06, difference: 0.61, p: 0.188 },
-    { dress: "Tharu", v1: 2.56, v2: 3.00, difference: 0.44, p: 0.125 },
+    { dress: "Tharu dress", v1: 2.56, v2: 3.00, difference: 0.44, p: 0.125 },
     { dress: "Daura Suruwal", v1: 2.44, v2: 2.17, difference: -0.28, p: 0.375 },
   ],
   all: { v1: 2.24, v2: 2.91, difference: 0.67, genericPct: [61, 31], allPartsPct: [3, 31] },
@@ -170,7 +170,7 @@ export const prompts = {
     { prompt: "Chaubandi Cholo", sd15_v2: 2.33, sd15_v2_hyper8: 2.67, klein4b: 2.00, zimage_turbo: 2.78 },
     { prompt: "Gunyu Cholo", sd15_v2: 2.56, sd15_v2_hyper8: 3.44, klein4b: 2.00, zimage_turbo: 3.00 },
     // The supplied row repeated zimage_turbo. Keep its final value, as in JavaScript.
-    { prompt: "Tharu", sd15_v2: 2.67, sd15_v2_hyper8: 3.00, klein4b: 3.00, zimage_turbo: 4.11 },
+    { prompt: "Tharu dress", sd15_v2: 2.67, sd15_v2_hyper8: 3.00, klein4b: 3.00, zimage_turbo: 4.11 },
     { prompt: "Daura Suruwal", sd15_v2: 2.00, sd15_v2_hyper8: 2.00, klein4b: 3.67, zimage_turbo: 2.33 },
     { prompt: "Dhaka topi", sd15_v2: 1.44, sd15_v2_hyper8: 2.00, klein4b: 4.33, zimage_turbo: 4.22 },
   ],

@@ -111,6 +111,6 @@ const seen = notes as Record<string, readonly string[]>;
 export function stepSentence(run: DenoiseRun, step: number): string {
   const said = seen[run.id]?.[step];
   const signal = run.steps[step - 1]?.signal_left;
-  const share = signal === undefined ? '' : ` ${put(strings.noise.schedule, { percent: percent.format(signal) })}`;
+  const share = signal === undefined ? '' : ` ${signal === 1 ? strings.noise.schedule_last : put(strings.noise.schedule, { percent: percent.format(signal) })}`;
   return `${said ?? put(step === 0 ? strings.noise.start_value : strings.noise.step_value, { step, total: run.steps.length })}${share}`;
 }

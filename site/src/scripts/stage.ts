@@ -38,6 +38,8 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   scroller.addEventListener('scroll', more, { passive: true });
   new ResizeObserver(more).observe(scroller);
   for (const group of scroller.querySelectorAll('details')) group.addEventListener('toggle', more);
+  // On a phone the buttons are one row. A name that is cut at the left edge fades out, as at the right edge.
+  for (const row of scroller.querySelectorAll<HTMLElement>('.stage-chips')) row.addEventListener('scroll', () => row.toggleAttribute('data-scrolled', row.scrollLeft > 4), { passive: true });
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-part]'));
   const controls = Array.from(root.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input'));
   const pins = new Map<string, HTMLButtonElement>();
@@ -111,7 +113,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
         const head = box.height > 128 ? 44 : 6;
         if (at.top < box.top + head - 4 || at.bottom > box.bottom - 36) scroller.scrollTop += at.top - box.top - head;
         const row = chip.parentElement!;
-        row.scrollLeft += at.left - row.getBoundingClientRect().left - 40;
+        row.scrollLeft += at.left - row.getBoundingClientRect().left - 48;
       }
     } else {
       const prompt = document.createElement('p');

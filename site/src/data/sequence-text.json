@@ -2,7 +2,7 @@
   "s_haku_01": {
     "label": "Bhaktapur courtyard",
     "alt": "A woman stands barefoot on sunlit paving in a black sari with a broad red hem, with a tiled roof behind her.",
-    "seen": "The white patuka sits above the front pleats, and the red border leaves both ankles bare. The white shawl hangs straight from one shoulder instead of crossing to the opposite hip."
+    "seen": "The white patuka sits above the front pleats. The red hem falls above her ankles. The white shawl hangs straight from one shoulder instead of crossing to the opposite hip."
   },
   "s_haku_02": {
     "label": "Panauti riverbank",
@@ -67,7 +67,7 @@
   "s_bakkhu_02": {
     "label": "Namche Bazaar steps",
     "alt": "A woman in a plum-colored robe tied at the waist stands on stone steps, with other figures farther up the lane.",
-    "seen": "Colored stripes cross the lower part of the plum bakkhu, though it’s hard to make out a separate pangden. Other people are visible farther up the lane, although the Nepali version asks for the woman to be alone."
+    "seen": "Colored stripes cross the lower part of the plum Bakkhu, though it’s hard to make out a separate pangden. Other people are visible farther up the lane."
   },
   "s_bakkhu_03": {
     "label": "Melamchi Ghyang doorway",
@@ -76,7 +76,7 @@
   },
   "s_bakkhu_04": {
     "label": "Briddim stone house",
-    "alt": "Beside a sunlit stone house, a woman wears a dark sleeveless bakkhu over a cream long-sleeved blouse, with turquoise-colored beads at her neck and stripes down the front of her outfit.",
+    "alt": "Beside a sunlit stone house, a woman wears a dark sleeveless Bakkhu over a cream long-sleeved blouse, with turquoise-colored beads at her neck and stripes down the front of her outfit.",
     "seen": "One dark fold hangs from the waist tie alongside the stripes. The bright beads stand out above the crossed front of the robe."
   },
   "s_bakkhu_05": {

@@ -22,19 +22,19 @@
   "noise": {
     "eyebrow": "How the image takes shape",
     "title": "From noise to cloth",
-    "lead": "Choose a dress and a prompt, then move the slider through a saved run. Each new run has five pictures, from the starting noise to the finished portrait after four steps. To make each frame, I converted the model’s state at that point into a picture. None of the frames were painted or blended.",
+    "lead": "Choose a dress and a prompt, then move the slider through a saved run. For every portrait here, the model received both a prompt naming the dress and a written description of the clothes. In the paper, I tested the same Haku Patasi request on Stable Diffusion 1.5 with and without a garment description.",
     "tabs_label": "Choose a dress or compare the older model",
     "tab_v2": "Older model",
-    "klein_system": "I made these 20 runs with FLUX.2 klein 4B, an open image model. I didn’t train it, use an adapter or give it any of this project’s photos. I only added a written description of the garment to the end of each English prompt.",
+    "klein_system": "FLUX.2 klein 4B is an open image model. I used it without an adapter or training on this project’s photos. I added the garment description to the English scene prompt shown here. Each run shows five pictures, from starting noise to the finished portrait after four steps. I turned the model’s state at each point into a picture without painting or blending frames.",
     "picker_label": "Choose a prompt",
     "step_label": "Saved step",
     "film": "Saved steps",
     "settings": "Settings for this run",
     "prompt_en": "English prompt",
     "prompt_ne": "Nepali version",
-    "prompt_note": "The English prompt produced this picture.",
+    "prompt_note": "The model used the English prompt with the garment description.",
     "description_title": "Read the garment description",
-    "description_note": "Before I chose each finished picture, an AI model compared it with this description. No Nepali reader has checked these portraits.",
+    "description_note": "Before I chose each finished picture, an AI model compared it with this description. No Nepali reader has checked these 20 FLUX.2 klein 4B portraits.",
     "klein_steps": {
       "0": "The seed sets this starting pattern of noise.",
       "1": "After the first step, the picture still looks like noise.",
@@ -47,14 +47,14 @@
     "row_steps": "Steps",
     "row_guidance": "Guidance",
     "row_size": "Size",
-    "v2_system": "For comparison, this eight-step run uses Stable Diffusion 1.5 in Fast mode with the v2 adapter I trained. The app translated the Nepali prompt into English to make the picture, and seed 77 gave this run a different starting pattern of noise from the newer runs. The number t tells the model how much noise to expect and falls from 999 at step 1 to 124 at step 8.",
+    "v2_system": "This eight-step run uses Stable Diffusion 1.5 in Fast mode with the v2 adapter I trained. The app sent the garment description with its English translation of the Nepali prompt. Seed 77 gave this run different starting noise from the newer runs. The model’s input noise level, t, falls from 999 at step 1 to 124 at step 8.",
     "view_label": "Choose a view",
     "view_held": "Current state",
     "view_expected": "Estimate",
     "held_means": "shows the model’s mix of picture and noise at this step, converted into an image you can see.",
     "expected_means": "shows the finished picture the model predicts at this step.",
     "reads_title": "What the model reads",
-    "reads_note": "A glossary preserves known dress names. NLLB-200 translates the remaining words written in Devanagari into English.",
+    "reads_note": "A glossary preserves known dress names. NLLB-200 translates the remaining words written in Devanagari into English. The Nepali prompt meant the old courtyard in Bhaktapur.",
     "start_short": "start",
     "open_held": "Open current state image",
     "open_expected": "Open the model’s estimate",
@@ -74,12 +74,13 @@
     "show_start": "Show starting noise",
     "show_held": "Current state, step {step}",
     "show_expected": "Estimate, step {step}",
-    "schedule": "At this step, the schedule sets the clean picture’s share of the mix at {percent}. The rest is noise."
+    "schedule": "The clean picture makes up {percent} of the mix after this step.",
+    "schedule_last": "After this step the picture is 100% clean. No noise is left."
   },
   "former": {
     "label": "Watch the points form the dress",
     "button": "Replay",
-    "note": "Points from the finished 3D dress move from scattered positions back into shape. I calculated this motion, called reverse diffusion, before building the site."
+    "note": "I started with the finished 3D dress. Before building the site, I worked out how its scattered points would move back into place."
   },
   "stage": {
     "choose": "Choose a garment or ornament to read about it."
@@ -87,6 +88,6 @@
   "og_alt": "Beside the site title, a figure in a black Haku Patasi with red borders stands in a brick courtyard at dusk.",
   "og_line": "Explore three dresses in 3D. See what an image model gets right and misses.",
   "paper_title": "Teaching a small image model the names and parts of Nepali dress",
-  "paper_description": "I tested how well an image model could draw Nepali dress from its name. An AI model scored the pictures against reference photos. A Nepali reader spotted errors it missed.",
+  "paper_description": "I tested Haku Patasi prompts with and without a garment description. An AI scored test pictures against reference photos. A Nepali reader found the clothes wrong in two portraits in the project’s opening gallery.",
   "path_label": "Jump to a section"
 }

@@ -24,7 +24,7 @@ const stops = [
 ---
 <Base
   title="A closer look at Nepali dress"
-  description="Explore three Nepali dresses in 3D. In a separate study, Prashansa Tuladhar tests how well an image model draws the clothing named in a prompt."
+  description="Explore three Nepali dresses in 3D. In a separate study, Prashansa Tuladhar tests how well an image model draws Haku Patasi with and without a written garment description."
   route="/"
 >
   <div id="world" class="world" aria-hidden="true"></div>
@@ -36,7 +36,7 @@ const stops = [
         <Poster place="courtyard" eager />
         <div class="opening-text" data-opening-text>
           <h1 id="site-title">A closer look at Nepali dress</h1>
-          <p>Follow the path to explore three dresses in 3D. Then see how well an image model draws Nepali dress when given its name.</p>
+          <p>Follow the path to explore three dresses in 3D. Then watch a portrait take shape and see how closely the clothes match the prompt.</p>
           <p class="opening-note">The 3D dresses are separate models made in Blender. The image model did not make them.</p>
           <div class="opening-links">
             <a class="btn" href="#haku-patasi">Follow the path</a>
@@ -47,7 +47,7 @@ const stops = [
           <label for="former-range">Watch the points form the dress</label>
           <input id="former-range" type="range" min="0" max="100" value="0" aria-describedby="former-note" />
           <button class="btn quiet on-dark tiny" type="button" id="former-replay">Replay</button>
-          <p id="former-note">Points from the finished 3D dress move from scattered positions back into shape. I calculated this motion, called reverse diffusion, before building the site.</p>
+          <p id="former-note">I started with the finished 3D dress. Before building the site, I worked out how its scattered points would move back into place.</p>
         </div>
       </div>
     </section>

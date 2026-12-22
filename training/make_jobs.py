@@ -17,7 +17,7 @@ if __name__ == "__main__":
     ap.add_argument("--split", default="dev")
     ap.add_argument("--system", required=True, help="output folder name")
     ap.add_argument("--out", default="../gen")
-    ap.add_argument("--enrich", action="store_true")
+    ap.add_argument("--enrich", default="", help="look A, B or C from details.json")
     ap.add_argument("--dress", default="")
     ap.add_argument("--size", default="640x960")
     a = ap.parse_args()
@@ -30,6 +30,6 @@ if __name__ == "__main__":
             if a.dress and p["dress"] not in a.dress.split(","):
                 continue
             f.write(json.dumps({"out": f"{a.out}/{a.split}/{a.system}/{p['id']}.png", "seed": seed_of(p["id"]), "w": w, "h": h,
-                                "prompt": enrich(p["prompt"]) if a.enrich else p["prompt"]}, ensure_ascii=False) + "\n")
+                                "prompt": enrich(p["prompt"], a.enrich) if a.enrich else p["prompt"]}, ensure_ascii=False) + "\n")
             n += 1
     print(n, "jobs")

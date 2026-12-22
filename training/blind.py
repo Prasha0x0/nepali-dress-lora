@@ -5,6 +5,7 @@
 """
 import argparse
 import csv
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -25,6 +26,12 @@ def pack(a):
     if (out / "KEY.csv").exists():
         raise SystemExit("This blind set exists. It is never made again.")
     (out / "img").mkdir(parents=True)
+    # Two setups can make the same image (klein_lora with strength 0 and klein_detail). It is rated one time.
+    first, same = {}, {}
+    for s, p in items:
+        h = (p, hashlib.sha256(Image.open(Path(a.gen) / s / f"{p}.png").convert("RGB").tobytes()).hexdigest())
+        same.setdefault(first.setdefault(h, (s, p)), []).append(s)
+    items = list(same)
     rnd = random.Random(a.seed)
     batches = []                                      # one dress for each batch (one reference sheet), setups mixed
     for d in sorted({p["dress"] for p in prompts.values()}):
@@ -43,7 +50,8 @@ def pack(a):
             if abs(im.width / im.height - 2 / 3) > 0.01:
                 raise SystemExit(f"{s}/{p} does not have the 2:3 shape")
             im.resize((512, 768), Image.LANCZOS).save(out / "img" / f"{rid}.jpg", quality=76)      # no metadata
-            key.writerow([rid, s, p, prompts[p]["dress"], prompts[p]["lang"]])
+            for name in same[s, p]:
+                key.writerow([rid, name, p, prompts[p]["dress"], prompts[p]["lang"]])
             sf.write(json.dumps({"id": rid, "dress": prompts[p]["dress"], "prompt_en": prompts[p]["meaning_en"], "batch": where[n]}) + "\n")
     rows = [json.loads(l) for l in (out / "sheet.jsonl").read_text(encoding="utf-8").splitlines()]
     for b in range(len(batches)):
@@ -61,7 +69,8 @@ def boot(d, n=10_000, seed=0):
 
 def stats(a):
     out = Path(a.out)
-    key = {r["id"]: r for r in csv.DictReader(open(out / "KEY.csv", encoding="utf-8"))}
+    rows_key = list(csv.DictReader(open(out / "KEY.csv", encoding="utf-8")))      # an id can stand for two setups
+    key = {r["id"]: r for r in rows_key}
     fam = {}
     for f in a.ratings.split(","):
         rows = [json.loads(l) for l in Path(f).read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -69,12 +78,12 @@ def stats(a):
         if len(r) != len(rows) or set(r) != set(key):
             raise SystemExit(f"{f}: {len(rows)} rows, {len(set(key) - set(r))} missing, {len(set(r) - set(key))} unknown")
         fam[Path(f).stem] = r
-    systems = sorted({k["system"] for k in key.values()})
+    systems = sorted({k["system"] for k in rows_key})
     dresses = ["all"] + sorted({k["dress"] for k in key.values()})
     val = {}                                                   # (score, system, prompt) -> mean over the families
-    for i, k in key.items():
+    for k in rows_key:
         for s in SCORES:
-            val[s, k["system"], k["prompt_id"]] = np.mean([float(r[i][s]) for r in fam.values()])
+            val[s, k["system"], k["prompt_id"]] = np.mean([float(r[k["id"]][s]) for r in fam.values()])
     pd = {k["prompt_id"]: k["dress"] for k in key.values()}
     ids = {d: sorted(p for p in pd if d in ("all", pd[p])) for d in dresses}
     ids |= {f"lang {l}": sorted({k["prompt_id"] for k in key.values() if k["lang"] == l}) for l in ("en", "ne", "mix")}
@@ -92,7 +101,7 @@ def stats(a):
         x, y = fam.values()
         res["agreement"] = {s: round(float(spearmanr([float(x[i][s]) for i in key], [float(y[i][s]) for i in key]).statistic), 3)
                             for s in ("authentic", "quality")}
-        res["family_means"] = {f: {s: round(float(np.mean([float(r[i]["authentic"]) for i in key if key[i]["system"] == s])), 3)
+        res["family_means"] = {f: {s: round(float(np.mean([float(r[k["id"]]["authentic"]) for k in rows_key if k["system"] == s])), 3)
                                    for s in systems} for f, r in fam.items()}
     (out / "results.json").write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))

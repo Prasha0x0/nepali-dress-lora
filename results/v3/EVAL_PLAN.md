@@ -22,6 +22,7 @@ A setup that needs reference photos can be added as a report-only row. It does n
 - 11:22 UTC: a rating batch has one dress and one reference sheet.
 - 12:00 UTC: the present app is commit 02732d5.
 - 12:35 UTC: the description text and the translation step of the klein setups are named, after two tests on the development prompts (`dev/`).
+- 12:35 UTC: an independent age check flagged 6 of the 24 reference photos, because a person can be under 18. The frozen test uses new reference photos from set 4. The candidates of the test are trained again on set 4 without flagged photos.
 
 ## Prompts and seeds
 

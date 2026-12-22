@@ -51,7 +51,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     if (entry.dataset.entry) labels.set(entry.dataset.entry, entry);
   }
 
-  const desktop = matchMedia('(min-width: 900px)');
+  const desktop = matchMedia('(min-width: 900px), (min-width: 640px) and (max-height: 520px)');
   function setAboutLayout(): void {
     about.open = desktop.matches;
   }

@@ -1,0 +1,5 @@
+{
+  "review_now": "In the earlier rounds I used one AI rater. I haven't run the final test yet. Two AI models from different companies will each rate every picture using reference photos I kept out of training for all four setups.",
+  "reader_now": "I'm training on 115 photos of Haku Patasi, Gunyu Cholo and Bakkhu. I haven't tested how well the new models draw the three dresses yet.",
+  "paper_reader_now": "I'm training an adapter for FLUX.2 klein 4B and continuing from v2 to train the v3 adapter for Stable Diffusion 1.5. Both use the same 115 photos of Haku Patasi, Gunyu Cholo and Bakkhu, and I haven't run the final test yet."
+}

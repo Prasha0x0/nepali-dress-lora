@@ -317,6 +317,31 @@
   gap: 12px;
 }
 
+.closeup {
+  display: none;
+}
+
+html:not(.js) .stage-transcript dl > div:has(.closeup),
+html[data-flat] .stage-transcript dl > div:has(.closeup) {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 2px 14px;
+}
+
+html:not(.js) .closeup,
+html[data-flat] .closeup {
+  display: block;
+  grid-row: 1 / 3;
+}
+
+.closeup img {
+  display: block;
+  width: 104px;
+  height: 104px;
+  border-radius: 2px;
+}
+
 .stage-notes .lead {
   font-size: 1.03rem;
 }
@@ -358,8 +383,25 @@
   display: none;
 }
 
+/* On a short phone the panel needs more of the height, so that the buttons of the parts stay in view. */
+@media (max-width: 639.98px) and (max-height: 720px), (max-width: 899.98px) and (min-height: 520.02px) and (max-height: 720px) {
+  .stage {
+    grid-template-rows: minmax(0, 40fr) minmax(0, 60fr);
+  }
+
+  .stage-foot {
+    padding-block: 0 max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 639.98px) and (max-height: 600px) {
+  .stage {
+    grid-template-rows: minmax(0, 32fr) minmax(0, 68fr);
+  }
+}
+
 /* On a phone each group is one row that moves sideways. */
-@media (max-width: 899px) {
+@media (max-width: 899.98px), (max-height: 520px) {
   html.js .stage-chips {
     flex-wrap: nowrap;
     margin-inline: -14px;
@@ -379,7 +421,8 @@
   }
 }
 
-@media (min-width: 900px) {
+/* A phone on its side has the dress and the panel next to each other, like a desktop. */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
   .stage {
     grid-template-rows: minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) minmax(0, 402px);
@@ -436,6 +479,44 @@
 
   .stage-title [lang='ne'] {
     font-size: 1.16rem;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 520px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46vw);
+  }
+
+  .stage[data-dress='gunyu-cholo'] {
+    grid-template-columns: minmax(0, 46vw) minmax(0, 1fr);
+  }
+
+  .stage .plate {
+    margin-top: 6px;
+    max-height: calc(100% - 12px);
+  }
+
+  .stage-head,
+  .stage-scroll,
+  .stage-foot {
+    padding-inline: 14px;
+  }
+
+  .stage-head {
+    gap: 2px;
+    padding-block: 4px 6px;
+  }
+
+  .stage-title {
+    display: flex;
+  }
+
+  .stage-title h2 {
+    font-size: 1.5rem;
+  }
+
+  .stage-foot {
+    padding-block: 0 6px;
   }
 }
 

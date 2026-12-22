@@ -1,5 +1,6 @@
 ---
 import { dresses, paper, v2 } from '../data/results';
+import { finding } from '../data/final';
 import '../styles/reading.css';
 ---
 
@@ -26,6 +27,7 @@ import '../styles/reading.css';
         <div>
           <h3>Key findings</h3>
           <ul class="journal-findings">
+            {finding && <li>{finding}</li>}
             <li>The AI identified a black sari with a red border in all {v2.test1Seeds} Haku Patasi portraits when the prompt included the Newar dress description. This test used the final v2 adapter at strength 1.0.</li>
             <li>Across six dress prompts, the average AI score rose from {dresses.all.v1} to {dresses.all.v2} out of 5.</li>
             <li>A Nepali reader found the clothes wrong in the opening README gallery’s Gunyu Cholo and Chaubandi Cholo portraits. The AI gave {v2.selectedImages.gunyu.toFixed(1)} out of 5 to two other v2 pictures, one for each prompt, that I chose for their large gains over v1.</li>

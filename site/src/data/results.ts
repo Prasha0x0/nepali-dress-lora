@@ -183,10 +183,3 @@ export const klein = {
   interval: [-0.33, 0.75],
   note: "The paired interval includes zero. The direction of the difference is unclear.",
 } as const;
-
-export const nextRound = {
-  status: "v3 in progress. No evaluation results yet.",
-  base: "FLUX.2 klein 4B",
-  dresses: ["Gunyu Cholo", "Bakkhu"],
-  focus: "New reference work and training photos with visible garment parts and ornaments.",
-} as const;

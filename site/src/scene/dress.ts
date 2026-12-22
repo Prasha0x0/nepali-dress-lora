@@ -102,6 +102,14 @@ export class Dress {
   isolate(on: boolean): void { this.isolated = on; }
   pull(v: number): void { this.spreadTarget = v; }
 
+  /** Takes over what the visitor chose on another model of the same dress. */
+  adopt(from: Dress): void {
+    this.selected = from.selected;
+    this.isolated = from.isolated;
+    this.spread = from.spread;
+    this.spreadTarget = from.spreadTarget;
+  }
+
   /** Returns true while something still moves. */
   update(dt: number, still: boolean): boolean {
     const k = still ? 1 : 1 - Math.exp(-dt * 8);

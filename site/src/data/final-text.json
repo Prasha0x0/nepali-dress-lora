@@ -1,0 +1,73 @@
+{
+  "home_title": "How well did each setup draw the three dresses?",
+  "home_lead": "Could another setup draw Haku Patasi, Gunyu Cholo and Bakkhu more accurately than the present app? For each of the 72 prompts, all four setups used the same seed and each drew one picture. Two AI models scored how well each picture showed the dress without knowing which setup drew it.",
+  "setups": {
+    "app": {
+      "name": "Fast mode (v2)",
+      "note": "The app adds its own garment description. Stable Diffusion 1.5 draws in eight steps."
+    },
+    "sd15": {
+      "name": "Fast mode (v3)",
+      "note": "I kept the app's settings and replaced the v2 adapter with v3."
+    },
+    "klein_text": {
+      "name": "klein with description",
+      "note": "FLUX.2 klein 4B uses a written garment description and four steps, without additional training."
+    },
+    "klein_lora": {
+      "name": "klein with adapter",
+      "note": "I used the same description and added an adapter trained on the new photos."
+    }
+  },
+  "groups": {
+    "all": "All prompts",
+    "haku_patasi": "Haku Patasi",
+    "gunyu_cholo": "Gunyu Cholo",
+    "bakkhu": "Bakkhu"
+  },
+  "table_caption": "Average AI dress scores out of 5 for all 72 prompts and for each dress, with differences from the present app.",
+  "col_setup": "Setup",
+  "col_difference": "Difference from the present app (points)",
+  "reference": "Reference",
+  "interval": "95% interval from {low} to {high}",
+  "reads": "A positive difference means the setup scored higher on average than the present app for the same prompts. If the 95% interval includes zero, the test does not show which setup scores higher.",
+  "better": "The mean dress score was higher for {setup} than for {other}. The difference was {diff} points, with a {pct}% interval from {low} to {high}.",
+  "worse": "The mean dress score was lower for {setup} than for {other}. The difference was {diff} points, with a {pct}% interval from {low} to {high}.",
+  "unclear": "For {setup} compared with {other}, the mean difference was {diff} points. The {pct}% interval from {low} to {high} includes zero, so the test does not show which setup scores higher.",
+  "decision": {
+    "klein_lora": "Under the rule I set before the test, the app's default will be FLUX.2 klein 4B with the garment description and the adapter I trained on the new photos.",
+    "klein_text": "Under the rule I set before the test, the app's default will be FLUX.2 klein 4B with the written garment description and no dress adapter.",
+    "sd15": "Under the rule I set before the test, the app's default will be Fast mode with Stable Diffusion 1.5 and the v3 adapter.",
+    "app": "None of the other setups passed the rule I set before the test, so Fast mode with Stable Diffusion 1.5 and the v2 adapter will stay the default."
+  },
+  "limits": "Two AI models scored these pictures. In the earlier gallery, a Nepali reader spotted the wrong clothes in the Gunyu Cholo and Chaubandi Cholo portraits. No Nepali reader has judged the final test pictures yet.",
+  "review_title": "What I changed after the reader's review",
+  "review": [
+    "I put together a new training list of {photos} photos covering three dresses. It has {haku} photos of Haku Patasi, {gunyu} of Gunyu Cholo and {bakkhu} of Bakkhu.",
+    "I left out photos if the dress did not match its label, a logo was visible or someone was clearly a child or a young teenager. For Bakkhu, I also left out photos of plain modern robes without the blouse and apron. For both new adapters, errors on faces count for nothing during training.",
+    "I used my research on how each dress is worn to write the descriptions. I tried them in blind tests using {dev} development prompts. I chose the third version for Haku Patasi and Gunyu Cholo and the first for Bakkhu. I kept those prompts out of the final test.",
+    "In the earlier rounds I used one AI rater. For the final test I used two models from different companies and gave them reference photos that I had kept out of training for every setup."
+  ],
+  "paper_title": "A final comparison on three dresses",
+  "paper_method": [
+    "I fixed the plan before making any test pictures. For each dress I used 24 prompts, with eight in English, eight in Nepali and eight mixing both languages. Each setup drew one picture for each of the 72 prompts, using the same numerical seed across setups for a given prompt. I kept every picture. I used 24 separate development prompts to choose the training checkpoint, adapter strength and garment descriptions.",
+    "The present app ran Stable Diffusion 1.5 in Fast mode with Hyper-SD and the v2 dress adapter. It used the app's translation, garment description and instructions about what to avoid, drawing at 512 × 768 pixels in eight steps. For the second setup I changed only the adapter. I trained v3 by continuing from v2, using the same 115 photos I used to train the klein adapter. Both FLUX.2 klein 4B setups drew at 640 × 960 pixels in four steps. I translated Nepali and mixed prompts into English first, then added the fixed description for the dress to each English prompt. I tested klein both without additional training and with an adapter trained on the new photos.",
+    "For rating, I resized every picture to 512 × 768 pixels, saved it as a JPEG and gave it a random identifier. I mixed the setups in random order within batches of eight pictures of the same dress. A GPT model and a Claude model each rated every picture once. They saw the prompt in English, the dress checklist and a sheet of reference photos held out of training. Neither knew there were different setups. For each picture I averaged their two scores for how accurately it showed the dress, on a scale of 1 to 5.",
+    "For each prompt, I subtracted one setup's dress score from the other's. I calculated 95% intervals for the mean differences by resampling prompts with replacement 10,000 times, both for all 72 prompts and for each dress separately. Assuming a standard deviation of about 1.2 points for the paired differences, I expected a standard error of 0.14 points across 72 prompts and about 94% power to detect a gain of 0.5 points. With 24 prompts per dress, I could reliably detect only larger gains, about 0.7 points or more.",
+    "I set the rule for choosing the default before I saw or rated any test pictures. To replace the present app, a setup had to score higher on average across all prompts, with the lower end of its 95% interval for the difference above zero. For Haku Patasi, its mean difference from the app had to be at least -0.25 points, with the lower end of the interval above -0.5 points. If both klein setups passed, I would choose the one with the adapter only if the lower end of the interval for its overall gain over klein with the description alone was above zero. Otherwise, I would choose klein with the description alone. If Fast mode with v3 and a klein setup both qualified, I would compare v3 with the only passing klein setup or, if both passed, with the one chosen by the klein rule. I would make klein the default only if the lower end of the 95% interval for its overall score minus the v3 score was above zero. Otherwise, v3 would be the default because it is faster and lighter. The other setup in that comparison would stay in the app as an option. If no challenger passed, the present app would stay the default."
+  ],
+  "paper_table_caption": "Mean AI dress scores on a scale of 1 to 5 across all 72 prompts and the 24 prompts for each dress. Differences are paired by prompt and measured in points relative to Fast mode with v2. The 95% intervals come from resampling prompts.",
+  "paper_means": "Mean dress scores out of 5 were {app} for Fast mode with v2, {sd15} for Fast mode with v3, {klein_text} for klein with the description alone and {klein_lora} for klein with the description and adapter.",
+  "paper_dress": "For {dress}, the mean difference between {setup} and the present app, calculated by subtracting the app's score for each prompt, was {diff} points (95% interval from {low} to {high}).",
+  "paper_limits": "The scores reflect how two AI models read the checklists and reference photos. A Nepali reader found the wrong clothes in two earlier gallery portraits, one labeled Gunyu Cholo and one labeled Chaubandi Cholo. No Nepali reader has judged the final test pictures yet. Even when both AI models give a high score, I still need people familiar with the dress to judge how well the picture shows it.",
+  "abstract": "I chose {setup}, which met the rule I set for replacing the present app. Its mean AI dress score was {score} out of 5, compared with {app} for the present app.",
+  "abstract_app": "I kept the present app, which had a mean AI dress score of {app} out of 5, because no other setup met the rule I set before testing.",
+  "finding": "I chose {setup} for the app after it met the rule I set before the test. On the same 72 prompts, its average AI dress score was {score} out of 5, compared with {app} for the present app.",
+  "finding_app": "The present app averaged {app} out of 5 on the 72 prompts. I kept it because no other setup passed the rule I set before the test.",
+  "reader_next": "After that review, I revised the photo list and garment descriptions for Haku Patasi, Gunyu Cholo and Bakkhu. The final comparison gives the AI scores for all three dresses, and I still need a reader familiar with the clothes to judge these new pictures.",
+  "tie": {
+    "klein": "The average AI dress score for klein minus the average for Fast mode with v3 was {diff} points, with a 95% interval from {low} to {high}. Since the whole interval was above zero, I made {winner} the default and kept {other} as an option in the app.",
+    "sd15": "The average AI dress score for klein minus the average for Fast mode with v3 was {diff} points, with a 95% interval from {low} to {high}. Since the lower end was zero or below, I made {winner} the default because it is faster and lighter, and kept {other} as an option in the app."
+  },
+  "review_lead": "When a Nepali reader pointed out the wrong clothes in two gallery portraits, I went back to the training photos and my notes on how each dress is worn."
+}

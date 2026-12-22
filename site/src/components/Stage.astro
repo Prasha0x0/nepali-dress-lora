@@ -1,4 +1,6 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
 import Border from './Border.astro';
 import PlateLabel from './PlateLabel.astro';
 import { dresses, type DressId } from '../data/dresses';
@@ -16,6 +18,10 @@ const { id, index, form = true } = Astro.props;
 const label = dresses[id];
 const model = catalog.models.find((entry) => entry.id === id);
 if (!model) throw new Error(`Missing dress model for ${id}`);
+
+// Only for a visitor without the 3D view: the stage itself shows each part from near.
+const closeups = import.meta.glob<ImageMetadata>('../assets/studio/*/*.webp', { eager: true, import: 'default' });
+const closeup = (part: string) => closeups[`../assets/studio/${id}/${part}.webp`];
 
 const said: Record<string, { en: string; sentence: string }> = words[id];
 const parts = model.parts.map((part) => ({ ...part, ...said[part.id] }));
@@ -109,6 +115,7 @@ const prefix = `stage-${id}`;
                 <dl>
                   {parts.map((part) => (
                     <div data-entry={part.id}>
+                      {closeup(part.id) && <dd class="closeup"><Image src={closeup(part.id)!} alt="" width={240} height={240} loading="lazy" quality={74} /></dd>}
                       <dt>
                         <strong>{part.en}</strong>
                         {part.ne && <span lang="ne">{part.ne}</span>}

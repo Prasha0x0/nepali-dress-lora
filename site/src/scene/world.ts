@@ -49,6 +49,8 @@ export interface WorldEvents {
   ready?(dress: DressId): void;
   /** This part of the path is on the canvas now, so its poster can go. */
   drawn?(act: HTMLElement): void;
+  /** The frames are much too slow. Gives the next lower tier, or null to stay. */
+  slower?(tier: Tier): Tier | null;
 }
 
 const newView = (): View => ({ yaw: 0.28, yawTo: 0.28, pitch: 0.05, pitchTo: 0.05, zoom: 1, zoomTo: 1, focus: new Vector3(0, 0.9, 0), focusTo: new Vector3(0, 0.9, 0) });
@@ -95,6 +97,7 @@ export class World {
   private dirty = 3;
   private slow = 0;
   private samples: number[] = [];
+  private sampled = 0;
   private covered = false;
   private settle = 0;
   private readonly legJobs: (Promise<void> | undefined)[] = [];
@@ -106,7 +109,7 @@ export class World {
   private sway = 1;
   private readonly tmp = new Vector3();
 
-  constructor(readonly host: HTMLElement, canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, readonly tier: Tier, private readonly on: WorldEvents) {
+  constructor(readonly host: HTMLElement, canvas: HTMLCanvasElement, gl: WebGL2RenderingContext, private tier: Tier, private readonly on: WorldEvents) {
     const r = (this.renderer = new WebGLRenderer({ canvas, context: gl, antialias: tier.antialias, alpha: false }));
     r.debug.checkShaderErrors = import.meta.env.DEV || new URLSearchParams(location.search).has('debug');
     r.autoClear = false;
@@ -459,19 +462,53 @@ export class World {
     }
   };
 
-  /** Lower the resolution when frames stay slow, then stop the shadows. */
+  /** Very slow frames: go to the next lower tier. Slow frames: lower the resolution, then stop the shadows. */
   private adapt(ms: number): void {
-    if (ms > 400) return;
+    // A covered window gets about one frame in a second. That says nothing about the device.
+    if (ms > 900) return;
     this.samples.push(ms);
-    if (this.samples.length < 45) return;
+    this.sampled += ms;
+    if (this.samples.length < 45 && (this.sampled < 3000 || this.samples.length < 6)) return;
     this.samples.sort((a, b) => a - b);
-    const mid = this.samples[22]!;
+    const mid = this.samples[this.samples.length >> 1]!;
     this.samples = [];
+    this.sampled = 0;
+    const next = mid > 40 ? this.on.slower?.(this.tier) : null;
+    if (next) { this.slow = 0; this.stepDown(next); return; }
     if (mid < 1000 / this.tier.fps + 9) { this.slow = 0; return; }
     if (++this.slow < 2) return;
     this.slow = 0;
     if (this.dpr > 0.75) { this.dpr = Math.max(0.7, this.dpr * 0.8); this.resize(); }
     else if (this.key.castShadow) { this.key.castShadow = false; this.shadowCatcher.visible = false; }
+  }
+
+  private stepDown(tier: Tier): void {
+    const lighter = tier.lite && !this.tier.lite;
+    this.tier = tier;
+    this.dpr = Math.max(0.7, Math.min(tier.dpr, this.dpr * 0.85));
+    if (!tier.shadows && this.key.castShadow) {
+      this.key.castShadow = false;
+      this.shadowCatcher.material = this.blobMaterial();
+    }
+    if (lighter) for (const [id, slot] of this.slots) if (slot.loading) void slot.loading.then(() => this.lighten(id)).catch(() => undefined);
+    this.resize();
+  }
+
+  /** Puts the light model in the place of the full one. */
+  private async lighten(id: DressId): Promise<void> {
+    const slot = this.slots.get(id)!, old = slot.dress;
+    if (!old) return;
+    const m = model(id);
+    const g = await this.gltf.loadAsync(modelUrl(m, true));
+    const dress = new Dress(m, g.scene, false);
+    dress.object.visible = false;
+    this.scene.add(dress.object);
+    await this.renderer.compileAsync(dress.object, this.camera, this.scene);
+    dress.adopt(old);
+    slot.dress = dress;
+    this.scene.remove(old.object);
+    old.dispose();
+    this.wake();
   }
 
   /** Draw one frame now, for screenshots and tests. */

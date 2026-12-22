@@ -12,9 +12,29 @@ const TIERS: Record<Tier['id'], Tier> = {
   low: { id: 'low', detail: 0, dpr: 1.25, shadows: false, lite: true, points: 9000, antialias: false, fps: 40 },
 };
 
+const ORDER = ['low', 'mid', 'high'] as const;
+const forced = ORDER.find((id) => id === query.get('tier'));
+
+/** The tier that this device needed before, in this session. */
+function known(): Tier['id'] | undefined {
+  try { return ORDER.find((id) => id === sessionStorage.getItem('dress-tier')); } catch { return undefined; }
+}
+
+function startTier(gl: WebGL2RenderingContext): Tier {
+  if (forced) return TIERS[forced];
+  const tier = pickTier(gl), before = known();
+  return before && ORDER.indexOf(before) < ORDER.indexOf(tier.id) ? TIERS[before] : tier;
+}
+
+function slower(tier: Tier): Tier | null {
+  const next = ORDER[ORDER.indexOf(tier.id) - 1];
+  if (forced || !next) return null;
+  try { sessionStorage.setItem('dress-tier', next); } catch { /* The next page measures again. */ }
+  root.dataset.tier = next;
+  return { ...TIERS[next], lite: tier.lite || TIERS[next].lite };
+}
+
 function pickTier(gl: WebGL2RenderingContext): Tier {
-  const forced = query.get('tier');
-  if (forced === 'high' || forced === 'mid' || forced === 'low') return TIERS[forced];
   const nav = navigator as Nav;
   const cores = nav.hardwareConcurrency || 4, mem = nav.deviceMemory ?? 8;
   const touch = matchMedia('(pointer: coarse)').matches;
@@ -31,15 +51,22 @@ const idle = () => new Promise<void>((done) => {
   if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
 });
 
+/** No 3D view: the page shows its pictures and the full lists of parts. */
+function flat(): void {
+  delete root.dataset.world;
+  root.dataset.flat = '';
+}
+
 async function start(): Promise<void> {
   const host = document.getElementById('world');
-  if (!host || query.get('gl') === 'off' || (navigator as Nav).connection?.saveData) return;
+  if (!host || query.get('gl') === 'off' || (navigator as Nav).connection?.saveData) return flat();
   await idle();
   const canvas = document.createElement('canvas');
   const software = query.get('gl') === 'software';
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !software });
-  if (!gl) return;
-  const tier = pickTier(gl);
+  if (!gl) return flat();
+  const tier = startTier(gl);
+  root.dataset.tier = tier.id;
   const [{ World }, { connectStages }] = await Promise.all([import('../scene/world'), import('./stage')]);
   root.dataset.world = 'loading';
   host.append(canvas);
@@ -63,6 +90,7 @@ async function start(): Promise<void> {
       const out = Math.round(Math.max(0, Math.min(1, 1 - (gone - 0.1) / 0.16)) * 50) / 50;
       if (out !== lastOut && text) { text.style.setProperty('--text-out', String(out)); text.inert = out < 0.05; lastOut = out; }
     },
+    slower,
     drawn(act) { requestAnimationFrame(() => act.toggleAttribute('data-drawn', true)); },
     ready(dress: DressId) { ui?.ready(dress); if (dress === 'haku-patasi' && former) former.hidden = false; },
   });
@@ -72,7 +100,7 @@ async function start(): Promise<void> {
   range?.addEventListener('input', () => world.form('haku-patasi', Number(range.value) / 100));
   addEventListener('scroll', () => { if (document.activeElement !== range) return; range?.blur(); world.form('haku-patasi', null); }, { passive: true });
   document.getElementById('former-replay')?.addEventListener('click', () => world.replay('haku-patasi'));
-  canvas.addEventListener('webglcontextlost', () => { delete root.dataset.world; canvas.remove(); world.dispose(); });
+  canvas.addEventListener('webglcontextlost', () => { flat(); canvas.remove(); world.dispose(); });
   (window as unknown as { __world?: WorldType }).__world = world;
   await world.begin();
   requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.world = 'ready'; }));
@@ -94,4 +122,4 @@ const track = () => {
 };
 addEventListener('scroll', track, { passive: true });
 track();
-start().catch((e: unknown) => { delete root.dataset.world; if (import.meta.env.DEV || query.has('debug')) console.error(e); });
+start().catch((e: unknown) => { flat(); if (import.meta.env.DEV || query.has('debug')) console.error(e); });

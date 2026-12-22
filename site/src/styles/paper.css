@@ -55,6 +55,9 @@
   color: var(--muted, #495657);
 }
 .paper-photo img { display: block; width: 100%; height: auto; }
+.paper-figures > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.35rem, 1vw, .8rem); }
+.paper-reading .paper-figures p { margin: 0; font-size: .94rem; line-height: 1.4; }
+.paper-figures img { display: block; width: 100%; height: auto; margin-bottom: .45rem; }
 .paper-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: .85rem; }
 .paper-chart { width: 100%; max-width: 26rem; height: auto; display: block; margin-inline: auto; }
 .paper-chart text { font: 15px Manrope, system-ui, sans-serif; fill: var(--ink, #142f36); }
@@ -68,6 +71,7 @@
 .chart-label { paint-order: stroke; stroke: var(--card, #f4efe4); stroke-width: 4; }
 .method-path { fill: none; stroke: var(--pine, #2c5148); stroke-width: 2; }
 .method-box { fill: var(--card, #f4efe4); stroke: var(--border, #bfb7a5); }
+.paper-reading td .paired { display: block; white-space: nowrap; }
 .paper-reading table { width: 100%; border-collapse: collapse; font-size: .93rem; margin: 1.7rem 0; }
 .paper-reading caption { text-align: left; font-size: 1.16rem; padding-block-end: .55rem; }
 .paper-reading :is(td, th) { text-align: right; padding: .45rem; border-bottom: 1px solid var(--border, #bfb7a5); }

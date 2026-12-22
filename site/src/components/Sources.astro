@@ -1,5 +1,6 @@
 ---
 import { links } from '../data/links';
+import rights from '../data/rights.json';
 import '../styles/reading.css';
 
 const resources = [
@@ -26,10 +27,7 @@ const references = [
     <div class="source-entry">
       <h3>Open the project</h3>
       <ul class="source-index">
-        {resources.map(item => (
-          <li>{item.url ? <a href={item.url}>{item.label}</a> :
-            <span class="source-pending">{item.label} <small>In preparation</small></span>}</li>
-        ))}
+        {resources.filter(item => item.url).map(item => <li><a href={item.url!}>{item.label}</a></li>)}
       </ul>
     </div>
     <div class="source-entry">
@@ -39,7 +37,7 @@ const references = [
     <div class="source-entry">
       <h3>Photo sources and rights</h3>
       <div class="source-copy">
-        <p>The Kaggle collection has 858 photos and 24 labels for dresses and ornaments. Its page lists the MIT license. The name photosnepal.com appears in the metadata of many files. The photographers’ rights remain unclear.</p>
+        <p>{rights.sources_kaggle}</p>
         <a href={links.kaggle}>Nepali Cultural Dress and Ornaments on Kaggle</a>
         <p>These Wikimedia Commons photos served as references for the AI ratings. Each file page credits the photographer. When the notebook downloads a Commons photo, it records the author and license in <code>dataset/sources.csv</code>.</p>
         <ul class="commons-list">
@@ -47,7 +45,9 @@ const references = [
             <li><a href={`${commons}${ref.file}`}>{ref.title}</a><span class="small">{ref.licence}</span></li>
           ))}
         </ul>
-        <p>If you hold the rights to a photo and would like me to remove it, please include a link to the photo or its contact sheet.</p>
+        <p>{rights.sources_dataset}</p>
+        <a href={links.dataset}>{rights.sources_dataset_link}</a>
+        <p>{rights.sources_removal}</p>
         <a href={links.issues}>Request photo removal</a>
       </div>
     </div>

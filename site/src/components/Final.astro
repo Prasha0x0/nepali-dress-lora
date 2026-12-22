@@ -1,0 +1,40 @@
+---
+import { decision, tie, final, rows, signed, text, two, verdict, groupIds } from '../data/final';
+import { put } from '../data/text';
+---
+
+{final && (
+  <div class="reading-part final-test">
+    <h3>{text.home_title}</h3>
+    <p>{text.home_lead}</p>
+    <table class="benchmark-table final-table">
+      <caption>{text.table_caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{text.col_setup}</th>
+          {groupIds.map(id => <th scope="col">{text.groups[id]}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(row => (
+          <tr data-chosen={row.id === final!.chosen ? '' : undefined}>
+            <th scope="row">{row.name}<span class="bench-detail">{row.note}</span></th>
+            {groupIds.map(id => (
+              <td data-label={text.groups[id]}>
+                <strong>{two(row.score[id])}</strong>
+                {row.paired
+                  ? <span class="bench-detail">{signed(row.paired[id][0])} <span class="final-interval">{put(text.interval, { low: signed(row.paired[id][1]), high: signed(row.paired[id][2]) })}</span></span>
+                  : <span class="bench-detail">{text.reference}</span>}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="small">{text.reads}</p>
+    {rows.filter(row => row.paired).map(row => <p>{verdict(row.id)}</p>)}
+    <p><strong>{decision}</strong></p>
+    {tie && <p>{tie}</p>}
+    <p class="small">{text.limits}</p>
+  </div>
+)}

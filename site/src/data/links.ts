@@ -10,8 +10,8 @@ export const links = {
   results: 'https://github.com/Prasha0x0/nepali-dress-lora/tree/main/results',
   kaggle: 'https://www.kaggle.com/datasets/bimarshakhanal/nepali-cultural-dress-and-ornaments',
   pdf: '/paper/nepali-dress-paper.pdf',
-  /** Set these when the public pages exist. The site then shows the links. */
-  dataset: null as string | null,
+  dataset: 'https://huggingface.co/datasets/HFprasha/nepali-traditional-dress',
+  /** Set this when the public page exists. The site then shows the link. */
   model: null as string | null,
 } as const;
 export const nav = [

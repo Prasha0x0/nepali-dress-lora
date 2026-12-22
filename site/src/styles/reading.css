@@ -100,6 +100,12 @@
 .benchmark-table th:first-child { width: 32%; padding-left: 0; }
 .benchmark-table th:nth-child(2) { width: 18%; }
 .benchmark-table th:nth-child(3) { width: 21%; }
+.final-table th:first-child { width: 30%; }
+.final-table th:nth-child(n+2) { width: 17.5%; }
+.final-table [data-chosen] { background: var(--card); }
+.final-interval { display: block; }
+.review-list { list-style: disc; max-width: var(--prose); margin-top: var(--s-3); padding-inline-start: 1.1em; }
+.review-list li + li { margin-top: var(--s-3); }
 .bench-detail { display: block; font-size: var(--small); color: var(--muted); font-weight: 450; }
 .reader-note { padding: var(--s-5) 0 var(--s-2) var(--s-5); border-inline-start: 3px double var(--brick); }
 
@@ -166,8 +172,6 @@
   max-width: 100%;
   padding-block: .4rem;
 }
-.source-pending { display: flex; gap: var(--s-3); flex-wrap: wrap; align-items: baseline; padding-block: .5rem; }
-.source-pending small { font-size: var(--small); color: var(--muted); }
 .source-copy > p + p, .source-copy > a + p, .source-copy > ul + p { margin-top: var(--s-4); }
 .source-copy code { font: .92em var(--mono); overflow-wrap: anywhere; }
 .commons-list { margin-block: var(--s-2); }
@@ -214,4 +218,12 @@
   .score-table .score-pair { font-size: 1rem; text-align: end; }
   .score-table .score-plot { grid-column: 1 / -1; }
   .score-plot svg { max-height: none; }
+}
+@media (max-width: 639.98px) {
+  .final-table, .final-table caption, .final-table tbody { display: block; }
+  .final-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .final-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--border); }
+  .final-table tr th:first-child { grid-column: 1 / -1; width: auto; }
+  .final-table th, .final-table td { padding: 0; border: 0; }
+  .final-table td::before { content: attr(data-label); display: block; color: var(--muted); }
 }

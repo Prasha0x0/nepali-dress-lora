@@ -58,6 +58,7 @@ async function main() {
       theme: { type: 'string', default: 'light' },
       shots: { type: 'string' },
       'phone-dpr': { type: 'string', default: '2' },
+      size: { type: 'string' },
     },
   });
   if (positionals.length !== 1) throw new Error('Expected one output directory');
@@ -75,7 +76,8 @@ async function main() {
   try {
     browser = await chromium.launch({ args: softwareFlags });
     for (const device of devices) {
-      const context = await browser.newContext({ ...deviceOptions(device, phoneDpr), colorScheme: theme });
+      const context = await browser.newContext({ ...deviceOptions(device, phoneDpr),
+        ...(values.size ? { viewport: { width: Number(values.size.split('x')[0]), height: Number(values.size.split('x')[1]) } } : {}), colorScheme: theme });
       try {
         const page = await context.newPage();
         page.on('console', msg => {

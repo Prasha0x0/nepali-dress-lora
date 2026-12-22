@@ -75,8 +75,8 @@
    "files": {
     "desktop": {
      "file": "haku-patasi.glb",
-     "bytes": 4452592,
-     "triangles": 395739,
+     "bytes": 4458924,
+     "triangles": 396219,
      "validator": {
       "errors": 0,
       "warnings": 15
@@ -84,8 +84,8 @@
     },
     "lite": {
      "file": "haku-patasi-lite.glb",
-     "bytes": 956700,
-     "triangles": 110487,
+     "bytes": 959384,
+     "triangles": 110669,
      "validator": {
       "errors": 0,
       "warnings": 7
@@ -96,7 +96,24 @@
      "stride": 12
     }
    },
-   "posters": [],
+   "posters": [
+    "haku-patasi_detail_bangles.jpg",
+    "haku-patasi_detail_blouse.jpg",
+    "haku-patasi_detail_coral_string.jpg",
+    "haku-patasi_detail_earrings.jpg",
+    "haku-patasi_detail_ga.jpg",
+    "haku-patasi_detail_hair.jpg",
+    "haku-patasi_detail_hair_flowers.jpg",
+    "haku-patasi_detail_jani.jpg",
+    "haku-patasi_detail_kalli.jpg",
+    "haku-patasi_detail_lunswan.jpg",
+    "haku-patasi_detail_patasi.jpg",
+    "haku-patasi_detail_sikha.jpg",
+    "haku-patasi_detail_slippers.jpg",
+    "haku-patasi_detail_tayo.jpg",
+    "haku-patasi_poster.jpg",
+    "haku-patasi_wide.jpg"
+   ],
    "parts": [
     {
      "id": "mannequin",
@@ -105,7 +122,7 @@
      "en": "Display figure",
      "ne": null,
      "roman": "",
-     "sentence": "A plain sculpted figure that carries the dress.",
+     "sentence": "A simple sculpted mannequin with closed eyes wears the dress.",
      "hotspot": [
       0.0013,
       1.4482,
@@ -140,7 +157,7 @@
      "en": "Hair",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, the hair is parted in the middle and tied in a round bun.",
+     "sentence": "This figure’s hair is parted in the middle and tied in a round bun.",
      "hotspot": [
       -0.0508,
       1.6219,
@@ -175,7 +192,7 @@
      "en": "Blouse",
      "ne": null,
      "roman": "",
-     "sentence": "Newar women wear a red or black blouse with this sari. In this model, it is black with woven rows of small dashes.",
+     "sentence": "Newar women wear a red or black blouse with this sari. This one is black, with a pattern of small dashes in rows.",
      "hotspot": [
       -0.1865,
       1.201,
@@ -210,7 +227,7 @@
      "en": "Haku Patasi sari",
      "ne": "हाकु पटासी",
      "roman": "haku patasi",
-     "sentence": "A black handwoven sari with a red border and front pleats. The hem reaches the shin.",
+     "sentence": "The red border follows the edge of the handwoven black sari. Its front pleats fall to the shin.",
      "hotspot": [
       -0.0293,
       0.5201,
@@ -245,7 +262,7 @@
      "en": "Waist sash",
      "ne": "पटुका",
      "roman": "patuka",
-     "sentence": "A white or red sash goes around the waist. In this model, it is white.",
+     "sentence": "The sash around the waist can be white or red. Here it’s white.",
      "hotspot": [
       -0.046,
       0.9928,
@@ -280,7 +297,7 @@
      "en": "Shawl",
      "ne": null,
      "roman": "ga",
-     "sentence": "A shawl goes with the sari. In this model, it is white with red edges and lies over the left shoulder.",
+     "sentence": "The white shawl rests on the figure’s left shoulder. You can follow its red edges down over the sari.",
      "hotspot": [
       0.0271,
       1.2185,
@@ -315,7 +332,7 @@
      "en": "Red bead necklace",
      "ne": null,
      "roman": "",
-     "sentence": "Red beads are part of this dress. In this model, small gold beads sit between them.",
+     "sentence": "Look closely at this necklace and you’ll see small gold beads between the red ones.",
      "hotspot": [
       -0.0583,
       1.2683,
@@ -347,10 +364,10 @@
      "id": "tayo",
      "node": "tayo",
      "kind": "ornament",
-     "en": "Pendant",
+     "en": "Gold pendant",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, a large gold pendant hangs from the red beads.",
+     "sentence": "The red necklace on this figure carries a large gold pendant.",
      "hotspot": [
       -0.0005,
       1.1876,
@@ -385,7 +402,7 @@
      "en": "Gold chain",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, a gold chain lies close to the neck.",
+     "sentence": "This gold chain sits close to the figure’s neck.",
      "hotspot": [
       -0.0105,
       1.3028,
@@ -417,10 +434,10 @@
      "id": "earrings",
      "node": "earrings",
      "kind": "ornament",
-     "en": "Earrings",
+     "en": "Gold drop earrings",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, gold drops hang from the ears.",
+     "sentence": "The figure wears a pair of gold drop earrings.",
      "hotspot": [
       0.0795,
       1.47,
@@ -455,11 +472,11 @@
      "en": "Hair ornament",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, a gold flower with a red stone sits at the side of the hair.",
+     "sentence": "A gold flower with a red stone sits in the hair on one side of the figure’s head.",
      "hotspot": [
-      -0.0881,
-      1.5897,
-      0.0155
+      -0.0956,
+      1.5881,
+      0.0157
      ],
      "explode": [
       -0.22,
@@ -472,14 +489,14 @@
      },
      "bounds": {
       "min": [
-       -0.0877,
-       1.5679,
-       -0.0262
+       -0.0932,
+       1.5648,
+       -0.0257
       ],
       "max": [
-       -0.0553,
-       1.6111,
-       0.017
+       -0.0653,
+       1.6114,
+       0.0168
       ]
      }
     },
@@ -490,11 +507,11 @@
      "en": "Hair flowers",
      "ne": null,
      "roman": "",
-     "sentence": "The hair is tied with flowers. In this model, they are red.",
+     "sentence": "The figure’s hair is tied with red flowers.",
      "hotspot": [
-      -0.0484,
-      1.5765,
-      -0.0462
+      -0.0522,
+      1.5788,
+      -0.0469
      ],
      "explode": [
       -0.2,
@@ -507,14 +524,14 @@
      },
      "bounds": {
       "min": [
-       -0.0543,
-       1.5535,
-       -0.1081
+       -0.0581,
+       1.5558,
+       -0.1088
       ],
       "max": [
-       -0.0264,
-       1.5931,
-       -0.0422
+       -0.0302,
+       1.5954,
+       -0.0429
       ]
      }
     },
@@ -525,7 +542,7 @@
      "en": "Tika",
      "ne": null,
      "roman": "tika",
-     "sentence": "A red mark on the forehead.",
+     "sentence": "The red mark on the forehead is the tika.",
      "hotspot": [
       -0.0123,
       1.5533,
@@ -557,10 +574,10 @@
      "id": "bangles",
      "node": "bangles",
      "kind": "ornament",
-     "en": "Bangles",
+     "en": "Gold bangles",
      "ne": null,
      "roman": "chura",
-     "sentence": "In this model, plain gold bangles are on both wrists.",
+     "sentence": "The figure wears plain gold bangles on both wrists.",
      "hotspot": [
       -0.1809,
       1.0073,
@@ -595,7 +612,7 @@
      "en": "Anklets",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, silver rings sit above the feet.",
+     "sentence": "These silver rings sit around the figure’s ankles.",
      "hotspot": [
       0.0994,
       0.1147,
@@ -630,7 +647,7 @@
      "en": "Slippers",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, the slippers are red with a gold edge.",
+     "sentence": "A gold edge runs around these red slippers.",
      "hotspot": [
       0.1175,
       0.0418,
@@ -731,7 +748,7 @@
    "files": {
     "desktop": {
      "file": "gunyu-cholo.glb",
-     "bytes": 4399444,
+     "bytes": 4399492,
      "triangles": 416439,
      "validator": {
       "errors": 0,
@@ -740,7 +757,7 @@
     },
     "lite": {
      "file": "gunyu-cholo-lite.glb",
-     "bytes": 1109676,
+     "bytes": 1109688,
      "triangles": 119325,
      "validator": {
       "errors": 0,
@@ -752,7 +769,26 @@
      "stride": 12
     }
    },
-   "posters": [],
+   "posters": [
+    "gunyu-cholo_detail_cholo.jpg",
+    "gunyu-cholo_detail_chura.jpg",
+    "gunyu-cholo_detail_gunyu.jpg",
+    "gunyu-cholo_detail_hair.jpg",
+    "gunyu-cholo_detail_hair_flowers.jpg",
+    "gunyu-cholo_detail_kantha.jpg",
+    "gunyu-cholo_detail_madwari.jpg",
+    "gunyu-cholo_detail_naugedi.jpg",
+    "gunyu-cholo_detail_patuka.jpg",
+    "gunyu-cholo_detail_patuka_end.jpg",
+    "gunyu-cholo_detail_phuli.jpg",
+    "gunyu-cholo_detail_pote_green.jpg",
+    "gunyu-cholo_detail_pote_yellow.jpg",
+    "gunyu-cholo_detail_sirbandi.jpg",
+    "gunyu-cholo_detail_slippers.jpg",
+    "gunyu-cholo_detail_tilhari.jpg",
+    "gunyu-cholo_poster.jpg",
+    "gunyu-cholo_wide.jpg"
+   ],
    "parts": [
     {
      "id": "mannequin",
@@ -761,7 +797,7 @@
      "en": "Display figure",
      "ne": null,
      "roman": "",
-     "sentence": "A plain sculpted figure that carries the dress.",
+     "sentence": "A simple sculpted mannequin with closed eyes wears the dress.",
      "hotspot": [
       -0.0011,
       1.4469,
@@ -796,7 +832,7 @@
      "en": "Hair",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, one long braid falls down the back and ends in red tassels.",
+     "sentence": "One long braid falls down this figure’s back and ends in red tassels.",
      "hotspot": [
       -0.0524,
       1.6199,
@@ -828,10 +864,10 @@
      "id": "cholo",
      "node": "cholo",
      "kind": "garment",
-     "en": "Chaubandi cholo",
+     "en": "Chaubandi Cholo",
      "ne": "चौबन्दी चोलो",
      "roman": "chaubandi cholo",
-     "sentence": "The red velvet blouse crosses at the front and ties at the side. In this model, it has a gold edge.",
+     "sentence": "The blouse crosses in front and ties at the side. This figure shows the red velvet version with a gold edge.",
      "hotspot": [
       -0.0489,
       1.2325,
@@ -863,10 +899,10 @@
      "id": "gunyu",
      "node": "gunyu",
      "kind": "garment",
-     "en": "Gunyu, the wrap skirt",
+     "en": "Gunyu wrap skirt",
      "ne": "फरिया",
      "roman": "phariya",
-     "sentence": "A red wrap skirt with large flowers in several colours. Some sources describe the gunyu as a sari.",
+     "sentence": "This red floral wrap skirt is called a gunyu or phariya.",
      "hotspot": [
       -0.0566,
       0.5487,
@@ -901,7 +937,7 @@
      "en": "Patuka",
      "ne": "पटुका",
      "roman": "patuka",
-     "sentence": "A wide yellow sash is wound around the waist.",
+     "sentence": "The patuka is a wide sash wound around the waist. The one you see here is bright yellow.",
      "hotspot": [
       0,
       1.001,
@@ -933,10 +969,10 @@
      "id": "patuka_end",
      "node": "patuka_end",
      "kind": "garment",
-     "en": "Free end of the patuka",
+     "en": "Loose sash end",
      "ne": "पटुका",
      "roman": "patuka",
-     "sentence": "In this model, the free end of the sash hangs at the left side.",
+     "sentence": "The loose end of this sash hangs on the figure’s left.",
      "hotspot": [
       0.128,
       0.8723,
@@ -971,7 +1007,7 @@
      "en": "Yellow pote",
      "ne": "पोते",
      "roman": "pote",
-     "sentence": "Long strands of yellow glass beads.",
+     "sentence": "Pote are strands of glass beads. These long strands are yellow.",
      "hotspot": [
       0.0187,
       1.2478,
@@ -1006,7 +1042,7 @@
      "en": "Green pote",
      "ne": "पोते",
      "roman": "pote",
-     "sentence": "Long strands of green glass beads. In this model, they carry the tilhari.",
+     "sentence": "On this figure, the long strands of green glass beads carry the gold tilhari.",
      "hotspot": [
       -0.0007,
       1.2106,
@@ -1041,7 +1077,7 @@
      "en": "Tilhari",
      "ne": "तिलहरी",
      "roman": "tilhari",
-     "sentence": "A gold cylinder on long strands of beads.",
+     "sentence": "The tilhari is the gold cylinder that hangs from long strands of beads.",
      "hotspot": [
       0.0061,
       1.1852,
@@ -1076,7 +1112,7 @@
      "en": "Naugedi",
      "ne": "नौगेडी",
      "roman": "naugedi",
-     "sentence": "A necklace with nine gold beads.",
+     "sentence": "Nine gold beads make up the naugedi necklace.",
      "hotspot": [
       0.0048,
       1.31,
@@ -1111,7 +1147,7 @@
      "en": "Kantha",
      "ne": "कण्ठा",
      "roman": "kantha",
-     "sentence": "A short necklace, close to the neck.",
+     "sentence": "A kantha is a short choker.",
      "hotspot": [
       0.0046,
       1.3511,
@@ -1146,7 +1182,7 @@
      "en": "Sirbandi",
      "ne": "शिरबन्दी",
      "roman": "sirbandi",
-     "sentence": "A gold band on the forehead and along the parting. In this model, it has a round pendant.",
+     "sentence": "The gold band follows the part in the hair and lies across the forehead. This one has a round pendant.",
      "hotspot": [
       -0.0019,
       1.5949,
@@ -1181,7 +1217,7 @@
      "en": "Madwari",
      "ne": "माडवारी",
      "roman": "madwari",
-     "sentence": "Large gold discs at the ears.",
+     "sentence": "Madwari are large gold discs worn at the ears.",
      "hotspot": [
       0.0854,
       1.4444,
@@ -1216,7 +1252,7 @@
      "en": "Phuli",
      "ne": "फुली",
      "roman": "phuli",
-     "sentence": "An ornament for the nose. In this model, it is a small gold stud.",
+     "sentence": "A phuli is a nose ornament. Here it’s a small gold stud.",
      "hotspot": [
       0.02,
       1.4792,
@@ -1251,7 +1287,7 @@
      "en": "Tika",
      "ne": null,
      "roman": "tika",
-     "sentence": "A red mark on the forehead.",
+     "sentence": "The red mark on the forehead is the tika.",
      "hotspot": [
       0.0121,
       1.5557,
@@ -1286,7 +1322,7 @@
      "en": "Hair flowers",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, red flowers sit at the side of the head.",
+     "sentence": "Red flowers adorn the figure’s hair on one side.",
      "hotspot": [
       0.0941,
       1.5886,
@@ -1321,7 +1357,7 @@
      "en": "Bangles",
      "ne": null,
      "roman": "chura",
-     "sentence": "Bangles are part of this dress. In this model, they are red and gold.",
+     "sentence": "The bangles around the figure’s wrists are red and gold.",
      "hotspot": [
       -0.2169,
       0.8818,
@@ -1356,7 +1392,7 @@
      "en": "Slippers",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, the slippers are red with a gold edge.",
+     "sentence": "These red slippers have gold trim around the edge.",
      "hotspot": [
       0.1175,
       0.0418,
@@ -1402,7 +1438,7 @@
     "max": [
      0.3026,
      1.6545,
-     0.1831
+     0.1833
     ]
    },
    "orbit": {
@@ -1457,8 +1493,8 @@
    "files": {
     "desktop": {
      "file": "bakkhu.glb",
-     "bytes": 4987368,
-     "triangles": 391886,
+     "bytes": 4973528,
+     "triangles": 390446,
      "validator": {
       "errors": 0,
       "warnings": 16
@@ -1466,8 +1502,8 @@
     },
     "lite": {
      "file": "bakkhu-lite.glb",
-     "bytes": 1178768,
-     "triangles": 111496,
+     "bytes": 1176916,
+     "triangles": 111101,
      "validator": {
       "errors": 0,
       "warnings": 7
@@ -1478,7 +1514,27 @@
      "stride": 12
     }
    },
-   "posters": [],
+   "posters": [
+    "bakkhu_detail_bangles.jpg",
+    "bakkhu_detail_belt.jpg",
+    "bakkhu_detail_belt_chains.jpg",
+    "bakkhu_detail_blouse.jpg",
+    "bakkhu_detail_boots.jpg",
+    "bakkhu_detail_collar.jpg",
+    "bakkhu_detail_coral_string.jpg",
+    "bakkhu_detail_cuffs.jpg",
+    "bakkhu_detail_earrings.jpg",
+    "bakkhu_detail_ghau.jpg",
+    "bakkhu_detail_hair.jpg",
+    "bakkhu_detail_kyetig.jpg",
+    "bakkhu_detail_pangden.jpg",
+    "bakkhu_detail_pangden_corners.jpg",
+    "bakkhu_detail_pearl_string.jpg",
+    "bakkhu_detail_robe.jpg",
+    "bakkhu_detail_robe_top.jpg",
+    "bakkhu_poster.jpg",
+    "bakkhu_wide.jpg"
+   ],
    "parts": [
     {
      "id": "mannequin",
@@ -1487,7 +1543,7 @@
      "en": "Display figure",
      "ne": null,
      "roman": "",
-     "sentence": "A plain sculpted figure that carries the dress.",
+     "sentence": "A simple sculpted mannequin with closed eyes wears the dress.",
      "hotspot": [
       0,
       1.4474,
@@ -1522,7 +1578,7 @@
      "en": "Hair",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, the hair is parted in the middle and tied in a bun.",
+     "sentence": "This figure’s hair is parted in the middle and tied in a bun.",
      "hotspot": [
       -0.0524,
       1.6217,
@@ -1557,7 +1613,7 @@
      "en": "Inner blouse",
      "ne": null,
      "roman": "honju",
-     "sentence": "A blouse with long sleeves under the robe. White or cream silk is the most frequent.",
+     "sentence": "A long-sleeved blouse goes under the robe. The reference pictures show several blouse colors, including white and pale pink.",
      "hotspot": [
       -0.198,
       1.1518,
@@ -1592,7 +1648,7 @@
      "en": "Turned-back cuffs",
      "ne": null,
      "roman": "",
-     "sentence": "The wide cuffs of the inner blouse fold back.",
+     "sentence": "The wide cuffs fold back at the ends of the blouse sleeves.",
      "hotspot": [
       -0.2555,
       0.9053,
@@ -1624,10 +1680,10 @@
      "id": "robe_top",
      "node": "robe_top",
      "kind": "garment",
-     "en": "Robe, upper part",
+     "en": "Robe above the waist",
      "ne": "आङ्गी",
      "roman": "angi",
-     "sentence": "The sleeveless form of the robe is called angi. It crosses at the front.",
+     "sentence": "This sleeveless robe is called an angi. Above the waist, its two sides cross at the front.",
      "hotspot": [
       0.0736,
       1.1987,
@@ -1650,7 +1706,7 @@
       ],
       "max": [
        0.1634,
-       1.3967,
+       1.395,
        0.1572
       ]
      }
@@ -1659,14 +1715,14 @@
      "id": "robe",
      "node": "robe",
      "kind": "garment",
-     "en": "Robe",
+     "en": "Robe below the waist",
      "ne": "बख्खु",
      "roman": "bakkhu",
-     "sentence": "A long wrap robe that reaches the floor. In this model, it is blue brocade with gold flower motifs.",
+     "sentence": "Below the waist, the same robe falls to the floor. The blue brocade has a pattern of gold flowers.",
      "hotspot": [
-      0.1242,
+      0.1271,
       0.2963,
-      0.1464
+      0.1468
      ],
      "explode": [
       0,
@@ -1679,14 +1735,14 @@
      },
      "bounds": {
       "min": [
-       -0.1955,
+       -0.1959,
        0.0248,
        -0.1158
       ],
       "max": [
-       0.1988,
+       0.1987,
        1.0502,
-       0.1693
+       0.1691
       ]
      }
     },
@@ -1694,10 +1750,10 @@
      "id": "collar",
      "node": "collar",
      "kind": "garment",
-     "en": "Collar",
+     "en": "Blouse collar",
      "ne": null,
      "roman": "",
-     "sentence": "The collar of the blouse crosses left over right and shows as a band at the neck.",
+     "sentence": "The left side of the blouse collar crosses over the right, forming a band at the neck.",
      "hotspot": [
       -0.0349,
       1.2426,
@@ -1732,7 +1788,7 @@
      "en": "Waist tie",
      "ne": null,
      "roman": "",
-     "sentence": "A tie of the same cloth holds the robe at the waist.",
+     "sentence": "A tie made from the same cloth as the robe draws it in at the waist.",
      "hotspot": [
       0.1341,
       1.0074,
@@ -1767,11 +1823,11 @@
      "en": "Pangden",
      "ne": "पाङ्देन",
      "roman": "pangden",
-     "sentence": "The front apron of a married woman. It has narrow stripes in three woven panels.",
+     "sentence": "Married women may wear a striped apron over the front of the robe. Here the narrow stripes run horizontally across three panels.",
      "hotspot": [
       -0.0078,
       0.6018,
-      0.1863
+      0.1866
      ],
      "explode": [
       0,
@@ -1784,14 +1840,14 @@
      },
      "bounds": {
       "min": [
-       -0.1764,
+       -0.1766,
        0.3299,
        -0.0004
       ],
       "max": [
-       0.1754,
+       0.1722,
        1.035,
-       0.1831
+       0.1833
       ]
      }
     },
@@ -1802,7 +1858,7 @@
      "en": "Apron corners",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, gold brocade covers the upper corners of the apron.",
+     "sentence": "Gold brocade covers the top corners of this apron.",
      "hotspot": [
       -0.1227,
       1.015,
@@ -1824,7 +1880,7 @@
        -0.0003
       ],
       "max": [
-       0.1643,
+       0.1642,
        1.0362,
        0.1262
       ]
@@ -1837,7 +1893,7 @@
      "en": "Apron buckle",
      "ne": null,
      "roman": "kyetig",
-     "sentence": "A silver buckle for the apron, worn by Sherpa women. In this model, it has three plates.",
+     "sentence": "Married Sherpa women may wear a silver buckle with the apron. This one has three plates.",
      "hotspot": [
       -0.0013,
       1.027,
@@ -1872,9 +1928,9 @@
      "en": "Silver chains",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, silver chains hang at the waist.",
+     "sentence": "These silver chains hang at the figure’s waist.",
      "hotspot": [
-      0.0882,
+      0.0883,
       0.9765,
       0.1726
      ],
@@ -1891,7 +1947,7 @@
       "min": [
        0.0719,
        0.9327,
-       0.1017
+       0.1018
       ],
       "max": [
        0.1611,
@@ -1904,14 +1960,14 @@
      "id": "coral_string",
      "node": "coral_string",
      "kind": "ornament",
-     "en": "Coral, turquoise and dzi necklace",
+     "en": "Bead necklace",
      "ne": null,
      "roman": "",
-     "sentence": "A necklace of coral (मुगा, muga), turquoise (फिरोजा, firoja) and patterned dzi beads.",
+     "sentence": "This necklace combines patterned dzi beads with coral and turquoise. Muga (मुगा) means coral, and firoja (फिरोजा) means turquoise.",
      "hotspot": [
-      -0.0229,
-      1.2344,
-      0.1431
+      -0.0225,
+      1.2378,
+      0.1423
      ],
      "explode": [
       0,
@@ -1924,14 +1980,14 @@
      },
      "bounds": {
       "min": [
-       -0.0852,
-       1.2221,
-       -0.054
+       -0.0853,
+       1.2267,
+       -0.0552
       ],
       "max": [
-       0.0847,
-       1.4208,
-       0.1478
+       0.0854,
+       1.4206,
+       0.1469
       ]
      }
     },
@@ -1939,10 +1995,10 @@
      "id": "pearl_string",
      "node": "pearl_string",
      "kind": "ornament",
-     "en": "Second bead necklace",
+     "en": "Short bead necklace",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, a shorter string has white beads and coral (मुगा, muga).",
+     "sentence": "The shorter necklace on this figure pairs white beads with coral (मुगा, muga).",
      "hotspot": [
       0.0387,
       1.2924,
@@ -1977,11 +2033,11 @@
      "en": "Amulet box",
      "ne": null,
      "roman": "ghau",
-     "sentence": "A gold or silver amulet box, worn on the chest.",
+     "sentence": "A ghau is a gold or silver amulet box worn on the chest.",
      "hotspot": [
-      -0.0025,
-      1.1941,
-      0.1693
+      -0.0012,
+      1.1991,
+      0.1679
      ],
      "explode": [
       0,
@@ -1994,14 +2050,14 @@
      },
      "bounds": {
       "min": [
-       -0.0352,
-       1.1602,
-       0.1423
+       -0.0338,
+       1.1652,
+       0.1407
       ],
       "max": [
-       0.0321,
-       1.2275,
-       0.1653
+       0.0336,
+       1.2326,
+       0.1639
       ]
      }
     },
@@ -2009,10 +2065,10 @@
      "id": "earrings",
      "node": "earrings",
      "kind": "ornament",
-     "en": "Earrings with turquoise",
+     "en": "Turquoise earrings",
      "ne": null,
      "roman": "",
-     "sentence": "Gold earrings. In this model, they have turquoise (फिरोजा, firoja).",
+     "sentence": "This pair of gold earrings is set with turquoise (फिरोजा, firoja).",
      "hotspot": [
       0.0794,
       1.4584,
@@ -2047,7 +2103,7 @@
      "en": "Silver bangles",
      "ne": null,
      "roman": "chura",
-     "sentence": "In this model, silver bangles are on both wrists.",
+     "sentence": "The figure wears silver bangles on both wrists.",
      "hotspot": [
       -0.2411,
       0.8484,
@@ -2082,7 +2138,7 @@
      "en": "Boots",
      "ne": null,
      "roman": "",
-     "sentence": "In this model, the figure wears plain boots.",
+     "sentence": "The figure wears plain boots under the robe.",
      "hotspot": [
       0.1175,
       0.0418,
@@ -2113,5 +2169,5 @@
    ]
   }
  ],
- "updated": "2026-12-22T13:04:06.669Z"
+ "updated": "2026-12-22T14:34:58.441Z"
 }

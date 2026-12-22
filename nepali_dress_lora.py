@@ -1350,7 +1350,7 @@ print("Quick start ready. Now run the next cell (the app).")
 # did not test them with klein. AI makes the people in the images. They are not real people.
 #
 # - **Prompt:** English, Nepali (Devanagari), romanized Nepali, or a mix. A small version of Gemma 4 E4B
-#   with a list of 1,400 everyday Nepali words translates the prompt, because the image models understand
+#   with a list of 2,400 everyday Nepali words translates the prompt, because the image models understand
 #   only English well. A glossary knows the dress and ornament names in many spellings and never loses
 #   them. The app shows the full English prompt. Read it: the translator can still make mistakes. Without
 #   a GPU, NLLB-200 translates only Devanagari, with more mistakes.

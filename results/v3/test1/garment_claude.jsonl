@@ -1,0 +1,216 @@
+{"id": "r0001", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 0, "ankle_length": null, "face_ok": 1, "note": "stripes are band across robe, seated"}
+{"id": "r0002", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "layered plain panels, no stripes"}
+{"id": "r0003", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "floral apron, no stripes"}
+{"id": "r0004", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 0, "note": "face slightly distorted, lower body cut"}
+{"id": "r0005", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "no stripes"}
+{"id": "r0006", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 1, "ankle_length": null, "face_ok": 1, "note": "striped apron with own edges"}
+{"id": "r0007", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "distorted face, no stripes"}
+{"id": "r0008", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "stripes are bands in lower skirt"}
+{"id": "r0009", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "wide red hem, pleated wrap"}
+{"id": "r0010", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "mirror reflection, wrapped folds"}
+{"id": "r0011", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "clean wrap with side folds"}
+{"id": "r0012", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "layered red bands, ankle length"}
+{"id": "r0013", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "layered panels over pleated wrap"}
+{"id": "r0014", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "side view, skirt-like with band"}
+{"id": "r0015", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 0, "face_ok": 1, "note": "kneeling, hem hidden"}
+{"id": "r0016", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "front pleats, shin length"}
+{"id": "r0017", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 0, "face_ok": 0, "note": "blurry face, yellow skirt, no stripes"}
+{"id": "r0018", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "distorted face, tie-dye robe"}
+{"id": "r0019", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": null, "ankle_length": null, "face_ok": 0, "note": "crowd faces distorted, no apron"}
+{"id": "r0020", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 0, "face_ok": 1, "note": "man, stripe band on robe"}
+{"id": "r0021", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 0, "face_ok": null, "note": "face cut off, white layers"}
+{"id": "r0022", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "stripes are part of skirt"}
+{"id": "r0023", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "no stripes"}
+{"id": "r0024", "shirt_collar": null, "crossed_collar": null, "apron_separate": null, "ankle_length": 1, "face_ok": null, "note": "back view"}
+{"id": "r0025", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "jacket and skirt, no stripes"}
+{"id": "r0026", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 1, "ankle_length": 1, "face_ok": 1, "note": "separate striped panel"}
+{"id": "r0027", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "soft face, no stripes"}
+{"id": "r0028", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "plain blue dress, no apron"}
+{"id": "r0029", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": null, "ankle_length": 0, "face_ok": 0, "note": "two women, trousers, distorted faces"}
+{"id": "r0030", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "one has stripe band on skirt"}
+{"id": "r0031", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "plain white apron, no stripes"}
+{"id": "r0032", "shirt_collar": null, "crossed_collar": null, "apron_separate": null, "ankle_length": 0, "face_ok": 0, "note": "back view, second figure floating"}
+{"id": "r0033", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "scarf and drapes, no stripes"}
+{"id": "r0034", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "layered blue white robe"}
+{"id": "r0035", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "leaf-print apron, no stripes"}
+{"id": "r0036", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "stripes woven into robe; rodent present"}
+{"id": "r0037", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "half body, no stripes"}
+{"id": "r0038", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "half body, no stripes"}
+{"id": "r0039", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "seated group, no stripes"}
+{"id": "r0040", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "two stripe bands on robe"}
+{"id": "r0041", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 1, "ankle_length": null, "face_ok": 1, "note": "separate striped apron"}
+{"id": "r0042", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "stripe band across robe"}
+{"id": "r0043", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 1, "ankle_length": 1, "face_ok": 1, "note": "striped panel with own edges"}
+{"id": "r0044", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 1, "ankle_length": null, "face_ok": 1, "note": "striped panel with top edge, man beside"}
+{"id": "r0045", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "pale layered wrap, no stripes"}
+{"id": "r0046", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "stripes form bottom of skirt"}
+{"id": "r0047", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "white robe, blue scarf"}
+{"id": "r0048", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "half body, no stripes"}
+{"id": "r0049", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wide layered yellow sash"}
+{"id": "r0050", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "bunched sash, plain top"}
+{"id": "r0051", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "sash wound, long hanging end"}
+{"id": "r0052", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wound green and red sash"}
+{"id": "r0053", "crossover_front": null, "wound_sash": 1, "beads_at_neck": null, "face_ok": null, "note": "back view, face hidden"}
+{"id": "r0054", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "layered sash, V neck top"}
+{"id": "r0055", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "thin cords only, wrapped skirt top"}
+{"id": "r0056", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 0, "note": "distorted face, wound waist cloth"}
+{"id": "r0057", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "two women, skirt-like with band"}
+{"id": "r0058", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "watermark patch on skirt"}
+{"id": "r0059", "red_hem": 0, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 0, "face_ok": 0, "note": "orange bands, distorted faces, hem cut"}
+{"id": "r0060", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "one wears trousers, jumbled layers"}
+{"id": "r0061", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated wrap, red hem"}
+{"id": "r0062", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated skirt look with band"}
+{"id": "r0063", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "wrap fold visible, shin length"}
+{"id": "r0064", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "seated, skirt-like with wide band"}
+{"id": "r0065", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wide layered yellow sash"}
+{"id": "r0066", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "side view, layered sash"}
+{"id": "r0067", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "layered sash with hanging flap"}
+{"id": "r0068", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "narrow wound sash"}
+{"id": "r0069", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "sash tied, loose side ends"}
+{"id": "r0070", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wound yellow red sash"}
+{"id": "r0071", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "side view, red waist band"}
+{"id": "r0072", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "knotted sash with long tail"}
+{"id": "r0073", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "white layer below red band"}
+{"id": "r0074", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "white hem instead of red"}
+{"id": "r0075", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "gold border, thin red hem edge"}
+{"id": "r0076", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 0, "note": "blurred face, orange-red hem"}
+{"id": "r0077", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "hem out of frame"}
+{"id": "r0078", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated skirt look, red band"}
+{"id": "r0079", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "striped layers, dark bottom below bands"}
+{"id": "r0080", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 0, "note": "odd face, red hem"}
+{"id": "r0081", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "stripe band in robe"}
+{"id": "r0082", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "white jacket, blue skirt"}
+{"id": "r0083", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "plaid skirt, half body"}
+{"id": "r0084", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 1, "ankle_length": 1, "face_ok": 1, "note": "separate striped apron"}
+{"id": "r0085", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 1, "ankle_length": null, "face_ok": 1, "note": "separate striped apron"}
+{"id": "r0086", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "odd face, no stripes"}
+{"id": "r0087", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 1, "ankle_length": null, "face_ok": 1, "note": "striped panel, own side edge"}
+{"id": "r0088", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "odd face, plain aprons"}
+{"id": "r0089", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "gold border, white panels"}
+{"id": "r0090", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "waist-up crop, hem not visible"}
+{"id": "r0091", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "hem out of frame"}
+{"id": "r0092", "red_hem": 1, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "lower hem cut off"}
+{"id": "r0093", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated wrap, red hem"}
+{"id": "r0094", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "seated, skirt-like with band"}
+{"id": "r0095", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "hem out of frame"}
+{"id": "r0096", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 0, "face_ok": 1, "note": "hem out of frame, gold border"}
+{"id": "r0097", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "orange-red hem, layered wrap"}
+{"id": "r0098", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "skirt-like pleats with band"}
+{"id": "r0099", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "wrapped folds, shin length"}
+{"id": "r0100", "red_hem": 1, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "jumbled white panels, bottom cut"}
+{"id": "r0101", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated skirt look"}
+{"id": "r0102", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "gold hem, not red"}
+{"id": "r0103", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 0, "note": "two women, distorted faces"}
+{"id": "r0104", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "flared sewn skirt look"}
+{"id": "r0105", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 0, "note": "distorted face, patterned skirt"}
+{"id": "r0106", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 0, "ankle_length": 1, "face_ok": 1, "note": "stripe band on robe"}
+{"id": "r0107", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "distorted face, floral apron"}
+{"id": "r0108", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "distorted face, patterned apron"}
+{"id": "r0109", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "no stripes"}
+{"id": "r0110", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 1, "ankle_length": 1, "face_ok": 1, "note": "striped panel in front, kneeling"}
+{"id": "r0111", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 0, "face_ok": 1, "note": "knee robe over orange skirt"}
+{"id": "r0112", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "seated, no apron stripes"}
+{"id": "r0113", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "dancing, green and white waist bands"}
+{"id": "r0114", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "layered waist bands"}
+{"id": "r0115", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wound white and red sash"}
+{"id": "r0116", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "narrow red waist band"}
+{"id": "r0117", "crossover_front": null, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "waist cloth hangs as apron flap"}
+{"id": "r0118", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 0, "face_ok": 1, "note": "child, white blue band, no beads"}
+{"id": "r0119", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wide orange wound sash"}
+{"id": "r0120", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "yellow wound sash"}
+{"id": "r0121", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "diagonal bands, red hem"}
+{"id": "r0122", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 0, "face_ok": 1, "note": "kneeling, hem unclear"}
+{"id": "r0123", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 0, "face_ok": 1, "note": "two women, hem out of frame"}
+{"id": "r0124", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "red hem, layered white cloth"}
+{"id": "r0125", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "left wears trousers, right wraps"}
+{"id": "r0126", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated skirt look with band"}
+{"id": "r0127", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "sari folds, black shoulder drape"}
+{"id": "r0128", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "seated, skirt-like with band"}
+{"id": "r0129", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "narrow yellow sash"}
+{"id": "r0130", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wide layered sash"}
+{"id": "r0131", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "striped cloth wrapped at waist"}
+{"id": "r0132", "crossover_front": 0, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "yellow cloth hangs like apron"}
+{"id": "r0133", "crossover_front": 0, "wound_sash": 0, "beads_at_neck": 0, "face_ok": 1, "note": "no sash; strands held in hand"}
+{"id": "r0134", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "white and yellow wound sash"}
+{"id": "r0135", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "several layered sashes"}
+{"id": "r0136", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "yellow wound sash"}
+{"id": "r0137", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "side view, red tied sash"}
+{"id": "r0138", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "double layered yellow sash"}
+{"id": "r0139", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wound sash with ornaments"}
+{"id": "r0140", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "front ties, wide wrapped sash"}
+{"id": "r0141", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wound sash with side flaps"}
+{"id": "r0142", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "sash wound, broad lower drape"}
+{"id": "r0143", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 0, "note": "odd face, trailing red cloth"}
+{"id": "r0144", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "yellow cloth draped as diagonal flap"}
+{"id": "r0145", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "zigzag white pattern, orange-red hem"}
+{"id": "r0146", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "plain black hem, dancing"}
+{"id": "r0147", "red_hem": 1, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "bottom cut by frame"}
+{"id": "r0148", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "gathered wrap folds, red hem"}
+{"id": "r0149", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "many red diagonal bands"}
+{"id": "r0150", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated skirt look with band"}
+{"id": "r0151", "red_hem": null, "sari_drape": null, "hem_ok": null, "diagonal_edge": null, "face_ok": 1, "note": "close-up, wrap not visible"}
+{"id": "r0152", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 0, "note": "grey bottom edge, distorted face"}
+{"id": "r0153", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wound red sash"}
+{"id": "r0154", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wrapped waist cloth, with man"}
+{"id": "r0155", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "belt and red apron layer"}
+{"id": "r0156", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "yellow cloth hangs like apron"}
+{"id": "r0157", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wide layered sash"}
+{"id": "r0158", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "yellow drape hangs as flap"}
+{"id": "r0159", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": null, "note": "face mostly cropped, green sash"}
+{"id": "r0160", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "beaded belt at waist"}
+{"id": "r0161", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": 1, "ankle_length": null, "face_ok": 1, "note": "striped cloth over lap, seated"}
+{"id": "r0162", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "no striped apron"}
+{"id": "r0163", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "white apron, no stripes"}
+{"id": "r0164", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "blue vest, no apron"}
+{"id": "r0165", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 0, "face_ok": 1, "note": "blue shawl, no stripes"}
+{"id": "r0166", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 0, "ankle_length": null, "face_ok": 1, "note": "stripe band in robe"}
+{"id": "r0167", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "patchwork strip, no striped apron"}
+{"id": "r0168", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": null, "face_ok": 1, "note": "half body, no stripes"}
+{"id": "r0169", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "sari-like drape, red hem"}
+{"id": "r0170", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "hem cut off by frame"}
+{"id": "r0171", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "ornate red hem, striped wrap"}
+{"id": "r0172", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "white under-layer at hem"}
+{"id": "r0173", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 0, "face_ok": 1, "note": "two women, hem out of frame"}
+{"id": "r0174", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "orange-red hem and diagonal"}
+{"id": "r0175", "red_hem": null, "sari_drape": 1, "hem_ok": null, "diagonal_edge": 1, "face_ok": 1, "note": "hem out of frame"}
+{"id": "r0176", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "mostly white wrap, gold-red underlayer hem"}
+{"id": "r0177", "red_hem": 1, "sari_drape": 0, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "pleated skirt look with band"}
+{"id": "r0178", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "seated, plain black hem"}
+{"id": "r0179", "red_hem": 0, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "plain black bottom hem"}
+{"id": "r0180", "red_hem": 0, "sari_drape": 0, "hem_ok": null, "diagonal_edge": 0, "face_ok": 1, "note": "seated, gold-white border over trousers"}
+{"id": "r0181", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 1, "face_ok": 1, "note": "diagonal white-red edge, red hem"}
+{"id": "r0182", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 0, "note": "odd face, red hem"}
+{"id": "r0183", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "knotted wrap, red hem"}
+{"id": "r0184", "red_hem": 1, "sari_drape": 1, "hem_ok": 1, "diagonal_edge": 0, "face_ok": 1, "note": "wrapped folds, red hem"}
+{"id": "r0185", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 0, "face_ok": 1, "note": "no real sash, thin belt"}
+{"id": "r0186", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 0, "note": "distorted face, white yellow sash"}
+{"id": "r0187", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "no sash, wrapped skirt only"}
+{"id": "r0188", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "yellow wound sash"}
+{"id": "r0189", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "beaded waist band"}
+{"id": "r0190", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "twisted yellow wound sash"}
+{"id": "r0191", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 0, "note": "blurred distorted face, yellow sash"}
+{"id": "r0192", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "yellow apron flap below band"}
+{"id": "r0193", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "two women, faces smeared"}
+{"id": "r0194", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 0, "face_ok": 0, "note": "distorted face, mixed layers"}
+{"id": "r0195", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 0, "note": "distorted face, no stripes"}
+{"id": "r0196", "shirt_collar": 0, "crossed_collar": 0, "apron_separate": 1, "ankle_length": null, "face_ok": 1, "note": "separate striped apron"}
+{"id": "r0197", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "two seated women, no stripes"}
+{"id": "r0198", "shirt_collar": 0, "crossed_collar": null, "apron_separate": null, "ankle_length": null, "face_ok": 0, "note": "second face merged into chest"}
+{"id": "r0199", "shirt_collar": 1, "crossed_collar": 0, "apron_separate": 1, "ankle_length": 1, "face_ok": 1, "note": "separate striped apron"}
+{"id": "r0200", "shirt_collar": 0, "crossed_collar": 1, "apron_separate": null, "ankle_length": 1, "face_ok": 1, "note": "white sash apron, no stripes"}
+{"id": "r0201", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 0, "note": "child, layered bands, image artifacts"}
+{"id": "r0202", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "layered sash with bow"}
+{"id": "r0203", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "wrapped sash over long top"}
+{"id": "r0204", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "red sash, brown overskirt"}
+{"id": "r0205", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 0, "face_ok": 0, "note": "tied sash, odd face"}
+{"id": "r0206", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "red wound sash, long ends"}
+{"id": "r0207", "crossover_front": null, "wound_sash": 1, "beads_at_neck": 0, "face_ok": 1, "note": "red tied sash, no beads"}
+{"id": "r0208", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "yellow cloth hangs like apron"}
+{"id": "r0209", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "layered waist cloths"}
+{"id": "r0210", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "thin cord belt only"}
+{"id": "r0211", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "white yellow wound sash"}
+{"id": "r0212", "crossover_front": 1, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "layered yellow sash"}
+{"id": "r0213", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "two women; left wears apron flap"}
+{"id": "r0214", "crossover_front": 1, "wound_sash": 0, "beads_at_neck": 1, "face_ok": 1, "note": "yellow flap hangs like apron"}
+{"id": "r0215", "crossover_front": 0, "wound_sash": 1, "beads_at_neck": 1, "face_ok": 1, "note": "layered sash, front tie top"}
+{"id": "r0216", "crossover_front": null, "wound_sash": 1, "beads_at_neck": null, "face_ok": 1, "note": "back view, tied yellow sash"}

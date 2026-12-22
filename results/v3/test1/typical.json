@@ -1,0 +1,218 @@
+[
+ {
+  "dress": "bakkhu",
+  "setup": "app_fast",
+  "place": "best",
+  "prompt_id": "t_bakkhu_mix_02",
+  "authentic": 3.0,
+  "quality": 3.0
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "app_fast",
+  "place": "middle",
+  "prompt_id": "t_bakkhu_ne_07",
+  "authentic": 2.5,
+  "quality": 2.0
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "app_fast",
+  "place": "worst",
+  "prompt_id": "t_bakkhu_ne_05",
+  "authentic": 1.5,
+  "quality": 1.5
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "sd15_v3",
+  "place": "best",
+  "prompt_id": "t_bakkhu_mix_03",
+  "authentic": 3.5,
+  "quality": 3.5
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "sd15_v3",
+  "place": "middle",
+  "prompt_id": "t_bakkhu_en_07",
+  "authentic": 2.5,
+  "quality": 3.0
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "sd15_v3",
+  "place": "worst",
+  "prompt_id": "t_bakkhu_mix_04",
+  "authentic": 1.5,
+  "quality": 2.0
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "klein_detail",
+  "place": "best",
+  "prompt_id": "t_bakkhu_en_03",
+  "authentic": 5.0,
+  "quality": 5.0
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "klein_detail",
+  "place": "middle",
+  "prompt_id": "t_bakkhu_ne_05",
+  "authentic": 4.5,
+  "quality": 5.0
+ },
+ {
+  "dress": "bakkhu",
+  "setup": "klein_detail",
+  "place": "worst",
+  "prompt_id": "t_bakkhu_mix_05",
+  "authentic": 2.5,
+  "quality": 5.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "app_fast",
+  "place": "best",
+  "prompt_id": "t_gunyu_en_06",
+  "authentic": 4.0,
+  "quality": 3.5
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "app_fast",
+  "place": "middle",
+  "prompt_id": "t_gunyu_mix_05",
+  "authentic": 3.0,
+  "quality": 3.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "app_fast",
+  "place": "worst",
+  "prompt_id": "t_gunyu_en_07",
+  "authentic": 2.0,
+  "quality": 3.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "sd15_v3",
+  "place": "best",
+  "prompt_id": "t_gunyu_en_04",
+  "authentic": 4.0,
+  "quality": 3.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "sd15_v3",
+  "place": "middle",
+  "prompt_id": "t_gunyu_en_02",
+  "authentic": 3.5,
+  "quality": 3.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "sd15_v3",
+  "place": "worst",
+  "prompt_id": "t_gunyu_mix_07",
+  "authentic": 2.5,
+  "quality": 2.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "klein_detail",
+  "place": "best",
+  "prompt_id": "t_gunyu_en_01",
+  "authentic": 5.0,
+  "quality": 5.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "klein_detail",
+  "place": "middle",
+  "prompt_id": "t_gunyu_ne_05",
+  "authentic": 5.0,
+  "quality": 5.0
+ },
+ {
+  "dress": "gunyu_cholo",
+  "setup": "klein_detail",
+  "place": "worst",
+  "prompt_id": "t_gunyu_mix_08",
+  "authentic": 4.0,
+  "quality": 3.5
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "app_fast",
+  "place": "best",
+  "prompt_id": "t_haku_mix_03",
+  "authentic": 4.0,
+  "quality": 3.0
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "app_fast",
+  "place": "middle",
+  "prompt_id": "t_haku_ne_01",
+  "authentic": 3.0,
+  "quality": 4.0
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "app_fast",
+  "place": "worst",
+  "prompt_id": "t_haku_mix_08",
+  "authentic": 2.5,
+  "quality": 3.0
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "sd15_v3",
+  "place": "best",
+  "prompt_id": "t_haku_en_05",
+  "authentic": 4.0,
+  "quality": 3.5
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "sd15_v3",
+  "place": "middle",
+  "prompt_id": "t_haku_ne_04",
+  "authentic": 4.0,
+  "quality": 2.0
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "sd15_v3",
+  "place": "worst",
+  "prompt_id": "t_haku_ne_07",
+  "authentic": 3.0,
+  "quality": 2.0
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "klein_detail",
+  "place": "best",
+  "prompt_id": "t_haku_en_01",
+  "authentic": 4.5,
+  "quality": 5.0
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "klein_detail",
+  "place": "middle",
+  "prompt_id": "t_haku_mix_06",
+  "authentic": 4.5,
+  "quality": 5.0
+ },
+ {
+  "dress": "haku_patasi",
+  "setup": "klein_detail",
+  "place": "worst",
+  "prompt_id": "t_haku_ne_06",
+  "authentic": 4.0,
+  "quality": 5.0
+ }
+]

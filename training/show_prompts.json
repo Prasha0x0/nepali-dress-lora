@@ -1,0 +1,146 @@
+[
+ {
+  "id": "s_haku_01",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman standing full-length in a Bhaktapur brick courtyard, morning light catching her gold earrings and the red border of her black haku patasi.",
+  "prompt_ne": "भक्तपुरको इँटा छापेको चोकमा उभिएकी वयस्क महिलालाई एक्लै पूरै कदमा देखाउनुहोस्। बिहानको घाम उनका सुनका मुन्द्रा र कालो हाकु पटासीको रातो किनारमा परोस्।"
+ },
+ {
+  "id": "s_haku_02",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman, seen from head to knees, beside Panauti’s river confluence, standing in a red-bordered haku patasi under soft winter sunlight.",
+  "prompt_ne": "पनौतीको दोभानमा रातो किनार भएको हाकु पटासी लगाएर उभिएकी वयस्क महिलालाई एक्लै टाउकोदेखि घुँडासम्म देखाउनुहोस्। हिउँदको मधुरो घाम परोस्।"
+ },
+ {
+  "id": "s_haku_03",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman seated full-length on a Patan courtyard step, silver anklets visible beneath her black haku patasi in reflected afternoon light.",
+  "prompt_ne": "पाटनको चोकको खुड्किलामा एक्लै बसेकी वयस्क महिलाको पूरै शरीर देखाउनुहोस्। भित्ताबाट फर्केको दिउँसोको उज्यालोमा कालो हाकु पटासीमुनि चाँदीका पाउजु देखिऊन्।"
+ },
+ {
+  "id": "s_haku_04",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman standing full-length above Kirtipur’s tiled roofs at sunset, a breeze lifting the red edge of her black haku patasi.",
+  "prompt_ne": "कीर्तिपुरका झिँगटीका छानाभन्दा माथि एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। सूर्यास्तको उज्यालोमा बतासले उनको कालो हाकु पटासीको रातो किनार हल्का उचालोस्।"
+ },
+ {
+  "id": "s_haku_05",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman, seen from head to knees, in Bungamati, standing beside a carved wooden window, warm sidelight across her coral necklace and haku patasi.",
+  "prompt_ne": "बुङमतीको बुट्टेदार काठको झ्यालछेउ एक्लै उभिएकी वयस्क महिलालाई टाउकोदेखि घुँडासम्म देखाउनुहोस्। छेउबाट आएको न्यानो उज्यालो उनको मुगाको माला र हाकु पटासीमा परोस्।"
+ },
+ {
+  "id": "s_haku_06",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman standing full-length beside Khokana’s mustard fields, pale dawn light tracing the red border of her black haku patasi.",
+  "prompt_ne": "खोकनाको तोरीबारीछेउ एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। मिर्मिरेको हल्का उज्यालोमा उनको कालो हाकु पटासीको रातो किनार प्रस्ट देखियोस्।"
+ },
+ {
+  "id": "s_haku_07",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman seated full-length among drying clay pots in Madhyapur Thimi, her gold bangles and black haku patasi lit by low sunlight.",
+  "prompt_ne": "मध्यपुर थिमिमा सुकाउन राखिएका माटाका भाँडाबीच एक्लै बसेकी वयस्क महिलाको पूरै शरीर देखाउनुहोस्। छड्के घाम उनका सुनका चुरा र कालो हाकु पटासीमा परोस्।"
+ },
+ {
+  "id": "s_haku_08",
+  "dress": "haku_patasi",
+  "prompt_en": "A woman standing full-length in a Bandipur stone lane after rain, her haku patasi’s red hem reflected on sunlit paving.",
+  "prompt_ne": "वर्षापछि बन्दीपुरको ढुङ्गा छापेको गल्लीमा एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। घाम परेका भिजा ढुङ्गामा उनको हाकु पटासीको रातो किनारको प्रतिबिम्ब देखियोस्।"
+ },
+ {
+  "id": "s_gunyu_01",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman standing full-length beside Gorkha’s mustard terraces at sunrise, wearing gunyu cholo with a side-tied chaubandi blouse, wrap skirt and patuka sash.",
+  "prompt_ne": "गोरखाको गरा परेको तोरीबारीछेउ सूर्योदयमा एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। उनले छेउमा तुना बाँधेको चौबन्दी चोलो, बेरेको गुन्यू र पटुका लगाएकी हुन्।"
+ },
+ {
+  "id": "s_gunyu_02",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman, seen from head to knees, on a Bandipur veranda, seated in gunyu cholo, morning sun catching her green pote beads above a red patuka.",
+  "prompt_ne": "बन्दीपुरको बरन्डामा गुन्यूचोलो लगाएर एक्लै बसेकी वयस्क महिलालाई टाउकोदेखि घुँडासम्म देखाउनुहोस्। बिहानको घाममा रातो पटुकामाथि उनको हरियो पोते चम्कियोस्।"
+ },
+ {
+  "id": "s_gunyu_03",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman standing full-length above Begnas Lake in clear evening light, her indigo gunyu cholo and ochre patuka framed by wooded hills.",
+  "prompt_ne": "बेगनास तालमाथिको डाँडामा नीलो गुन्यूचोलो र गेरु रङको पटुका लगाएर एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। साँझको खुला उज्यालोमा पछाडि वनले ढाकेका डाँडा देखिऊन्।"
+ },
+ {
+  "id": "s_gunyu_04",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman standing full-length on a stone path in Dhampus, wearing gunyu cholo and a gold bulaki, Annapurna glowing pink at dawn.",
+  "prompt_ne": "धम्पुसको ढुङ्गे बाटोमा गुन्यूचोलो र सुनको बुलाकी लगाएर एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। पछाडि झिसमिसेको उज्यालोमा अन्नपूर्ण गुलाबी देखियोस्।"
+ },
+ {
+  "id": "s_gunyu_05",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman seated full-length on a low wall in Tansen, window light revealing the cotton weave of her gunyu cholo and folded patuka.",
+  "prompt_ne": "तानसेनको होचो पर्खालमा एक्लै बसेकी वयस्क महिलाको पूरै शरीर देखाउनुहोस्। झ्यालबाट आएको उज्यालोमा उनको सुती गुन्यूचोलोको बुनाइ र पटुकाका पत्र देखिऊन्।"
+ },
+ {
+  "id": "s_gunyu_06",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman, seen from head to knees, beside Ilam’s dew-covered tea bushes, standing in gunyu cholo and gold dhungri earrings under soft morning light.",
+  "prompt_ne": "इलाममा शीतले भिजेका चियाका बोटछेउ गुन्यूचोलो र सुनका ढुङ्ग्री लगाएर एक्लै उभिएकी वयस्क महिलालाई बिहानको कोमल उज्यालोमा टाउकोदेखि घुँडासम्म देखाउनुहोस्।"
+ },
+ {
+  "id": "s_gunyu_07",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman standing full-length beside a spring in Syangja, dappled sunlight falling across her gunyu cholo, striped wrap skirt and tightly wound patuka.",
+  "prompt_ne": "स्याङ्जाको मूलछेउ एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। पातको छायाबीचबाट छिरेको घाम उनको धर्के गुन्यू, चौबन्दी चोलो र कसिलो पटुकामा परोस्।"
+ },
+ {
+  "id": "s_gunyu_08",
+  "dress": "gunyu_cholo",
+  "prompt_en": "A woman standing full-length by ripe rice terraces in Lamjung, wearing a rust-colored gunyu cholo and tilhari necklace in golden evening light.",
+  "prompt_ne": "लमजुङमा धान पाकेका गराछेउ साँझको सुनौलो घाममा एक्लै उभिएकी वयस्क महिलालाई पूरै कदमा देखाउनुहोस्। उनले खिया रङको गुन्यूचोलो र तिलहरी लगाएकी हुन्।"
+ },
+ {
+  "id": "s_bakkhu_01",
+  "dress": "bakkhu",
+  "prompt_en": "A Sherpa woman standing full-length on a stone terrace in Khumjung, morning light catching her coral necklace above the folds of her wool bakkhu.",
+  "prompt_ne": "खुम्जुङको ढुङ्गा छापेको चौतारोमा एक्लै उभिएकी वयस्क शेर्पा महिलालाई पूरै कदमा देखाउनुहोस्। बिहानको घाम उनको ऊनी बख्खुका मुजामाथि देखिने मुगाको मालामा परोस्।"
+ },
+ {
+  "id": "s_bakkhu_02",
+  "dress": "bakkhu",
+  "prompt_en": "A Sherpa woman standing full-length in a quiet Namche Bazaar lane, wearing a plum bakkhu as early sunlight reaches the stone steps.",
+  "prompt_ne": "नाम्चे बजारको शान्त गल्लीमा गाढा बैजनी बख्खु लगाएर एक्लै उभिएकी वयस्क शेर्पा महिलालाई पूरै कदमा देखाउनुहोस्। बिहानको पहिलो घाम ढुङ्गाका खुड्किलामा परोस्।"
+ },
+ {
+  "id": "s_bakkhu_03",
+  "dress": "bakkhu",
+  "prompt_en": "A Hyolmo woman, seen from head to knees, in Melamchi Ghyang, seated beside a timber doorway, soft afternoon light across her blue bakkhu.",
+  "prompt_ne": "मेलम्चीघ्याङमा काठको ढोकाछेउ एक्लै बसेकी वयस्क ह्योल्मो महिलालाई टाउकोदेखि घुँडासम्म देखाउनुहोस्। दिउँसोको मधुरो उज्यालो उनको नीलो बख्खुमा परोस्।"
+ },
+ {
+  "id": "s_bakkhu_04",
+  "dress": "bakkhu",
+  "prompt_en": "A Tamang woman standing full-length beside a stone house in Briddim, her turquoise necklace and dark bakkhu lit by mellow autumn sun.",
+  "prompt_ne": "बृद्धिमको ढुङ्गे घरछेउ एक्लै उभिएकी वयस्क तामाङ महिलालाई पूरै कदमा देखाउनुहोस्। शरदको न्यानो घाम उनको फिरोजाको माला र गाढा रङको बख्खुमा परोस्।"
+ },
+ {
+  "id": "s_bakkhu_05",
+  "dress": "bakkhu",
+  "prompt_en": "A Sherpa woman standing full-length beside Pangboche’s field walls in a charcoal wool bakkhu, Ama Dablam bright with the last sunlight.",
+  "prompt_ne": "पाङबोचेमा खेतको पर्खालछेउ गाढा खरानी रङको ऊनी बख्खु लगाएर एक्लै उभिएकी वयस्क शेर्पा महिलालाई पूरै कदमा देखाउनुहोस्। पछाडि आमादब्लममा अस्ताउँदो घाम परोस्।"
+ },
+ {
+  "id": "s_bakkhu_06",
+  "dress": "bakkhu",
+  "prompt_en": "A Hyolmo woman, seen from head to knees, in Tarkeghyang, standing beneath wooden eaves, silver earrings and maroon bakkhu catching sunlight after rain.",
+  "prompt_ne": "तार्केघ्याङमा काठको छज्जामुनि एक्लै उभिएकी वयस्क ह्योल्मो महिलालाई टाउकोदेखि घुँडासम्म देखाउनुहोस्। पानी परेपछिको घाम उनका चाँदीका मुन्द्रा र कलेजी बख्खुमा परोस्।"
+ },
+ {
+  "id": "s_bakkhu_07",
+  "dress": "bakkhu",
+  "prompt_en": "A Tamang woman seated full-length on a doorstep in Gatlang, her wool bakkhu wrapped at the waist, snow peaks clear in morning light.",
+  "prompt_ne": "गत्लाङको एक घरको सँघारमा ऊनी बख्खु कम्मरमा बेरेर एक्लै बसेकी वयस्क तामाङ महिलाको पूरै शरीर देखाउनुहोस्। बिहानको उज्यालोमा हिउँचुलीहरू प्रस्ट देखिऊन्।"
+ },
+ {
+  "id": "s_bakkhu_08",
+  "dress": "bakkhu",
+  "prompt_en": "A Sherpa woman standing full-length in a stone courtyard in Thame, amber beads resting against her deep blue bakkhu in slanting winter sunlight.",
+  "prompt_ne": "थामेको ढुङ्गा छापेको आँगनमा एक्लै उभिएकी वयस्क शेर्पा महिलालाई पूरै कदमा देखाउनुहोस्। हिउँदको छड्के घाममा उनको गाढा नीलो बख्खुमाथि अम्बरको माला देखियोस्।"
+ }
+]

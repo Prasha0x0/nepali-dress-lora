@@ -1,0 +1,211 @@
+{
+ "training_photos": 115,
+ "training_faces": 209,
+ "sd15_v3": {
+  "faces": 73,
+  "max": 0.486,
+  "mean_of_closest": 0.383,
+  "p95_of_closest": 0.452,
+  "same_person_0.363": 52,
+  "closest": [
+   [
+    "t_haku_mix_02",
+    "newar_7e9315bd14",
+    0.486
+   ],
+   [
+    "t_bakkhu_mix_06",
+    "eb9c8822a13717f7",
+    0.468
+   ],
+   [
+    "t_gunyu_ne_07",
+    "68545f5ac446bb7a",
+    0.454
+   ],
+   [
+    "t_gunyu_en_07",
+    "eb9c8822a13717f7",
+    0.452
+   ],
+   [
+    "t_gunyu_en_02",
+    "abc2ca2b368a0749",
+    0.452
+   ],
+   [
+    "t_bakkhu_ne_07",
+    "68545f5ac446bb7a",
+    0.452
+   ],
+   [
+    "t_gunyu_mix_05",
+    "b3940b1c6497d180",
+    0.451
+   ],
+   [
+    "t_bakkhu_en_03",
+    "a3072a071f0f213b",
+    0.438
+   ],
+   [
+    "t_gunyu_ne_01",
+    "eb9c8822a13717f7",
+    0.429
+   ],
+   [
+    "t_bakkhu_mix_02",
+    "abc2ca2b368a0749",
+    0.427
+   ],
+   [
+    "t_bakkhu_en_06",
+    "fb71c1a2875b756f",
+    0.425
+   ],
+   [
+    "t_bakkhu_ne_06",
+    "fb71c1a2875b756f",
+    0.424
+   ]
+  ]
+ },
+ "app_fast": {
+  "faces": 74,
+  "max": 0.521,
+  "mean_of_closest": 0.409,
+  "p95_of_closest": 0.475,
+  "same_person_0.363": 62,
+  "closest": [
+   [
+    "t_bakkhu_mix_06",
+    "eb9c8822a13717f7",
+    0.521
+   ],
+   [
+    "t_haku_en_07",
+    "newar_7725f59756",
+    0.507
+   ],
+   [
+    "t_gunyu_en_02",
+    "fb71c1a2875b756f",
+    0.48
+   ],
+   [
+    "t_gunyu_en_06",
+    "fb71c1a2875b756f",
+    0.477
+   ],
+   [
+    "t_bakkhu_mix_08",
+    "68545f5ac446bb7a",
+    0.473
+   ],
+   [
+    "t_gunyu_ne_08",
+    "68545f5ac446bb7a",
+    0.47
+   ],
+   [
+    "t_gunyu_mix_03",
+    "b3940b1c6497d180",
+    0.468
+   ],
+   [
+    "t_haku_ne_04",
+    "gunyu_cholo_9f3ed9c3eb",
+    0.457
+   ],
+   [
+    "t_bakkhu_en_06",
+    "68545f5ac446bb7a",
+    0.453
+   ],
+   [
+    "t_bakkhu_mix_01",
+    "fb71c1a2875b756f",
+    0.453
+   ],
+   [
+    "t_haku_ne_01",
+    "newar_7725f59756",
+    0.452
+   ],
+   [
+    "t_haku_ne_07",
+    "gunyu_cholo_9f3ed9c3eb",
+    0.451
+   ]
+  ]
+ },
+ "klein_detail": {
+  "faces": 81,
+  "max": 0.501,
+  "mean_of_closest": 0.406,
+  "p95_of_closest": 0.47,
+  "same_person_0.363": 71,
+  "closest": [
+   [
+    "t_bakkhu_en_03",
+    "b3940b1c6497d180",
+    0.501
+   ],
+   [
+    "t_gunyu_ne_06",
+    "gunyu_cholo_9f3ed9c3eb",
+    0.489
+   ],
+   [
+    "t_gunyu_ne_02",
+    "newar_89975439c8",
+    0.486
+   ],
+   [
+    "t_bakkhu_en_05",
+    "68545f5ac446bb7a",
+    0.476
+   ],
+   [
+    "t_gunyu_mix_07",
+    "newar_4d0572b0a4",
+    0.47
+   ],
+   [
+    "t_bakkhu_mix_03",
+    "fb71c1a2875b756f",
+    0.47
+   ],
+   [
+    "t_gunyu_mix_05",
+    "newar_5bead0f41b",
+    0.465
+   ],
+   [
+    "t_gunyu_ne_03",
+    "gunyu_cholo_95677d4448",
+    0.464
+   ],
+   [
+    "t_haku_mix_08",
+    "newar_843dedffb1",
+    0.462
+   ],
+   [
+    "t_gunyu_en_02",
+    "b3940b1c6497d180",
+    0.457
+   ],
+   [
+    "t_bakkhu_mix_01",
+    "newar_4d0572b0a4",
+    0.455
+   ],
+   [
+    "t_haku_ne_02",
+    "gunyu_cholo_9f3ed9c3eb",
+    0.453
+   ]
+  ]
+ }
+}

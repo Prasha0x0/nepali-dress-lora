@@ -17,7 +17,7 @@ Which setup draws Haku Patasi, Gunyu Cholo and Bakkhu most correctly from prompt
 
 A setup that needs reference photos can be added as a report-only row. It does not take part in the decision.
 
-## Changes before the first test image
+## Changes before the first look at a test image
 
 - 11:22 UTC: a rating batch has one dress and one reference sheet.
 - 12:00 UTC: the present app is commit 02732d5.
@@ -25,6 +25,10 @@ A setup that needs reference photos can be added as a report-only row. It does n
 - 12:35 UTC: an independent age check flagged 6 of the 24 reference photos, because a person can be under 18. The reference photos and the training photos were checked again and changed (see the next line).
 - 12:55 UTC: the photo set changed again (set 6; the age rule is now: a photo stays out if a person in it is clearly a child or a young teenager). The reference sheets have held-out photos only (set 6: Haku Patasi 7, Gunyu Cholo 8, Bakkhu 8), so no setup of this test has trained on them. The trained candidates give the faces in the photos zero weight in the loss.
 - 13:00 UTC: the description text `final` is now the third version for Haku Patasi and Gunyu Cholo and the first version for Bakkhu, after development test 3.
+- 2026-12-22, about 14:05 UTC: the training list lost three more photos (two show a child, one probably a young teenager), and the trained candidates started again from step 0. The held-out reference photos were screened too and stay.
+- 2026-12-22, decided 14:32 UTC, written here at about 14:35 UTC: rule 5 (`sd15_v3` against the klein winner). The plan had no rule for this case. At this time the test images of `app_fast` and 13 of `klein_detail` had been made (from 13:20 UTC), but nobody had looked at them or rated them.
+
+The times above are approximate. The git history has the exact times.
 
 ## Prompts and seeds
 
@@ -50,6 +54,7 @@ A setup that needs reference photos can be added as a report-only row. It does n
 2. for Haku Patasi the lower end of the interval of its difference is above -0.5 and the difference itself is not below -0.25.
 3. If `klein_lora` and `klein_detail` both pass, `klein_lora` wins only if the lower end of the interval of `klein_lora` minus `klein_detail` is above 0. Otherwise the simpler setup (`klein_detail`) wins.
 4. If no setup passes, the present app stays.
+5. If `sd15_v3` and the klein setup that wins under rule 3 both pass, the klein setup becomes the default only if the lower end of the interval of its overall difference to `sd15_v3` is above 0. Otherwise `sd15_v3` becomes the default, because it is faster and lighter. The other setup that passed stays in the app as an option.
 
 ## Limits known now
 

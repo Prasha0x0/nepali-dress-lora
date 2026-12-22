@@ -1,0 +1,29 @@
+{
+  "limits_title": "What klein still gets wrong",
+  "limits": [
+    "In 13 of 24 Bakkhu pictures, klein drew a pointed Western shirt collar. Only 12 of 24 showed a separate striped apron.",
+    "The Haku Patasi looked like a wrapped sari in 11 of 24 klein pictures. In the others, it looked like a sewn skirt with a band.",
+    "The Gunyu Cholo sash wrapped around the waist in 16 of 24 klein pictures. In the others, it can hang like an apron.",
+    "My descriptions give klein much the same outfit each time, such as a red velvet blouse and floral skirt for Gunyu Cholo. Real dress has far more variety.",
+    "klein followed Nepali and mixed prompts less closely than English prompts. A prompt in romanized Nepali asked for a Sherpa grandmother in the sun, and klein drew a man in a desert.",
+    "One AI rater counted no clearly deformed faces with klein, 9 with Stable Diffusion 1.5 using v2 and 21 with v3. When I asked for a woman, both Stable Diffusion setups sometimes drew a fully dressed person who could look under 16, and klein never did in this test.",
+    "I used two AI models from different companies to score the pictures. A Nepali reader still needs to judge them."
+  ],
+  "app_note": "As of December 22, 2026, the online app and the GitHub notebook still use Fast mode with v2. I chose klein with the written dress description as the new default. Fast mode with v2 will stay in the app as the lighter option. Although v3 passed the dress score rule, it failed my face check, so I won't publish it or add it to the app.",
+  "release": "Before the test, I decided I would release a newly trained adapter only if it passed a face check. One AI rater checked each face without knowing which setup drew it. Of the 73 faces from v3, the rater called 12 normal, 40 slightly wrong and 21 clearly deformed. For klein, the rater called 76 normal, 5 slightly wrong and none clearly deformed. For the present app with v2, the rater called 39 normal, 26 slightly wrong and 9 clearly deformed. v3 passed the dress score rule but failed the face check, so I won't publish it or add it to the app. On prompts asking for a woman, the rater found that up to 4 faces from v2 and 2 from v3 could look under 16. The rater found none with klein. Everyone was fully dressed.",
+  "examples": {
+    "title": "How I chose the examples",
+    "rule": "For each setup and dress, I sorted all 24 pictures by dress score, breaking ties by image quality and then by prompt ID. Each row shows positions 1, 12, and 24 in that order.",
+    "places": { "best": "First (1 of 24)", "middle": "Middle (12 of 24)", "worst": "Last (24 of 24)" },
+    "scores": {
+      "haku_patasi": { "app": [4.0, 3.0, 2.5], "sd15": [4.0, 4.0, 3.0], "klein": [4.5, 4.5, 4.0] },
+      "gunyu_cholo": { "app": [4.0, 3.0, 2.0], "sd15": [4.0, 3.5, 2.5], "klein": [5.0, 5.0, 4.0] },
+      "bakkhu": { "app": [3.0, 2.5, 1.5], "sd15": [3.5, 2.5, 1.5], "klein": [5.0, 4.5, 2.5] }
+    }
+  },
+  "paper": [
+    "In round 1, two AI models from different companies rated one picture from each setup for each of 72 prompts, with 24 prompts per dress. On a scale of 1 to 5, the average dress scores were 2.74 for the present app, 3.21 for v3 and 4.52 for klein with a written dress description. klein scored higher than the present app on 71 of 72 prompts and tied on one. I used the same garment research for klein's descriptions and the raters' checklist. The present app got shorter dress descriptions, which may have favored klein in this comparison. A Nepali reader has yet to judge these pictures. In the earlier gallery, a Nepali reader found clothing errors the AI rater missed.",
+    "One AI model used the garment checklist to check all 216 pictures. The other used it to check 104 pictures of Haku Patasi and Bakkhu. I report the first model's counts for each detail, using only pictures where that detail was visible. The Haku Patasi looked like a wrapped sari in 11 of 24 klein pictures and 21 of 23 from the present app. In the other klein pictures, it looked like a sewn skirt with a band. The red hem border appeared in 24 of 24 for klein, 11 of 14 for the present app, and 13 of 22 for v3. The Gunyu Cholo sash wrapped around the waist in 16 of 24 for klein, 19 of 24 for the present app, and 23 of 24 for v3. In the other klein pictures, the sash can hang like an apron. For Bakkhu, klein drew a pointed Western shirt collar in 13 of 24 pictures. Only 12 of 24 showed a separate striped apron. In the others, the stripes formed a band in the robe.",
+    "My descriptions give klein much the same outfit each time, such as a red velvet blouse and floral skirt for Gunyu Cholo or a dark robe for Bakkhu. Real dress has far more variety. klein can also miss the scene. A prompt in romanized Nepali asked for a Sherpa grandmother in the sun, and klein drew a man in a desert. Its scores for following the prompt were 4.67 for English, 3.65 for Nepali, and 3.54 for mixed prompts. Image quality averaged 2.77 for v3 and 3.17 for the present app, a difference of -0.40 (95% interval -0.57 to -0.22)."
+  ]
+}

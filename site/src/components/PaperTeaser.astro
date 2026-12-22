@@ -1,0 +1,44 @@
+---
+import { dresses, paper, v2 } from '../data/results';
+import { finding } from '../data/final';
+import '../styles/reading.css';
+---
+
+<section id="paper" class="reading-section paper-desk" aria-labelledby="paper-title">
+  <div class="wrap">
+    <article class="journal-page">
+      <header class="journal-mast">
+        <p class="eyebrow">The paper</p>
+        <time datetime={paper.month}>{paper.date}</time>
+      </header>
+      <h2 id="paper-title">{paper.title}</h2>
+      <p class="journal-author">{paper.author}</p>
+
+      <div class="journal-body">
+        <div>
+          <h3>Abstract</h3>
+          <p class="journal-abstract">
+            How well could Stable Diffusion 1.5 draw Haku Patasi when I named the dress, and how much did a written description help?
+            In the second training round I named the garments in the captions and kept more of each tall photo in the frame.
+            I also trained a small add-on, called an adapter, in the part of the model that reads the prompt.
+            One AI model compared the generated pictures with reference photos. It scored each picture three times without seeing the prompt or which setup produced it.
+          </p>
+        </div>
+        <div>
+          <h3>Key findings</h3>
+          <ul class="journal-findings">
+            {finding && <li>{finding}</li>}
+            <li>The AI identified a black sari with a red border in all {v2.test1Seeds} Haku Patasi portraits when the prompt included the Newar dress description. This test used the final v2 adapter at strength 1.0.</li>
+            <li>Across six dress prompts, the average AI score rose from {dresses.all.v1} to {dresses.all.v2} out of 5.</li>
+            <li>A Nepali reader found the clothes wrong in the opening README gallery’s Gunyu Cholo and Chaubandi Cholo portraits. The AI gave {v2.selectedImages.gunyu.toFixed(1)} out of 5 to two other v2 pictures, one for each prompt, that I chose for their large gains over v1.</li>
+          </ul>
+        </div>
+      </div>
+
+      <footer class="reading-actions">
+        <a class="btn" href="/paper/">Read the paper</a>
+        <a class="btn quiet" href={paper.pdf}>Download the PDF</a>
+      </footer>
+    </article>
+  </div>
+</section>

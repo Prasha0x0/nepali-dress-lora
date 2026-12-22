@@ -1,0 +1,192 @@
+{
+  "haku-patasi": {
+    "blouse": {
+      "en": "Blouse",
+      "sentence": "Newar women wear a red or black blouse with this sari. This one is black, with a pattern of small dashes in rows."
+    },
+    "patasi": {
+      "en": "Haku Patasi sari",
+      "sentence": "The red border follows the edge of the handwoven black sari. Its front pleats fall to the shin."
+    },
+    "jani": {
+      "en": "Waist sash",
+      "sentence": "The sash around the waist can be white or red. Here it’s white."
+    },
+    "ga": {
+      "en": "Shawl",
+      "sentence": "The white shawl rests on the figure’s left shoulder. You can follow its red edges down over the sari."
+    },
+    "coral_string": {
+      "en": "Red bead necklace",
+      "sentence": "Look closely at this necklace and you’ll see small gold beads between the red ones."
+    },
+    "tayo": {
+      "en": "Gold pendant",
+      "sentence": "The red necklace on this figure carries a large gold pendant."
+    },
+    "sikha": {
+      "en": "Gold chain",
+      "sentence": "This gold chain sits close to the figure’s neck."
+    },
+    "earrings": {
+      "en": "Gold drop earrings",
+      "sentence": "The figure wears a pair of gold drop earrings."
+    },
+    "lunswan": {
+      "en": "Hair ornament",
+      "sentence": "A gold flower with a red stone sits in the hair on one side of the figure’s head."
+    },
+    "hair_flowers": {
+      "en": "Hair flowers",
+      "sentence": "The figure’s hair is tied with red flowers."
+    },
+    "tika": {
+      "en": "Tika",
+      "sentence": "The red mark on the forehead is the tika."
+    },
+    "bangles": {
+      "en": "Gold bangles",
+      "sentence": "The figure wears plain gold bangles on both wrists."
+    },
+    "kalli": {
+      "en": "Anklets",
+      "sentence": "These silver rings sit around the figure’s ankles."
+    },
+    "slippers": {
+      "en": "Slippers",
+      "sentence": "A gold edge runs around these red slippers."
+    }
+  },
+  "gunyu-cholo": {
+    "cholo": {
+      "en": "Chaubandi Cholo",
+      "sentence": "The blouse crosses in front and ties at the side. This figure shows the red velvet version with a gold edge."
+    },
+    "gunyu": {
+      "en": "Gunyu wrap skirt",
+      "sentence": "This red floral wrap skirt is called a gunyu or phariya."
+    },
+    "patuka": {
+      "en": "Patuka",
+      "sentence": "The patuka is a wide sash wound around the waist. The one you see here is bright yellow."
+    },
+    "patuka_end": {
+      "en": "Loose sash end",
+      "sentence": "The loose end of this sash hangs on the figure’s left."
+    },
+    "pote_yellow": {
+      "en": "Yellow pote",
+      "sentence": "Pote are strands of glass beads. These long strands are yellow."
+    },
+    "pote_green": {
+      "en": "Green pote",
+      "sentence": "On this figure, the long strands of green glass beads carry the gold tilhari."
+    },
+    "tilhari": {
+      "en": "Tilhari",
+      "sentence": "The tilhari is the gold cylinder that hangs from long strands of beads."
+    },
+    "naugedi": {
+      "en": "Naugedi",
+      "sentence": "Nine gold beads make up the naugedi necklace."
+    },
+    "kantha": {
+      "en": "Kantha",
+      "sentence": "A kantha is a short choker."
+    },
+    "sirbandi": {
+      "en": "Sirbandi",
+      "sentence": "The gold band follows the part in the hair and lies across the forehead. This one has a round pendant."
+    },
+    "madwari": {
+      "en": "Madwari",
+      "sentence": "Madwari are large gold discs worn at the ears."
+    },
+    "phuli": {
+      "en": "Phuli",
+      "sentence": "A phuli is a nose ornament. Here it’s a small gold stud."
+    },
+    "tika": {
+      "en": "Tika",
+      "sentence": "The red mark on the forehead is the tika."
+    },
+    "hair_flowers": {
+      "en": "Hair flowers",
+      "sentence": "Red flowers adorn the figure’s hair on one side."
+    },
+    "chura": {
+      "en": "Bangles",
+      "sentence": "The bangles around the figure’s wrists are red and gold."
+    },
+    "slippers": {
+      "en": "Slippers",
+      "sentence": "These red slippers have gold trim around the edge."
+    }
+  },
+  "bakkhu": {
+    "blouse": {
+      "en": "Inner blouse",
+      "sentence": "A long-sleeved blouse goes under the robe. The reference pictures show several blouse colors, including white and pale pink."
+    },
+    "cuffs": {
+      "en": "Turned-back cuffs",
+      "sentence": "The wide cuffs fold back at the ends of the blouse sleeves."
+    },
+    "robe_top": {
+      "en": "Robe above the waist",
+      "sentence": "This sleeveless robe is called an angi. Above the waist, its two sides cross at the front."
+    },
+    "robe": {
+      "en": "Robe below the waist",
+      "sentence": "Below the waist, the same robe falls to the floor. The blue brocade has a pattern of gold flowers."
+    },
+    "collar": {
+      "en": "Blouse collar",
+      "sentence": "The left side of the blouse collar crosses over the right, forming a band at the neck."
+    },
+    "belt": {
+      "en": "Waist tie",
+      "sentence": "A tie made from the same cloth as the robe draws it in at the waist."
+    },
+    "pangden": {
+      "en": "Pangden",
+      "sentence": "Married women may wear a striped apron over the front of the robe. Here the narrow stripes run horizontally across three panels."
+    },
+    "pangden_corners": {
+      "en": "Apron corners",
+      "sentence": "Gold brocade covers the top corners of this apron."
+    },
+    "kyetig": {
+      "en": "Apron buckle",
+      "sentence": "Married Sherpa women may wear a silver buckle with the apron. This one has three plates."
+    },
+    "belt_chains": {
+      "en": "Silver chains",
+      "sentence": "These silver chains hang at the figure’s waist."
+    },
+    "coral_string": {
+      "en": "Bead necklace",
+      "sentence": "This necklace combines patterned dzi beads with coral and turquoise. Muga (मुगा) means coral, and firoja (फिरोजा) means turquoise."
+    },
+    "pearl_string": {
+      "en": "Short bead necklace",
+      "sentence": "The shorter necklace on this figure pairs white beads with coral (मुगा, muga)."
+    },
+    "ghau": {
+      "en": "Amulet box",
+      "sentence": "A ghau is a gold or silver amulet box worn on the chest."
+    },
+    "earrings": {
+      "en": "Turquoise earrings",
+      "sentence": "This pair of gold earrings is set with turquoise (फिरोजा, firoja)."
+    },
+    "bangles": {
+      "en": "Silver bangles",
+      "sentence": "The figure wears silver bangles on both wrists."
+    },
+    "boots": {
+      "en": "Boots",
+      "sentence": "The figure wears plain boots under the robe."
+    }
+  }
+}

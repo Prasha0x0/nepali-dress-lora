@@ -1,0 +1,24 @@
+---
+import { decision, tie, final, groupIds, rows, signed, text, two, verdict } from "../../data/final";
+import { put } from "../../data/text";
+import notes from "../../data/round1-notes.json";
+const compared = rows.filter((row) => row.paired);
+const means = put(text.paper_means, Object.fromEntries(rows.map((row) => [row.id, two(row.score.all)])));
+const dressIds = groupIds.filter((id) => id !== "all");
+---
+{text.paper_method.map((line) => <p>{line}</p>)}
+<p>{means}</p>
+{compared.map((row) => <p>{verdict(row.id)}</p>)}
+<table><caption>{text.paper_table_caption}</caption>
+  <thead><tr><th scope="col">{text.col_setup}</th>{groupIds.map((id) => <th scope="col">{text.groups[id]}</th>)}</tr></thead>
+  <tbody>{rows.map((row) => <tr><th scope="row">{row.name}</th>{groupIds.map((id) => <td data-label={text.groups[id]}>
+    {two(row.score[id])}{row.paired && <small class="paired">{signed(row.paired[id][0])}<br />{signed(row.paired[id][1])} to {signed(row.paired[id][2])}</small>}
+  </td>)}</tr>)}</tbody>
+</table>
+{compared.filter((row) => row.id === final!.chosen).flatMap((row) => dressIds.map((id) => {
+  const [diff, low, high] = row.paired![id];
+  return <p>{put(text.paper_dress, { dress: text.groups[id], setup: row.name, diff: signed(diff), low: signed(low), high: signed(high) })}</p>;
+}))}
+<p>{decision}</p>
+{tie && <p>{tie}</p>}
+{final!.chosen === "klein_text" && <p>{notes.release}</p>}

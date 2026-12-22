@@ -1,0 +1,73 @@
+---
+import { links } from '../data/links';
+import rights from '../data/rights.json';
+import '../styles/reading.css';
+
+const resources = [
+  { label: 'Project code', url: links.repo },
+  { label: 'v2 model weights', url: links.weights },
+  { label: 'Results and ratings', url: links.results },
+  { label: 'Colab notebook', url: links.colab },
+  { label: 'Kaggle photo collection', url: links.kaggle },
+  { label: 'Public dataset', url: links.dataset },
+  { label: 'New model', url: links.model },
+];
+
+const commons = 'https://commons.wikimedia.org/wiki/File:';
+const references = [
+  { title: 'Haku patasi.jpg', file: 'Haku_patasi.jpg', licence: 'CC BY-SA 3.0' },
+  { title: 'Haku Patasi 01', file: 'Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_01.jpg', licence: 'CC BY-SA 4.0' },
+  { title: 'Haku Patasi 02', file: 'Women_wearinhg_tradtional_Newari_dress_-_Haku_Patasi_02.jpg', licence: 'CC BY-SA 4.0' },
+];
+---
+
+<section id="sources" class="reading-section sources-section" aria-labelledby="sources-title">
+  <div class="wrap reading-column">
+    <h2 id="sources-title">Sources</h2>
+    <div class="source-entry">
+      <h3>Open the project</h3>
+      <ul class="source-index">
+        {resources.filter(item => item.url).map(item => <li><a href={item.url!}>{item.label}</a></li>)}
+      </ul>
+    </div>
+    <div class="source-entry">
+      <h3>Communities</h3>
+      <p>These clothes belong to Newar, Magar, Gurung, Sherpa, Tamang, Hyolmo and other communities in Nepal. The people who make and wear the clothes know how a wrap should fall and where a cholo should tie. One Nepali reader reviewed the portraits in the opening gallery of the project’s README. Those pictures appear in the gallery on this page.</p>
+    </div>
+    <div class="source-entry">
+      <h3>Photo sources and rights</h3>
+      <div class="source-copy">
+        <p>{rights.sources_kaggle}</p>
+        <a href={links.kaggle}>Nepali Cultural Dress and Ornaments on Kaggle</a>
+        <p>These Wikimedia Commons photos served as references for the AI ratings. Each file page credits the photographer. When the notebook downloads a Commons photo, it records the author and license in <code>dataset/sources.csv</code>.</p>
+        <ul class="commons-list">
+          {references.map(ref => (
+            <li><a href={`${commons}${ref.file}`}>{ref.title}</a><span class="small">{ref.licence}</span></li>
+          ))}
+        </ul>
+        <p>{rights.sources_dataset}</p>
+        <a href={links.dataset}>{rights.sources_dataset_link}</a>
+        <p>{rights.sources_removal}</p>
+        <a href={links.issues}>Request photo removal</a>
+      </div>
+    </div>
+    <div class="source-entry">
+      <h3>How the art was made</h3>
+      <div class="source-copy">
+        <p>I wrote the prompts for the landscapes. FLUX.2 klein 4B painted the scenery, with no people in it. The portraits in the gallery and the pictures on the paper’s image sheets are all generated.</p>
+        <p>Scripts in Blender built the three dresses from the garment research. The dresses fit an existing digital human figure from Blender Studio Human Base Meshes, version 1.4.1, available free under CC0. You can explore the shapes and layers of each dress here.</p>
+        <p>The opening animation uses points from the finished 3D dress. Before building the site, I calculated their paths back from noise using reverse diffusion. The pictures in “From noise to cloth” come from a separate process. I saved those steps as the image model ran.</p>
+      </div>
+    </div>
+    <div class="source-entry">
+      <h3>Licenses</h3>
+      <dl class="licence-list">
+        <dt>Code</dt><dd><a href={`${links.repo}/blob/main/LICENSE`}>MIT license</a></dd>
+        <dt>v1 and v2 model weights</dt><dd><a href={`${links.repo}/blob/main/LICENSE-MODEL`}>CreativeML Open RAIL-M</a></dd>
+        <dt>NLLB-200 translation model</dt><dd><a href="https://huggingface.co/facebook/nllb-200-distilled-600M">CC BY-NC 4.0, non-commercial use only</a></dd>
+        <dt>Site fonts</dt><dd><a href="/licenses.txt">SIL Open Font License (OFL)</a></dd>
+        <dt>three.js</dt><dd><a href="/licenses.txt">MIT license</a></dd>
+      </dl>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,229 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { runs, stepSentence } from '../data/denoise';
+import { dresses, type DressId } from '../data/dresses';
+import { links } from '../data/links';
+import { sequences } from '../data/sequences';
+import { put, strings } from '../data/text';
+import viewerScript from '../scripts/noise.ts?worker&url';
+import '../styles/noise.css';
+
+// All words are in data/strings.json (noise) and data/sequence-text.json.
+const words = strings.noise;
+const small = async (image: ImageMetadata, width: number) => (
+  await getImage({ src: image, width: Math.min(width, image.width), format: 'webp' })
+).src;
+
+const order = Object.keys(dresses) as DressId[];
+const klein = (await Promise.all(order.map(async (dress) => ({
+  dress,
+  name: dresses[dress].en,
+  description: sequences.find((run) => run.dress === dress)?.description ?? '',
+  plates: await Promise.all(sequences.filter((run) => run.dress === dress).map(async (run) => ({
+    run,
+    frames: await Promise.all(run.frames.map(async (frame) => ({ ...frame, thumb: await small(frame.image, 160) }))),
+  }))),
+})))).filter((group) => group.plates.length > 0);
+
+const older = await Promise.all(runs.map(async (run) => ({
+  run,
+  frames: await Promise.all([
+    { step: 0, t: undefined, held: run.start, expected: undefined },
+    ...run.steps,
+  ].map(async ({ step, t, held, expected }) => ({
+    step, t, held, expected,
+    heldThumb: await small(held, 120),
+    expectedThumb: expected ? await small(expected, 120) : undefined,
+    sentence: stepSentence(run, step),
+  }))),
+})));
+
+const tabs: { id: string; name: string }[] = klein.map(({ dress, name }) => ({ id: dress, name }));
+if (older.length) tabs.push({ id: 'v2', name: words.tab_v2 });
+---
+
+<section id="noise" class="noise" aria-labelledby="noise-title">
+  <div class="wrap">
+    <header class="noise-intro">
+      <p class="eyebrow">{words.eyebrow}</p>
+      <h2 id="noise-title">{words.title}</h2>
+      <p class="lead">{words.lead}</p>
+    </header>
+
+    <div class="noise-tabs js-only" role="tablist" aria-label={words.tabs_label}>
+      {tabs.map((tab, index) => (
+        <button type="button" class="btn tiny quiet" role="tab" id={`noise-tab-${tab.id}`}
+          aria-controls={`noise-panel-${tab.id}`} aria-selected={index === 0 ? 'true' : 'false'}
+          tabindex={index === 0 ? 0 : -1}>{tab.name}</button>
+      ))}
+    </div>
+
+    {klein.map(({ dress, name, description, plates }, group) => (
+      <div id={`noise-panel-${dress}`} data-noise-panel data-later={group > 0 ? '' : undefined}>
+        <p class="noise-system">{words.klein_system}</p>
+        <div class="noise-picker js-only" role="group" aria-label={words.picker_label}>
+          {plates.map(({ run, frames }, index) => (
+            <button type="button" data-pick aria-pressed={index === 0 ? 'true' : 'false'}>
+              <img src={frames[frames.length - 1]?.thumb} width="160" height="240" loading="lazy" decoding="async" alt="" />
+              <span>{run.label}</span>
+            </button>
+          ))}
+        </div>
+        {plates.map(({ run, frames }, index) => (
+          <article class="noise-plate noise-klein" data-dress={name} data-later={index > 0 ? '' : undefined}
+            aria-labelledby={`noise-${run.id}`}>
+            <figure class="noise-stage js-only">
+              <div class="noise-mount">
+                <img data-main width={run.width} height={run.height}
+                  alt={put(words.start_alt, { dress: name })} decoding="sync" />
+              </div>
+              <figcaption data-caption class="small"></figcaption>
+            </figure>
+            <div class="noise-controls js-only">
+              <label for={`noise-range-${run.id}`}>
+                {words.step_label} <span data-counter>0 / {run.total}</span>
+              </label>
+              <input id={`noise-range-${run.id}`} type="range" min="0" max={frames.length - 1} step="1" value="0" />
+              <button type="button" class="btn quiet tiny" data-play>{words.play}</button>
+            </div>
+            <div class="noise-notes">
+              <h3 class="eyebrow" id={`noise-${run.id}`}>{name}<span aria-hidden="true"> / </span>{run.label}</h3>
+              <div class="noise-pair">
+                <div>
+                  <h4>{words.prompt_en}</h4>
+                  <blockquote lang="en">{run.prompt_en}</blockquote>
+                </div>
+                <div>
+                  <h4>{words.prompt_ne}</h4>
+                  <blockquote lang="ne">{run.prompt_ne}</blockquote>
+                </div>
+              </div>
+              <p class="small">{words.prompt_note}</p>
+              <table>
+                <caption class="sr">{words.settings}</caption>
+                <tbody>
+                  {[
+                    [words.row_model, 'FLUX.2 klein 4B'], [words.row_seed, run.seed], [words.row_steps, run.total],
+                    [words.row_guidance, run.guidance], [words.row_size, `${run.width} × ${run.height} px`],
+                  ].map(([label, value]) => (
+                    <tr><th scope="row">{label}</th><td>{value}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <figure class="noise-film">
+              <figcaption class="eyebrow">{words.film}</figcaption>
+              <ol class="noise-strip" start="0">
+                {frames.map((frame) => (
+                  <li data-frame data-held={frame.image.src} data-held-thumb={frame.thumb}
+                    data-step={frame.step} data-sentence={frame.sentence} data-alt={frame.alt || undefined}>
+                    <div class="noise-cell">
+                      <img src={frame.thumb} width="160" height="240" loading="lazy" decoding="async"
+                        alt={frame.alt || (frame.step === 0 ? words.start_value : put(words.held_alt, { dress: name, step: frame.step }))} />
+                      <span class="noise-number" aria-hidden="true">{String(frame.step).padStart(2, '0')}</span>
+                      <button type="button" class="noise-frame-button js-only"
+                        aria-label={frame.step === 0 ? words.show_start : put(words.show_held, { step: frame.step })}
+                        aria-pressed={frame.step === 0 ? 'true' : 'false'}></button>
+                    </div>
+                    <p class="noise-static small">{frame.sentence}</p>
+                  </li>
+                ))}
+              </ol>
+            </figure>
+          </article>
+        ))}
+        <details class="noise-description">
+          <summary>{words.description_title}</summary>
+          <p>{words.description_note}</p>
+          <blockquote lang="en">{description}</blockquote>
+        </details>
+      </div>
+    ))}
+
+    {older.length > 0 && (
+      <div id="noise-panel-v2" data-noise-panel data-later>
+        <p class="noise-system">{words.v2_system}</p>
+        {older.map(({ run, frames }) => (
+          <article class="noise-plate" data-dress={run.dress} aria-labelledby={`noise-${run.id}`}>
+            <figure class="noise-stage js-only">
+              <div class="noise-mount">
+                <img data-main width={run.width} height={run.height}
+                  alt={put(words.start_alt, { dress: run.dress })} decoding="sync" />
+              </div>
+              <figcaption data-caption class="small"></figcaption>
+            </figure>
+            <div class="noise-controls js-only">
+              <label for={`noise-range-${run.id}`}>
+                {words.step_label} <span data-counter>0 / {run.steps.length}</span>
+              </label>
+              <input id={`noise-range-${run.id}`} type="range" min="0" max={run.steps.length} step="1" value="0" />
+              <button type="button" class="btn quiet tiny" data-play>{words.play}</button>
+              <fieldset class="noise-views">
+                <legend>{words.view_label}</legend>
+                <button type="button" class="btn quiet tiny" data-view="held" aria-pressed="true"
+                  aria-describedby={`noise-held-${run.id}`}>{words.view_held}</button>
+                <button type="button" class="btn quiet tiny" data-view="expected" aria-pressed="false"
+                  aria-describedby={`noise-expected-${run.id}`}>{words.view_expected}</button>
+              </fieldset>
+            </div>
+            <div class="noise-notes">
+              <h3 class="eyebrow" id={`noise-${run.id}`}>{run.dress}</h3>
+              <blockquote class="noise-prompt" lang={run.lang === 'mix' ? 'mul' : run.lang}>{run.prompt}</blockquote>
+              <table>
+                <caption class="sr">{words.settings}</caption>
+                <tbody>
+                  {[
+                    [words.row_model, run.model], [words.row_seed, run.seed], [words.row_steps, run.steps.length],
+                    [words.row_guidance, run.guidance], [words.row_size, `${run.width} × ${run.height} px`],
+                  ].map(([label, value]) => (
+                    <tr><th scope="row">{label}</th><td>{value}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <details>
+                <summary>{words.reads_title}</summary>
+                <p>{words.reads_note}</p>
+                <blockquote lang="en">{run.sent}</blockquote>
+              </details>
+              <div class="noise-key small">
+                <p id={`noise-held-${run.id}`}><strong>{words.view_held}</strong> {words.held_means}</p>
+                <p id={`noise-expected-${run.id}`}><strong>{words.view_expected}</strong> {words.expected_means}</p>
+              </div>
+            </div>
+            <figure class="noise-film">
+              <figcaption class="eyebrow">{words.film}</figcaption>
+              <ol class="noise-strip" start="0">
+                {frames.map((frame) => (
+                  <li data-frame data-held={frame.held.src} data-expected={frame.expected?.src}
+                    data-held-thumb={frame.heldThumb} data-expected-thumb={frame.expectedThumb}
+                    data-step={frame.step} data-time={frame.t} data-sentence={frame.sentence}>
+                    <div class="noise-cell">
+                      <img src={frame.heldThumb} width="120" height="180" loading="lazy" decoding="async"
+                        alt={frame.step === 0 ? words.start_value : put(words.held_alt, { dress: run.dress, step: frame.step })} />
+                      <span class="noise-number" aria-hidden="true">{String(frame.step).padStart(2, '0')}<small>{frame.t === undefined ? words.start_short : `t ${frame.t}`}</small></span>
+                      <button type="button" class="noise-frame-button js-only"
+                        aria-label={frame.step === 0 ? words.show_start : put(words.show_held, { step: frame.step })}
+                        aria-pressed={frame.step === 0 ? 'true' : 'false'}></button>
+                    </div>
+                    <div class="noise-static small">
+                      <p>{frame.sentence}</p>
+                      <a href={frame.held.src}>{words.open_held}<span class="sr"> {put(words.at_step, { step: frame.step })}</span></a>
+                      {frame.expected && <a href={frame.expected.src}>{words.open_expected}<span class="sr"> {put(words.at_step, { step: frame.step })}</span></a>}
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </figure>
+          </article>
+        ))}
+      </div>
+    )}
+
+    <div class="noise-colab">
+      <a href={links.colab} class="btn">{words.colab_button}</a>
+      <p class="small">{words.colab_note}</p>
+    </div>
+    <script is:inline type="module" src={viewerScript}></script>
+  </div>
+</section>

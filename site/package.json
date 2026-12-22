@@ -1,0 +1,39 @@
+{
+  "name": "nepali-dress-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=26 <27" },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "fonts": "node scripts/subset-fonts.mjs",
+    "test": "node --test tests/",
+    "build": "node scripts/subset-fonts.mjs && astro build && node scripts/licenses.mjs && node scripts/build-headers.mjs && node scripts/render-pdf.mjs",
+    "verify": "npm run check && npm run build && node scripts/check-links.mjs",
+    "preview": "wrangler dev --ip 127.0.0.1",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource/tiro-devanagari-hindi": "^5.3.0",
+    "astro": "7.5.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@types/three": "0.187.0",
+    "chrome-launcher": "1.2.3",
+    "lighthouse": "13.9.0",
+    "parse5": "8.1.1",
+    "pdf-lib": "1.17.1",
+    "playwright": "1.66.0",
+    "sharp": "0.35.6",
+    "subset-font": "^2.5.0",
+    "typescript": "6.0.3",
+    "wrangler": "4.173.0"
+  }
+}

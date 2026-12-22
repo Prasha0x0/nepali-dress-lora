@@ -1,0 +1,16 @@
+---
+import '../styles/plate.css';
+
+interface Props {
+  index: string;
+  place: string;
+  time: string;
+}
+
+const { index, place, time } = Astro.props;
+---
+<p class="plate-label">
+  <span class="plate-label__index">{index}</span>
+  <span class="plate-label__place">{place}</span>
+  <span class="plate-label__time">{time}</span>
+</p>

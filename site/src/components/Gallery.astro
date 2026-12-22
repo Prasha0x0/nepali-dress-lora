@@ -1,0 +1,123 @@
+---
+import { Picture } from 'astro:assets';
+import outdoor from '../assets/photos/v2_haku_patasi_outdoor.jpg';
+import studio from '../assets/photos/v2_haku_patasi_studio.jpg';
+import app from '../assets/photos/app_example.jpg';
+import tharu from '../assets/photos/v2_tharu.jpg';
+import gunyu from '../assets/photos/v2_gunyu_cholo.jpg';
+import chaubandi from '../assets/photos/v2_chaubandi_cholo.jpg';
+import before from '../assets/photos/cmp_v1_haku_patasi.jpg';
+import after from '../assets/photos/cmp_v2_haku_patasi.jpg';
+import galleryScript from '../scripts/gallery.ts?worker&url';
+import '../styles/reading.css';
+
+const model = 'SD 1.5 with v2';
+const prints = [
+  {
+    image: outdoor, model, subject: 'Haku Patasi outdoors',
+    alt: 'Generated image of a woman outdoors wearing a black Haku Patasi with a red border.',
+    verdict: 'The Nepali reader recognized the Haku Patasi.',
+  },
+  {
+    image: studio, model, subject: 'Haku Patasi in the studio',
+    alt: 'Generated studio portrait of a woman wearing Haku Patasi.',
+    verdict: 'The Nepali reader recognized the Haku Patasi.',
+  },
+  {
+    image: app, model: 'SD 1.5 in Fast mode', subject: 'Haku Patasi on a white background',
+    alt: 'A woman wears a black sari edged in red, with a white shawl and red bead necklaces.',
+    verdict: 'The app recognized the dress name in the prompt. Both the red border and the white shawl are visible.',
+  },
+  {
+    image: tharu, model, subject: 'Tharu dress',
+    alt: 'A portrait generated from the prompt for Tharu dress.',
+    verdict: 'There’s no note from the reader about this portrait.',
+  },
+  {
+    image: gunyu, model, subject: 'Gunyu Cholo',
+    alt: 'A woman wearing a printed blouse and a wrap.',
+    verdict: 'The reader said this picture showed the wrong clothes for Gunyu Cholo. Here the model drew a plain printed blouse and a wrap.',
+  },
+  {
+    image: chaubandi, model, subject: 'Chaubandi Cholo',
+    alt: 'Generated portrait of a woman wearing a blouse and a wrap.',
+    verdict: 'The reader said this picture showed the wrong clothes for Chaubandi Cholo. This portrait shows a plain printed blouse and a wrap.',
+  },
+  {
+    image: before, model: 'SD 1.5 with v1', subject: 'Haku Patasi',
+    alt: 'Heavy necklaces hang over a black sari that has no red border.',
+    score: 2.3,
+    verdict: 'The image leaves out the red border and the shawl.',
+  },
+  {
+    image: after, model, subject: 'Haku Patasi',
+    alt: 'A full-length portrait shows a woman wearing a black sari edged in red.',
+    score: 4.3,
+    verdict: 'You can see the red borders on the black sari.',
+  },
+];
+
+const hangs = [
+  { title: 'Dress portraits', note: 'A Nepali reader reviewed the opening gallery in the project’s README. Five portraits here come from that gallery. I have no recorded AI scores for those five. The white-background app example is separate.', prints: prints.slice(0, 6) },
+  {
+    title: 'One prompt, one seed',
+    note: 'I chose this Haku Patasi pair because the score rose sharply from v1 to v2. Across seeds, the average gain was smaller.',
+    prints: prints.slice(6),
+  },
+];
+---
+
+<section id="gallery" class="reading-section print-room" aria-labelledby="gallery-title" data-print-gallery>
+  <div class="wrap">
+    <header class="reading-intro">
+      <p class="eyebrow">Generated images</p>
+      <h2 id="gallery-title">Gallery</h2>
+      <p class="lead">Each title names the dress the prompt asked for. The notes below the portraits record what the model drew and what the reader recognized. Select a picture to enlarge it.</p>
+    </header>
+
+    {hangs.map((hang, groupIndex) => (
+      <div class:list={['print-hang', { 'print-pair': groupIndex === 1 }]}>
+        <header class="hang-heading">
+          <h3>{hang.title}</h3>
+          {hang.note && <p>{hang.note}</p>}
+        </header>
+        <div class="print-wall">
+          {hang.prints.map(print => (
+            <figure class="gallery-print">
+              <a class="print-mat" href={print.image.src} data-print-link
+                aria-label={`Enlarge ${print.subject}, ${print.model}`}>
+                <Picture src={print.image} formats={['avif', 'webp']} fallbackFormat="jpg"
+                  widths={[220, 340, 420, 512]}
+                  sizes="(min-width: 1100px) 480px, (min-width: 700px) 42vw, 90vw"
+                  alt={print.alt} loading="lazy" decoding="async" />
+              </a>
+              <figcaption class="print-label">
+                <p class="eyebrow">{print.model}</p>
+                <p class="print-subject"><span class="sr">The prompt asked for </span>{print.subject}</p>
+                {print.score !== undefined && <p class="print-score">AI score {print.score.toFixed(1)} out of 5</p>}
+                <p>{print.verdict}</p>
+                <p class="print-made">An image model generated this portrait.</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <dialog class="print-dialog js-only" aria-labelledby="print-dialog-title">
+    <div class="viewer-header">
+      <h2 id="print-dialog-title">Enlarged image</h2>
+      <button type="button" class="btn quiet tiny" data-print-close autofocus>Close</button>
+    </div>
+    <div class="viewer-image" data-print-image></div>
+    <div data-print-caption></div>
+    <div class="viewer-controls">
+      <button type="button" class="btn quiet tiny" data-print-prev>Previous</button>
+      <p class="small" aria-live="polite" aria-atomic="true" data-print-position></p>
+      <button type="button" class="btn quiet tiny" data-print-next>Next</button>
+    </div>
+  </dialog>
+</section>
+
+<script is:inline type="module" src={galleryScript}></script>

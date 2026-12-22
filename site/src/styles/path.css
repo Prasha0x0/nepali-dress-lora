@@ -1,0 +1,106 @@
+.path-rule {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .path-rule {
+    --path-ink: #263f40;
+    --path-paper: #f4efe4;
+    --path-brass: #986b35;
+    position: fixed;
+    z-index: 8;
+    inset-block-start: 50%;
+    inset-inline-end: clamp(12px, 1.65vw, 36px);
+    transform: translateY(-50%);
+    display: block;
+    max-height: 90vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    pointer-events: none;
+  }
+
+  .path-rule__stops {
+    display: grid;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+  }
+
+  .path-rule__stop {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    height: 36px;
+  }
+
+  .path-rule__trail {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 9px;
+    stroke: var(--path-brass);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 1px var(--path-paper));
+  }
+
+  .path-rule__stitch {
+    stroke-width: 1;
+  }
+
+  .path-rule__link {
+    display: grid;
+    grid-template-columns: auto 36px;
+    align-items: center;
+    justify-items: center;
+    color: var(--path-ink);
+    text-decoration: none;
+    outline-offset: 1px;
+    pointer-events: none;
+  }
+
+  .path-rule__link::after {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 36px;
+    content: "";
+    pointer-events: auto;
+  }
+
+  .path-rule__dot {
+    grid-area: 1 / 2;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 8px;
+    height: 8px;
+    background: var(--path-paper);
+    border: 1px solid var(--path-ink);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px rgb(20 24 30 / .55);
+    pointer-events: auto;
+  }
+
+  .path-rule__link[aria-current="true"] .path-rule__dot {
+    transform: rotate(45deg);
+    border-radius: 1px;
+    background: var(--path-ink);
+    box-shadow: 0 0 0 2px var(--path-paper);
+  }
+
+  .path-rule__label {
+    grid-area: 1 / 1;
+    padding: 3px 8px;
+    background: var(--path-paper);
+    border: 1px solid var(--path-brass);
+    opacity: 0;
+    font: 500 0.76rem/1.45 Manrope, sans-serif;
+  }
+
+  .path-rule__link:is(:focus-visible, :hover) .path-rule__label {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .path-rule__link:focus-visible {
+    outline: 2px solid var(--path-brass);
+  }
+}

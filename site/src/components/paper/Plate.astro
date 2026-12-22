@@ -1,0 +1,17 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+import plate from "../../data/plate.json";
+import { dresses, type DressId } from "../../data/dresses";
+const files = import.meta.glob<ImageMetadata>("/src/assets/studio/*/whole.webp", { eager: true, import: "default" });
+const figures: [id: DressId, alt: string][] = [["haku-patasi", plate.alt_haku], ["gunyu-cholo", plate.alt_gunyu], ["bakkhu", plate.alt_bakkhu]];
+---
+<figure class="paper-plate paper-figures">
+  <div>
+    {figures.map(([id, alt]) => (
+      <p><Image src={files[`/src/assets/studio/${id}/whole.webp`]!} alt={alt} widths={[360, 720, 1100]} sizes="(max-width: 42rem) 32vw, 14rem" quality={82} />
+        <strong>{dresses[id].en}</strong> <span lang="ne">{dresses[id].ne}</span></p>
+    ))}
+  </div>
+  <figcaption>{plate.caption}</figcaption>
+</figure>

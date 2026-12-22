@@ -1,0 +1,86 @@
+---
+import '../styles/border.css';
+
+interface Props {
+  pattern: 'haku' | 'gunyu' | 'bakkhu' | 'dhaka';
+  class?: string;
+}
+
+const { pattern, class: className } = Astro.props;
+const counter = globalThis as typeof globalThis & { bandCount?: number };
+counter.bandCount = (counter.bandCount ?? 0) + 1;
+const band = `band-${pattern}-${counter.bandCount}`;
+const grain = `${band}-threads`;
+const width = pattern === 'bakkhu' ? 96 : 32;
+const stripes = [
+  'indigo', 'snow', 'pine', 'gold', 'brick', 'rose',
+  'ink', 'aqua', 'snow', 'indigo', 'rose', 'gold',
+] as const;
+
+// Each chart square spans two warp ends and two picks.
+const dhakaChart = [
+  'rrriiiiiiiiiirrr',
+  'rroiigggiiggiior',
+  'rooiigwgiigwgiio',
+  'ooiigwwwgiigwiio',
+  'oiigwwrwwgiigiio',
+  'iigwwrorwwgiigii',
+  'igwwrooorwwgiigi',
+  'iigwwrorwwgiigii',
+  'oiigwwrwwgiigiio',
+  'ooiigwwwgiigwiio',
+  'rooiigwgiigwgiio',
+  'rroiigggiiggiior',
+];
+const dyes: Record<string, string> = {
+  r: 'brick', i: 'ink', o: 'orange', g: 'pine', w: 'snow',
+};
+---
+{/* Without a viewBox, a user unit stays one CSS pixel at every band width. */}
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  class:list={['woven-border', className]}
+  width="100%" height="24" preserveAspectRatio="xMinYMin meet"
+  aria-hidden="true" focusable="false"
+>
+  <defs>
+    <pattern id={grain} patternUnits="userSpaceOnUse" width="4" height="4">
+      <path class="woven-shadow" d="M1.5 0v4m2-4v4M0 1.5h4m-4 2h4" />
+      <path class="woven-glint" d="M.5 0v1.6m2 .4v1.6M2 .5h1.6M0 2.5h1.6" />
+    </pattern>
+    <pattern id={band} patternUnits="userSpaceOnUse" width={width} height="24">
+      <rect class="woven-ink" width={width} height="24" />
+      {pattern === 'haku' && <>
+        <path class="woven-brick" d="M0 2h32v4H0zM0 18h32v4H0z" />
+        <path class="woven-snow" d="M0 7h32v1H0zM0 16h32v1H0z" />
+      </>}
+      {pattern === 'gunyu' && <>
+        <rect class="woven-brick" width="32" height="24" />
+        <rect class="woven-gold" width="32" y="3" height="18" />
+        {[0, 16].map((x) => (
+          <g transform={`translate(${x} 0)`}>
+            <path class="woven-orange" d="M6 6h4v2h2v2h2v4h-2v2h-2v2H6v-2H4v-2H2v-4h2V8h2z" />
+            <path class="woven-brick" d="M6 8h4v2H6zM4 10h2v4H4zM10 10h2v4h-2zM6 14h4v2H6z" />
+            <rect class="woven-snow" x="6" y="10" width="4" height="4" />
+          </g>
+        ))}
+      </>}
+      {pattern === 'bakkhu' && [0, 1, 2].map((panel) => (
+        <g transform={`translate(${32 * panel} 0)`}>
+          {stripes.map((_, row) => (
+            <rect class={`woven-${stripes[(row + panel * 5) % stripes.length]}`}
+              x="0" y={row * 2} width="32" height="2" />
+          ))}
+          <rect class="woven-seam" width="1" height="24" />
+        </g>
+      ))}
+      {pattern === 'dhaka' && dhakaChart.map((row, y) =>
+        Array.from(row, (dye, x) => dye !== 'i' && (
+          <rect class={`woven-${dyes[dye]}`} x={x * 2} y={y * 2} width="2" height="2" />
+        ))
+      )}
+      <rect width={width} height="24" fill={`url(#${grain})`} />
+    </pattern>
+  </defs>
+  <rect width="100%" height="24" fill={`url(#${band})`} />
+</svg>

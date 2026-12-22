@@ -1,0 +1,157 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Border from './Border.astro';
+import PlateLabel from './PlateLabel.astro';
+import { dresses, type DressId } from '../data/dresses';
+import catalog from '../data/models.json';
+import words from '../data/part-text.json';
+import '../styles/stage.css';
+
+interface Props {
+  id: DressId;
+  index: string;
+  form?: boolean;
+}
+
+const { id, index, form = true } = Astro.props;
+const label = dresses[id];
+const model = catalog.models.find((entry) => entry.id === id);
+if (!model) throw new Error(`Missing dress model for ${id}`);
+
+// Only for a visitor without the 3D view: the stage itself shows each part from near.
+const closeups = import.meta.glob<ImageMetadata>('../assets/studio/*/*.webp', { eager: true, import: 'default' });
+const closeup = (part: string) => closeups[`../assets/studio/${id}/${part}.webp`];
+
+const said: Record<string, { en: string; sentence: string }> = words[id];
+const parts = model.parts.map((part) => ({ ...part, ...said[part.id] }));
+
+const groups = [
+  { name: 'Garments', parts: parts.filter((part) => part.kind === 'garment') },
+  { name: 'Ornaments', parts: parts.filter((part) => part.kind === 'ornament') },
+].filter((group) => group.parts.length > 0);
+
+const chosen = parts.filter((part) => part.kind !== 'figure');
+
+const prefix = `stage-${id}`;
+---
+
+<div class="stage" data-pin data-dress={id}>
+  <div
+    class="stage-view"
+    data-stage={id}
+    tabindex="0"
+    role="group"
+    aria-roledescription="3D view"
+    aria-label={label.en}
+    aria-describedby={`${prefix}-help`}
+  >
+    <div class="stage-spots js-only" data-spots hidden inert>
+      {chosen.map((part) => (
+        <button
+          type="button"
+          class="spot"
+          data-part={part.id}
+          data-kind={part.kind}
+          aria-label={part.en}
+          aria-pressed="false"
+          aria-controls={`${prefix}-detail`}
+          disabled
+          hidden
+        >
+          <span aria-hidden="true">{part.en}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="plate" role="group" aria-labelledby={`${prefix}-title`}>
+    <Border pattern={label.pattern} />
+    <header class="stage-head">
+      <PlateLabel index={index} place={label.place} time={label.time} />
+      <div class="stage-title">
+        <h2 id={`${prefix}-title`}>{label.en}</h2>
+        <p><span lang="ne">{label.ne}</span></p>
+      </div>
+      <div id={`${prefix}-detail`} class="stage-detail js-only" aria-live="polite" aria-atomic="true">
+        <p class="small">Choose a garment or ornament to read about it.</p>
+      </div>
+    </header>
+
+    <div class="stage-scroll" tabindex="0" role="region" aria-label={`${label.en}, parts and notes`}>
+      <div class="stage-parts js-only">
+        {groups.map(({ name, parts }, at) => (
+          <details class="stage-group" open={at === 0} data-group>
+            <summary>{name} <span>{parts.length}</span></summary>
+            <div class="stage-chips" role="group" aria-label={name}>
+              {parts.map((part) => (
+                <button
+                  class="btn tiny quiet"
+                  type="button"
+                  data-part={part.id}
+                  aria-pressed="false"
+                  aria-controls={`${prefix}-detail`}
+                  disabled
+                >{part.en}</button>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+      <details class="stage-about" open>
+        <summary>About this dress</summary>
+        <div class="stage-notes">
+          <p class="lead">{label.intro}</p>
+          <dl class="stage-facts">
+            <dt>Who wears it</dt><dd>{label.facts.wornBy}</dd>
+            <dt>What to look for</dt><dd>{label.facts.marks}</dd>
+            <dt>How to tell it apart</dt><dd>{label.facts.confusedWith}</dd>
+          </dl>
+
+          <div class="stage-transcript">
+            {groups.map(({ name, parts }) => (
+              <section>
+                <h3>{name}</h3>
+                <dl>
+                  {parts.map((part) => (
+                    <div data-entry={part.id}>
+                      <dt>
+                        <strong>{part.en}</strong>
+                        {part.ne && <span lang="ne">{part.ne}</span>}
+                        {part.roman && <i lang="ne-Latn">{part.roman}</i>}
+                      </dt>
+                      {closeup(part.id) && <dd class="closeup"><Image src={closeup(part.id)!} alt="" width={240} height={240} loading="lazy" quality={74} /></dd>}
+                      <dd>{part.sentence}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
+
+          <div class="stage-tools js-only">
+            <div class="stage-camera">
+              <button type="button" class="btn tiny quiet" data-action="left" disabled>Turn left</button>
+              <button type="button" class="btn tiny quiet" data-action="right" disabled>Turn right</button>
+              <button type="button" class="btn tiny quiet" data-action="in" disabled>Zoom in</button>
+              <button type="button" class="btn tiny quiet" data-action="out" disabled>Zoom out</button>
+            </div>
+          </div>
+          <p class="small js-only" id={`${prefix}-help`}>Drag to turn the figure. On a keyboard, use the arrow keys to turn and tilt. Press plus or minus to zoom.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="stage-foot js-only">
+      <div class="stage-pull">
+        <label for={`${prefix}-pull`}>Pull the layers apart</label>
+        <input id={`${prefix}-pull`} type="range" data-pull min="0" max="1" step="0.01" value="0" disabled />
+      </div>
+      <div class="stage-main">
+        <button type="button" class="btn tiny quiet" data-action="isolate" aria-pressed="false" disabled>This part only</button>
+        <button type="button" class="btn tiny quiet" data-action="reset" disabled>Reset</button>
+        {form && <button type="button" class="btn tiny" data-action="replay" disabled>Replay</button>}
+      </div>
+    </div>
+  </div>
+</div>

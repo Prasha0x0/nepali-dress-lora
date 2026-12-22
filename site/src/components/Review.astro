@@ -1,0 +1,9 @@
+---
+import { review, text } from '../data/final';
+---
+
+<div class="reading-part">
+  <h3>{text.review_title}</h3>
+  <p>{text.review_lead}</p>
+  <ul class="review-list">{review.map(line => <li>{line}</li>)}</ul>
+</div>

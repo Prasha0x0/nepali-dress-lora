@@ -1,0 +1,598 @@
+.stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 54fr) minmax(0, 46fr);
+  height: 100svh;
+  padding-top: var(--header);
+  pointer-events: none;
+}
+
+.stage [hidden] {
+  display: none !important;
+}
+
+.stage-view {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  pointer-events: auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.stage-view:focus-visible {
+  outline-offset: -4px;
+}
+
+.stage[data-ready] .stage-view {
+  cursor: grab;
+}
+
+.stage[data-ready] .stage-view:active {
+  cursor: grabbing;
+}
+
+.stage-spots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.stage .spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: auto;
+}
+
+.stage .spot::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff6df;
+  border-radius: 50%;
+  background: #a97827;
+  box-shadow: 0 0 0 1px #4b391d, 0 2px 3px #30211080;
+}
+
+.stage .spot[data-kind='ornament']::before {
+  width: 10px;
+  height: 10px;
+}
+
+.stage .spot[aria-pressed='true']::before {
+  outline: 2px solid #fff6df;
+  outline-offset: 3px;
+  background: #653b0e;
+}
+
+.stage .spot span {
+  position: absolute;
+  left: 36px;
+  width: max-content;
+  max-width: min(13rem, 38vw);
+  padding: 4px 9px;
+  border: 1px solid var(--brass);
+  border-radius: 2px;
+  background: var(--card);
+  color: var(--ink);
+  font: 650 var(--small)/1.35 var(--font);
+  text-align: start;
+  overflow-wrap: anywhere;
+  visibility: hidden;
+}
+
+.stage .spot[data-label-left] span {
+  right: 36px;
+  left: auto;
+}
+
+.stage .spot:is(:hover, :focus-visible) {
+  z-index: 2;
+}
+
+.stage .spot:is(:hover, :focus-visible) span {
+  visibility: visible;
+}
+
+.stage .plate {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  background: var(--card);
+  color: var(--body);
+  border-top: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+  pointer-events: auto;
+  overflow-wrap: break-word;
+}
+
+.stage-head,
+.stage-scroll,
+.stage-foot {
+  padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+}
+
+.stage-head {
+  display: grid;
+  gap: 6px;
+  padding-block: 9px 8px;
+}
+
+.stage-head .plate-label {
+  display: none;
+}
+
+.stage-scroll {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: auto;
+  scrollbar-width: thin;
+  padding-block: 2px 0;
+  border-top: 1px solid var(--border);
+}
+
+/* A soft edge with an arrow shows that more text follows. At the end it is only empty space. */
+.stage-scroll::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 44px;
+  pointer-events: none;
+}
+
+.stage-scroll[data-more]::after {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--brick) 42% 58%, transparent 58%) calc(50% - 5px) calc(100% - 5px) / 10px 10px no-repeat,
+    linear-gradient(-45deg, transparent 42%, var(--brick) 42% 58%, transparent 58%) calc(50% + 5px) calc(100% - 5px) / 10px 10px no-repeat,
+    linear-gradient(to bottom, transparent, var(--card) 58%);
+}
+
+.stage-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.stage-foot {
+  display: grid;
+  gap: 2px;
+  padding-block: 4px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--rule);
+  background: var(--card);
+}
+
+.stage-pull {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  font-size: var(--small);
+}
+
+.stage-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  align-items: baseline;
+}
+
+.stage-title h2 {
+  font-size: clamp(1.65rem, 5vw, 2.3rem);
+}
+
+.stage-title p,
+.stage-detail dt,
+.stage-transcript dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 7px;
+}
+
+.stage-title [lang='ne'],
+.stage-detail [lang='ne'],
+.stage-transcript [lang='ne'] {
+  color: var(--brick);
+}
+
+.stage [lang='ne-Latn'] {
+  font: italic 1rem/1.35 var(--display);
+  color: var(--muted);
+}
+
+.stage-chips,
+.stage-main,
+.stage-camera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.stage-group summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  color: var(--ink);
+  font-size: var(--small);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.stage-group summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid var(--brass);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.stage-group[open] summary::before {
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+.stage-group summary span {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.stage-group .stage-chips {
+  padding-bottom: 10px;
+}
+
+.stage-group + .stage-group {
+  border-top: 1px solid var(--border);
+}
+
+.stage .btn.tiny {
+  transition: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 7px 10px;
+}
+
+.stage .btn.quiet {
+  border-color: var(--muted);
+}
+
+.stage button:disabled,
+.stage input:disabled {
+  cursor: default;
+}
+
+.stage button:disabled {
+  color: var(--muted);
+  background: var(--paper-2);
+  border-color: var(--border);
+}
+
+.stage-detail,
+.stage-transcript {
+  font-size: var(--small);
+  line-height: 1.45;
+}
+
+.stage-detail {
+  border-inline-start: 2px solid var(--brass);
+  padding-inline-start: 10px;
+  min-height: calc(3 * 1.45em);
+}
+
+.stage-about {
+  border-top: 1px solid var(--border);
+}
+
+.stage-about summary {
+  min-height: 44px;
+  padding-block: 10px;
+  color: var(--ink);
+  font-size: var(--small);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.stage-about summary::marker {
+  color: var(--brass);
+}
+
+.stage-notes,
+.stage-transcript,
+.stage-transcript section,
+.stage-transcript dl {
+  display: grid;
+  gap: 12px;
+}
+
+.closeup {
+  display: none;
+}
+
+html:not(.js) .stage-transcript dl > div:has(.closeup),
+html[data-flat] .stage-transcript dl > div:has(.closeup) {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 2px 14px;
+}
+
+html:not(.js) .closeup,
+html[data-flat] .closeup {
+  display: block;
+  grid-row: 1 / 3;
+}
+
+.closeup img {
+  display: block;
+  width: 104px;
+  height: 104px;
+  border-radius: 2px;
+}
+
+.stage-notes .lead {
+  font-size: 1.03rem;
+}
+
+.stage-facts {
+  font-size: var(--small);
+  line-height: 1.5;
+}
+
+.stage-facts dt,
+.stage-pull label {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.stage-facts dd + dt {
+  margin-top: 9px;
+}
+
+.stage-tools {
+  display: grid;
+  font-size: var(--small);
+}
+
+.stage-pull input[type='range'] {
+  height: 44px;
+}
+
+.stage-pull input[type='range']::-webkit-slider-runnable-track {
+  background: var(--muted);
+}
+
+.stage-pull input[type='range']::-moz-range-track {
+  background: var(--muted);
+}
+
+.stage[data-ready] .stage-transcript,
+.stage:not([data-ready]) :is(.stage-parts, .stage-detail, .stage-foot, .stage-tools) {
+  display: none;
+}
+
+/* On a short phone the panel needs more of the height, so that the buttons of the parts stay in view. */
+@media (max-width: 639.98px) and (max-height: 720px), (max-width: 899.98px) and (min-height: 520.02px) and (max-height: 720px) {
+  .stage {
+    grid-template-rows: minmax(0, 40fr) minmax(0, 60fr);
+  }
+
+  .stage-foot {
+    padding-block: 0 max(8px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 639.98px) and (max-height: 600px) {
+  .stage {
+    grid-template-rows: minmax(0, 32fr) minmax(0, 68fr);
+  }
+}
+
+@media (max-width: 899.98px), (max-height: 520px) {
+  .stage-scroll::after {
+    height: 30px;
+  }
+}
+
+/* On a phone each group is one row that moves sideways. */
+@media (max-width: 899.98px), (max-height: 520px) {
+  html.js .stage-chips {
+    flex-wrap: nowrap;
+    margin-inline: -14px;
+    padding-inline: 14px 40px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent);
+  }
+
+  html.js .stage-chips[data-scrolled] {
+    mask-image: linear-gradient(to right, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+  }
+
+  html.js .stage-chips .btn {
+    flex: none;
+  }
+}
+
+/* A phone on its side has the dress and the panel next to each other, like a desktop. */
+@media (min-width: 900px), (min-width: 640px) and (max-height: 520px) {
+  .stage {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 402px);
+    padding-inline: 0 var(--gutter);
+    column-gap: var(--s-4);
+  }
+
+  .stage[data-dress='gunyu-cholo'] {
+    grid-template-columns: minmax(0, 402px) minmax(0, 1fr);
+    padding-inline: var(--gutter) 0;
+  }
+
+  .stage[data-dress='gunyu-cholo'] .stage-view {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .stage[data-dress='gunyu-cholo'] .plate {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .stage .plate {
+    align-self: start;
+    margin-top: 16px;
+    max-height: calc(100% - 32px);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+  }
+
+  .stage-head,
+  .stage-scroll,
+  .stage-foot {
+    padding-inline: 22px;
+  }
+
+  .stage-head {
+    gap: 12px;
+    padding-block: 16px 14px;
+  }
+
+  .stage-foot {
+    padding-block: 8px 16px;
+  }
+
+  .stage-title {
+    display: grid;
+    gap: 4px;
+  }
+
+  .stage-title h2 {
+    font-size: var(--h2);
+  }
+
+  .stage-title [lang='ne'] {
+    font-size: 1.16rem;
+  }
+}
+
+@media (min-width: 640px) and (max-height: 520px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46vw);
+  }
+
+  .stage[data-dress='gunyu-cholo'] {
+    grid-template-columns: minmax(0, 46vw) minmax(0, 1fr);
+  }
+
+  .stage .plate {
+    margin-top: 6px;
+    max-height: calc(100% - 12px);
+  }
+
+  .stage-head,
+  .stage-scroll,
+  .stage-foot {
+    padding-inline: 14px;
+  }
+
+  .stage-head {
+    gap: 2px;
+    padding-block: 4px 6px;
+  }
+
+  .stage-title {
+    display: flex;
+  }
+
+  .stage-title h2 {
+    font-size: 1.5rem;
+  }
+
+  .stage-foot {
+    padding-block: 0 6px;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 800px) {
+  .stage-head .plate-label {
+    display: grid;
+  }
+}
+
+/* While the dress is still points, and while the place changes, the panel is only a name plate.
+   The rest stays in the page for the keyboard and for screen readers, and opens when it gets the focus. */
+.stage[data-ready]:not([data-open]) .plate:not(:has(:focus-visible)) {
+  grid-template-rows: auto auto 0 0;
+  align-self: start;
+}
+
+.stage[data-ready]:not([data-open]) .plate:not(:has(:focus-visible)) :is(.stage-scroll, .stage-foot, .stage-detail) {
+  height: 0;
+  min-height: 0;
+  padding-block: 0;
+  border-block: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.stage[data-ready]:not([data-open]) .plate:not(:has(:focus-visible)) .stage-head {
+  padding-bottom: 4px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not([data-still]) .stage[data-open] :is(.stage-detail, .stage-scroll, .stage-foot) {
+    animation: stage-plate-open 520ms var(--ease) both;
+  }
+}
+
+@keyframes stage-plate-open {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+html:not(.js) .stage {
+  position: relative;
+  display: block;
+  height: auto;
+  padding: var(--s-5) var(--gutter);
+}
+
+html:not(.js) .stage-view {
+  display: none;
+}
+
+html:not(.js) .stage .plate {
+  display: block;
+  max-width: var(--prose);
+  max-height: none;
+  margin-inline: auto;
+}
+
+/* The figure of the poster stays in view next to the text. */
+@media (min-width: 900px) {
+  html:not(.js) .stage .plate {
+    width: 44%;
+    margin-inline: auto 0;
+  }
+
+  html:not(.js) .stage[data-dress='gunyu-cholo'] .plate {
+    margin-inline: 0 auto;
+  }
+}
+
+/* Leave room for the path rule at the right edge. */
+@media (min-width: 1100px) {
+  html:is(.js, :not(.js)) .stage:not([data-dress='gunyu-cholo']) { padding-inline-end: calc(var(--gutter) + 26px); }
+}

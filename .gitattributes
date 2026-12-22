@@ -2,3 +2,9 @@
 *.safetensors binary
 *.png binary
 *.jpg binary
+*.webp binary
+*.avif binary
+*.woff2 binary
+*.pdf binary
+*.glb binary
+*.bin binary

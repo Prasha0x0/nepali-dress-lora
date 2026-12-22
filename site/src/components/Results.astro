@@ -26,7 +26,7 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
   <div class="wrap reading-column">
     <header class="reading-intro">
       <h2 id="results-title">Results</h2>
-      <p class="lead">One AI model rated each image three times and did not see the prompt or the name of the image model. Its scores say which dress parts it saw. A reader who knows the clothes can still find errors.</p>
+      <p class="lead">One AI model rated each image three times and did not see the prompt or the name of the image model. It gave a score for the dress and marked the dress parts that it saw. A reader who knows the clothes can still find errors.</p>
     </header>
 
     <figure class="score-figure">
@@ -109,7 +109,7 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
 
     <aside class="reader-note" aria-labelledby="reader-title">
       <h3 id="reader-title">What a Nepali reader saw</h3>
-      <p>The reader said the Haku Patasi images were right. The Gunyu Cholo and Chaubandi Cholo images were wrong. In each, the model drew a plain printed blouse and a wrap. The same AI model gave each of those images {v2.selectedImages.gunyu.toFixed(1)} of 5 across its three ratings.</p>
+      <p>The reader said the Haku Patasi images were right. The Gunyu Cholo and Chaubandi Cholo images were wrong. They show a plain printed blouse and a wrap. In the comparison of v1 and v2, the AI model gave the v2 image of each of these two dresses a mean score of {v2.selectedImages.gunyu.toFixed(1)} of 5. Trust the reader.</p>
       <p>A new training round for {nextRound.dresses.join(' and ')} is in progress. It uses photos that show the garment parts and ornaments. This round has no evaluation results yet.</p>
     </aside>
   </div>

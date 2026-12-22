@@ -5,12 +5,18 @@ interface StageBinding {
   ready(): void;
   live(value: boolean): void;
   tour(q: number): void;
+  open(q: number): void;
+  leave(): void;
   position(spots: readonly HotspotView[]): void;
   measure(): void;
 }
 
-/** The part of the stage scroll where the tour of details starts. */
-const TOUR_FROM = 0.46;
+/** The panel opens when the dress is complete, and folds to its name before the woven band comes. */
+const OPEN_FROM: Record<DressId, number> = { 'haku-patasi': 0.05, 'gunyu-cholo': 0.42, bakkhu: 0.42 };
+const OPEN_TO = 0.965;
+/** After this part of the scroll with the whole figure, the tour of details starts. It ends with the whole figure. */
+const WHOLE = 0.12;
+const TOUR_TO = 0.9;
 
 function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding {
   function element<T extends HTMLElement>(selector: string): T {
@@ -46,6 +52,7 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
 
   let ready = false;
   let live = false;
+  let opened = false;
   let selected: string | null = null;
   let isolated = false;
   let rect = view.getBoundingClientRect();
@@ -62,7 +69,8 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   let stop = -1;
   function tour(q: number): void {
     if (!guided || !live || !stops.length) return;
-    const next = q < TOUR_FROM || q > 0.97 ? -1 : Math.min(stops.length - 1, Math.floor(((q - TOUR_FROM) / (0.97 - TOUR_FROM)) * stops.length));
+    const from = OPEN_FROM[id] + WHOLE;
+    const next = q < from || q > TOUR_TO ? -1 : Math.min(stops.length - 1, Math.floor(((q - from) / (TOUR_TO - from)) * stops.length));
     if (next === stop) return;
     stop = next;
     select(next < 0 ? null : stops[next] ?? null);
@@ -108,6 +116,8 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
     if (!ready || !button || button.disabled) return;
     stopInertia();
     if (button.dataset.part) {
+      // The keyboard can reach a part before the points are cloth. Then the dress is complete at once.
+      if (!live) world.form(id, 1);
       select(button.dataset.part);
       return;
     }
@@ -274,6 +284,19 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
 
   return {
     tour,
+    open(q) {
+      const next = ready && q < OPEN_TO && (world.still || q >= OPEN_FROM[id]);
+      if (opened === next) return;
+      opened = next;
+      root.toggleAttribute('data-open', opened);
+      if (opened) return;
+      // The place changes with the whole figure in view.
+      stop = -1;
+      if (selected) select(null);
+    },
+    leave() {
+      if (ready) world.form(id, null);
+    },
     measure() {
       rect = view.getBoundingClientRect();
     },
@@ -345,10 +368,11 @@ export function connectStages(world: World): {
       stages.get(dress)?.ready();
     },
     frame(dress, spots, _form, live, q) {
-      if (previous && previous !== dress) stages.get(previous)?.live(false);
+      if (previous && previous !== dress) { stages.get(previous)?.live(false); stages.get(previous)?.leave(); }
       previous = dress;
       const stage = stages.get(dress);
       stage?.live(live);
+      stage?.open(q);
       if (live) { stage?.position(spots); stage?.tour(q); }
     },
   };

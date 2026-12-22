@@ -35,7 +35,7 @@ export const dresses = {
       confusedWith: 'Gunyu Cholo has a separate wrap skirt. Here the pleats belong to the sari.',
     },
     pattern: 'haku',
-    tour: ['patasi_pleats', 'ga', 'tayo'],
+    tour: ['patasi', 'ga', 'tayo'],
   },
   'gunyu-cholo': {
     en: 'Gunyu Cholo',
@@ -48,7 +48,7 @@ export const dresses = {
     facts: {
       wornBy: 'Women in hill communities wear this set. Girls also receive it at a coming-of-age ceremony.',
       marks: 'Look for a fitted blouse with ties, a wrap skirt, a wound sash and strands of beads. The sash is often bright yellow.',
-      confusedWith: 'Haku Patasi has a black sari with a red border. The gunyu is a skirt.',
+      confusedWith: 'Haku Patasi has a black sari with a red border. Most photos show the gunyu as a skirt. Some sources call it a sari.',
     },
     pattern: 'gunyu',
     tour: ['cholo', 'patuka', 'tilhari'],

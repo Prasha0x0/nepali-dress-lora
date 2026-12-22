@@ -36,7 +36,8 @@ const stops = [
         <Poster place="courtyard" eager />
         <div class="opening-text" data-opening-text>
           <h1 id="site-title">Nepali dress, drawn from noise</h1>
-          <p>Walk a mountain path with three dresses of Nepal in 3D. Then see the images that a diffusion model made, step by step.</p>
+          <p>Walk a mountain path with three dresses of Nepal in 3D. Then see, step by step, how an image model draws one.</p>
+          <p class="opening-note">The 3D dresses are separate models, made in Blender. The image model did not make them.</p>
           <div class="opening-links">
             <a class="btn" href="#haku-patasi">Walk the path</a>
             <a class="btn quiet on-dark" href="/paper/">Read the paper</a>
@@ -46,7 +47,7 @@ const stops = [
           <label for="former-range">Replay the 3D illustration</label>
           <input id="former-range" type="range" min="0" max="100" value="0" aria-describedby="former-note" />
           <button class="btn quiet on-dark tiny" type="button" id="former-replay">Play</button>
-          <p id="former-note">Real reverse diffusion of points, computed for a separate 3D model. The image model did not make this dress.</p>
+          <p id="former-note">This is a real reverse diffusion of the points of a finished 3D model. The image model did not make this dress.</p>
         </div>
       </div>
     </section>

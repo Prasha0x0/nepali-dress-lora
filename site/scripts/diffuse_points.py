@@ -6,7 +6,7 @@ noisy sample. We draw random normal noise and follow the probability-flow ODE (D
 No sample knows its target. Eight states are saved for the site.
 
 in:  <id>-points.bin (12 bytes for each point, see models.json)   out: <id>-path.bin
-use: python diffuse_points.py <models dir> <out dir> [samples]
+use: python diffuse_points.py <models dir> <out dir> [samples] [data cap] [ids, with commas]
 """
 import json, struct, sys, time
 from pathlib import Path
@@ -16,8 +16,10 @@ STATES, STEPS, COLOUR = 8, 60, 0.55
 src, dst = Path(sys.argv[1]), Path(sys.argv[2])
 M = int(sys.argv[3]) if len(sys.argv) > 3 else 26000
 N = int(sys.argv[4]) if len(sys.argv) > 4 else 48000
-torch.manual_seed(20261222)
+ONLY = sys.argv[5].split(",") if len(sys.argv) > 5 else None
 for m in json.load(open(src / "models.json", encoding="utf-8"))["models"]:
+    if ONLY and m["id"] not in ONLY: continue
+    torch.manual_seed(20261222)
     t0 = time.time()
     raw = np.frombuffer((src / m["points"]).read_bytes(), dtype=np.dtype([("p", "<u2", 3), ("c", "u1", 3), ("i", "u1"), ("n", "i1", 2)]))[:N]
     lo, hi = np.array(m["pointsBounds"]["min"], np.float32), np.array(m["pointsBounds"]["max"], np.float32)

@@ -123,6 +123,7 @@
 .print-label .print-subject { font: 450 1.45rem/1.2 var(--display); color: var(--ink); }
 .print-label p + p { margin-top: var(--s-1); }
 .print-score { color: var(--pine); font-weight: 650; }
+.print-label .print-made { color: var(--ink); font-weight: 550; }
 .print-pair { margin-top: var(--s-8); }
 .print-dialog {
   width: min(38rem, calc(100vw - 1.5rem));
@@ -207,7 +208,7 @@
   .score-table, .score-table tbody { display: block; }
   .score-table tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding-block: 12px; border-bottom: 1px solid var(--border); }
   .score-table tbody :is(th, td) { display: block; width: auto; border: 0; padding: 0; }
-  .score-table tbody th { font-weight: 600; color: var(--ink); }
+  .score-table tbody th:first-child { width: auto; font-weight: 600; color: var(--ink); }
   .score-table .score-pair { font-size: 1rem; text-align: end; }
   .score-table .score-plot { grid-column: 1 / -1; }
   .score-plot svg { max-height: none; }

@@ -14,7 +14,7 @@ const thumbnail = async (image: ImageMetadata) => (
 
 const plates = await Promise.all(runs.map(async (run, index) => {
   const saved = [
-    { step: 0, held: run.start, expected: null, signal_left: 0 },
+    { step: 0, t: undefined, held: run.start, expected: null, signal_left: 0 },
     ...run.steps,
   ];
   const frames = await Promise.all(saved.map(async (item) => {
@@ -45,8 +45,8 @@ const groups = languages.map(lang => ({
       <p class="lead">
         The model starts with random numbers drawn from a seed.
         At each step, it uses the prompt to estimate the noise and removes part of it.
-        It builds the image without copying pieces from a source photo.
-        With the same settings, the same seed, prompt and model give the same image.
+        The timestep t tells the model how much noise to expect. It starts near 1000 and goes down.
+        These pictures are saved steps of real runs.
       </p>
     </header>
 
@@ -134,12 +134,12 @@ const groups = languages.map(lang => ({
                     {frames.map(frame => (
                       <li data-frame data-held={frame.held.src} data-expected={frame.expected?.src}
                         data-held-thumb={frame.heldThumb} data-expected-thumb={frame.expectedThumb}
-                        data-sentence={frame.sentence}>
+                        data-time={frame.t} data-sentence={frame.sentence}>
                         <div class="noise-cell">
                           <img src={frame.heldThumb} width="120" height="180" loading="lazy"
                             decoding="async" alt={frame.step === 0 ? 'Starting noise' :
                               `${run.dress}, current image after step ${frame.step}`} />
-                          <span class="noise-number" aria-hidden="true">{String(frame.step).padStart(2, '0')}</span>
+                          <span class="noise-number" aria-hidden="true">{String(frame.step).padStart(2, '0')}<small>{frame.t === undefined ? 'start' : `t ${frame.t}`}</small></span>
                           <button type="button" class="noise-frame-button js-only"
                             aria-label={frame.step === 0 ? 'Show starting noise' : `Show step ${frame.step}`}
                             aria-pressed={frame.step === 0}></button>

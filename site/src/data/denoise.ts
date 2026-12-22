@@ -110,6 +110,6 @@ const seen = notes as Record<string, readonly string[]>;
 export function stepSentence(run: DenoiseRun, step: number): string {
   const said = seen[run.id]?.[step];
   const signal = run.steps[step - 1]?.signal_left;
-  const share = signal === undefined ? '' : ` The signal is now ${percent.format(signal)} of the state.`;
+  const share = signal === undefined ? '' : ` By the noise schedule, the signal is now ${percent.format(signal)} of the state.`;
   return `${said ?? (step === 0 ? 'Only noise. The seed decides this pattern.' : `Step ${step} of ${run.steps.length}.`)}${share}`;
 }

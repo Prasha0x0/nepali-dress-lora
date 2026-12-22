@@ -141,8 +141,19 @@
   overflow: auto;
   overscroll-behavior: auto;
   scrollbar-width: thin;
-  padding-block: 2px 12px;
+  padding-block: 2px 0;
   border-top: 1px solid var(--border);
+}
+
+/* A soft edge over the last visible line shows that more text follows. At the end it is only empty space. */
+.stage-scroll::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 34px;
+  background: linear-gradient(to bottom, transparent, var(--card) 88%);
+  pointer-events: none;
 }
 
 .stage-scroll:focus-visible {
@@ -364,7 +375,8 @@
   }
 
   .stage .plate {
-    align-self: center;
+    align-self: start;
+    margin-top: 16px;
     max-height: calc(100% - 32px);
     border: 1px solid var(--rule);
     border-radius: 3px;
@@ -405,15 +417,34 @@
   }
 }
 
+/* While the dress is still points, and while the place changes, the panel is only a name plate.
+   The rest stays in the page for the keyboard and for screen readers, and opens when it gets the focus. */
+.stage[data-ready]:not([data-open]) .plate:not(:has(:focus-visible)) {
+  grid-template-rows: auto auto 0 0;
+  align-self: start;
+}
+
+.stage[data-ready]:not([data-open]) .plate:not(:has(:focus-visible)) :is(.stage-scroll, .stage-foot, .stage-detail) {
+  height: 0;
+  min-height: 0;
+  padding-block: 0;
+  border-block: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.stage[data-ready]:not([data-open]) .plate:not(:has(:focus-visible)) .stage-head {
+  padding-bottom: 4px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  html.js:not([data-still]) .stage[data-live] .plate {
-    animation: stage-plate-open 420ms var(--ease) both;
+  html.js:not([data-still]) .stage[data-open] :is(.stage-detail, .stage-scroll, .stage-foot) {
+    animation: stage-plate-open 520ms var(--ease) both;
   }
 }
 
 @keyframes stage-plate-open {
-  from { transform: translateY(6px); }
-  to { transform: translateY(0); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 
 html:not(.js) .stage {

@@ -77,7 +77,8 @@ function makeViewer(plate: HTMLElement) {
     main.alt = step === 0 ? `Decoded starting noise for ${subject}`
       : `${subject}, ${view === 'held' ? 'current image' : 'estimated finished image'} at step ${step}`;
     caption.textContent = frame.sentence;
-    counter.textContent = `${step} / ${total}`;
+    const time = frame.element.dataset.time;
+    counter.textContent = `${step} / ${total}${time ? `, timestep ${time}` : ''}`;
     range.value = String(step);
     range.setAttribute('aria-valuetext', step === 0 ? 'Starting noise' : `Step ${step} of ${total}`);
 

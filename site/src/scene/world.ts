@@ -1,5 +1,5 @@
 // The director. One fixed canvas behind the page. The scroll position decides the place, the light, the camera,
-// how far the reverse diffusion of the points is, and the woven cloth between two places.
+// how far the reverse diffusion of the points is, and the woven band between two places.
 import {
   AmbientLight, BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry, SRGBColorSpace, TextureLoader,
@@ -18,7 +18,7 @@ import { createPlinth } from './props/plinth';
 import { createTerrace } from './props/terrace';
 import { createNewarWindow } from './props/window';
 import type { DressId, LightRig, PlaceId, Tier } from './types';
-import { WeaveTransition } from './weave';
+import { WEAVE_HALF, WeaveTransition } from './weave';
 
 const FOV = 28;
 const TAN = Math.tan((FOV * Math.PI) / 360);
@@ -67,6 +67,7 @@ export class World {
   private readonly acts = new Map<ActId, ActState>();
   private readonly stageRect = new Map<DressId, { cx: number; cy: number; h: number }>();
   private readonly shadowCatcher: Mesh;
+  private readonly contact: Mesh;
   private readonly pointer = new Vector2();
   private readonly pointerTo = new Vector2();
   private readonly gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -123,6 +124,28 @@ export class World {
     this.shadowCatcher.position.y = 0.004;
     this.shadowCatcher.receiveShadow = true;
     this.scene.add(this.shadowCatcher);
+    // The ground around the stone seat. It has the colour of the painted ground and fades into the painting.
+    this.contact = new Mesh(new PlaneGeometry(11, 11), new ShaderMaterial({
+      transparent: true, depthWrite: false, toneMapped: false,
+      uniforms: { uA: { value: new Color() }, uB: { value: new Color() }, uS: { value: new Color() } },
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `varying vec2 vP; uniform vec3 uA, uB, uS;
+        float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+        float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+        void main() {
+          float d = length(vP);
+          float broad = n(vP * 1.3) * 0.6 + n(vP * 3.1) * 0.4, fine = n(vP * vec2(38.0, 13.0)) * 0.6 + n(vP * 61.0) * 0.4;
+          vec3 c = mix(uA, uB, smoothstep(0.25, 0.75, broad * 0.75 + fine * 0.25));
+          c *= 0.93 + 0.14 * fine;
+          c = mix(c, uS, 0.62 * (1.0 - smoothstep(0.9, 1.75, d + 0.12 * broad)));
+          float a = 1.0 - smoothstep(1.7, 4.6, d + (broad - 0.5) * 1.5);
+          if (a < 0.004) discard;
+          gl_FragColor = vec4(c, a);
+        }`,
+    }));
+    this.contact.rotation.x = -Math.PI / 2;
+    this.contact.renderOrder = -1;
+    this.scene.add(this.contact);
 
     for (const id of DRESSES) this.slots.set(id, { view: newView(), override: null, replay: -1 });
     for (const id of ACTS) {
@@ -396,16 +419,17 @@ export class World {
 
     // Which place, and how far into the change.
     const weave1 = A('walk1').enter, mist1 = A('gunyu').enter, weave2 = A('walk2').enter, mist2 = A('bakkhu').enter;
-    let from: PlaceId = 'courtyard', to: PlaceId | null = null, mix = 0, weave = 0, act: ActId = 'opening';
-    if (weave1 < 0.5) { act = A('haku').enter > 0.5 ? 'haku' : 'opening'; weave = weave1; }
-    else if (weave2 < 0.5) {
-      from = 'trail'; act = mist1 > 0.5 ? 'gunyu' : 'walk1'; weave = mist1 > 0 ? weave2 : weave1;
+    // The woven band goes up with the page. The old place stays above it, and the next place (after) shows below it.
+    let from: PlaceId = 'courtyard', to: PlaceId | null = null, mix = 0, weave = 0, after: PlaceId = 'trail', act: ActId = 'opening';
+    if (weave1 < 1) { act = A('haku').enter > 0.5 ? 'haku' : 'opening'; weave = weave1; }
+    else if (weave2 < 1) {
+      from = 'trail'; act = mist1 > 0.5 ? 'gunyu' : 'walk1'; weave = weave2; after = 'pass';
       if (mist1 > 0) { to = 'terraces'; mix = mist1; }
     } else {
-      from = 'pass'; act = mist2 > 0.5 ? 'bakkhu' : 'walk2'; weave = mist2 > 0 ? 0 : weave2;
+      from = 'pass'; act = mist2 > 0.5 ? 'bakkhu' : 'walk2';
       if (mist2 > 0) { to = 'highland'; mix = mist2; }
     }
-    if (still) { mix = mix > 0.5 ? 1 : 0; if (weave > 0 && weave < 1) weave = 0; }
+    if (still) mix = mix > 0.5 ? 1 : 0;
     if (mix >= 1 && to) { from = to; to = null; mix = 0; }
     const near: PlaceId = to && mix > 0.5 ? to : from;
     const pf = PLACES[from], pt = to ? PLACES[to] : pf;
@@ -460,7 +484,7 @@ export class World {
     const lead = Math.max(6.6, 2.2 / 0.8 / (2 * TAN * aspect)) + 1.15;
     // Each new place opens wide, then the camera comes near while the dress forms.
     const wide = still || (act !== 'gunyu' && act !== 'bakkhu' && !to) ? 0 : 1 - smooth(0.02, 0.4, A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q);
-    const dist = (base / v.zoom) * (1 + 0.9 * wide) + (1 - arrive) * lead;
+    const dist = (base / v.zoom) * (1 + 0.6 * wide) + (1 - arrive) * lead;
     const px = still ? 0 : this.pointer.x, py = still ? 0 : this.pointer.y;
     const walkPush = act === 'walk1' ? A('walk1').q : act === 'walk2' ? A('walk2').q : 0;
     const fy = v.focus.y + (1 - arrive) * 0.35;
@@ -489,6 +513,14 @@ export class World {
       if (this.window.group.visible) this.window.update(this.time);
     }
 
+    const cm = (this.contact.material as ShaderMaterial).uniforms;
+    const snowy = near === 'highland';
+    this.contact.visible = snowy || near === 'terraces';
+    this.contact.position.y = -0.112;
+    (cm.uA!.value as Color).set(snowy ? '#b9cdf0' : '#7f9a45').convertLinearToSRGB();
+    (cm.uB!.value as Color).set(snowy ? '#8fabe0' : '#a99a5c').convertLinearToSRGB();
+    (cm.uS!.value as Color).set(snowy ? '#2c4583' : '#33401d').convertLinearToSRGB();
+
     // Dress and points.
     this.sway += ((this.hold ? 0 : 1) - this.sway) * damp(dt, 3);
     let busy = false;
@@ -515,7 +547,8 @@ export class World {
     if (sm instanceof ShaderMaterial) sm.uniforms.uA!.value = smooth(0.6, 1, form);
     else (sm as ShadowMaterial).opacity = 0.36 * smooth(0.7, 1, form);
 
-    const snow = pf.snow + (pt.snow - pf.snow) * (to ? mix : 0), motes = pf.motes + (pt.motes - pf.motes) * (to ? mix : 0);
+    const start = act === 'walk1' || act === 'walk2' ? smooth(0, 0.2, walkPush) : 1;
+    const snow = start * (pf.snow + (pt.snow - pf.snow) * (to ? mix : 0)), motes = start * (pf.motes + (pt.motes - pf.motes) * (to ? mix : 0));
     this.flurry.set(this.time, px2, snow, motes, dist + 3);
 
     // The courtyard starts dark. The lamps come up as the dress forms.
@@ -525,11 +558,24 @@ export class World {
     r.clear();
     this.backdrop.render(r, this.time, [pf, plateA], to && plateB ? [pt, plateB] : null, mix, 0, this.veil, dim);
     r.render(this.scene, this.camera);
-    if (weave > 0.001 && weave < 0.999) {
-      const th = (weave1 < 1 ? PLACES.terraces : PLACES.highland).thread;
-      const first = (weave1 < 1 ? PLACES.courtyard : PLACES.terraces).thread;
-      const c = weave < 0.5 ? first : th;
-      this.weave.set(weave, c[0], c[1], c[2], aspect, this.time);
+    if (weave > 0) {
+      const edge = weave * (1 + 2 * WEAVE_HALF) - WEAVE_HALF;
+      const plateC = this.plates.get(after);
+      if (edge > 0 && plateC) {
+        // The next painting stands exactly as it does at the start of its own act.
+        const next: DressId = after === 'trail' ? 'gunyu-cholo' : 'bakkhu';
+        const at = this.stageRect.get(next), nv = this.slots.get(next)!.view;
+        this.backdrop.fit(this.w, this.h, at ? (at.cy - this.h / 2) * 0.85 : 0, plateC.aspect);
+        this.backdrop.camera.position.z = -(nv.zoom - 1) * 0.12;
+        r.setScissor(0, 0, this.w, Math.ceil(Math.min(1, edge) * this.h));
+        r.setScissorTest(true);
+        r.clearDepth();
+        this.backdrop.render(r, this.time, [PLACES[after], plateC], null, 0, 0, this.veil, 1);
+        r.setScissorTest(false);
+      }
+      // The warp is the cloth of the dress that we leave. The weft is the cloth of the dress that comes.
+      const left = after === 'trail' ? PLACES.courtyard : PLACES.terraces, comes = after === 'trail' ? PLACES.terraces : PLACES.highland;
+      this.weave.set(edge, left.thread[0], comes.thread[1], PLACES.terraces.thread[2], aspect, still ? 0 : this.time);
       r.clearDepth();
       r.render(this.overlay, this.camera);
     }
@@ -543,7 +589,7 @@ export class World {
         spots.push({ id: s.part.id, x: ((p.x + 1) / 2) * this.w, y: ((1 - p.y) / 2) * this.h, front });
       }
     }
-    this.on.frame?.(id, spots, form, onStage && form > 0.97, id === 'haku-patasi' ? (act === 'haku' ? A('haku').q : 0) : A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q);
+    this.on.frame?.(id, spots, form, onStage && form > 0.97 && weave === 0, id === 'haku-patasi' ? (act === 'haku' ? A('haku').q : 0) : A(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q);
     const moving = Math.abs(v.yawTo - v.yaw) + Math.abs(v.zoomTo - v.zoom) + v.focus.distanceTo(v.focusTo) > 0.002;
     return busy || moving;
   }

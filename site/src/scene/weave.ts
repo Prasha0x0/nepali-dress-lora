@@ -18,7 +18,8 @@ void main() {
 const fragmentShader = /* glsl */ `
 precision highp float;
 
-uniform float uProgress;
+uniform float uEdge;
+uniform float uHalf;
 uniform float uAspect;
 uniform float uTime;
 uniform vec3 uWarp;
@@ -105,10 +106,12 @@ Yarn yarnAt(float across, float along, float travel, float stage, float family) 
 }
 
 void main() {
-  float closure = 1.0 - abs(2.0 * uProgress - 1.0);
-  vec2 loom = vScreen * vec2(uAspect, 1.0) * 120.0;
-  Yarn warp = yarnAt(loom.x, loom.y, vScreen.y, smoothstep(0.0, 0.62, closure), 0.0);
-  Yarn weft = yarnAt(loom.y, loom.x, vScreen.x, smoothstep(0.34, 0.98, closure), 1.0);
+  // The cloth is a band. It is tight at the middle and has loose thread at both edges.
+  float closure = clamp(1.0 - abs(vScreen.y - uEdge) / uHalf, 0.0, 1.0);
+  if (closure <= 0.0) discard;
+  vec2 loom = vec2(vScreen.x * uAspect, vScreen.y - uEdge) * 120.0;
+  Yarn warp = yarnAt(loom.x, loom.y, 0.5, smoothstep(0.0, 0.5, closure), 0.0);
+  Yarn weft = yarnAt(loom.y, loom.x, 0.5, smoothstep(0.12, 0.62, closure), 1.0);
 
   vec3 warpDye = mix(uWarp, uAccent, warp.accent * 0.92);
   vec3 weftDye = mix(uWeft, uAccent, weft.accent * 0.86);
@@ -123,7 +126,7 @@ void main() {
   float weftLight = weft.light * (1.0 - 0.25 * warpOnTop * warp.alpha);
 
   // The deep fibre visible between yarns fills the last pinholes.
-  float interstice = (1.0 - covered) * smoothstep(0.80, 0.985, closure);
+  float interstice = (1.0 - covered) * smoothstep(0.42, 0.75, closure);
   float alpha = covered + interstice;
   vec3 pigment = warpDye * warpLight * warpArea + weftDye * weftLight * weftArea
                + mix(uWarp, uWeft, 0.5) * 0.30 * interstice;
@@ -131,9 +134,14 @@ void main() {
 }
 `;
 
+/** Half the height of the woven band, as a part of the screen height. */
+export const WEAVE_HALF = 0.1;
+
+/** The woven band between two places. It moves up with the scroll: the old place is above it, the new one below. */
 export class WeaveTransition {
   private readonly uniforms = {
-    uProgress: { value: 0 },
+    uEdge: { value: 0 },
+    uHalf: { value: WEAVE_HALF },
     uAspect: { value: 1 },
     uTime: { value: 0 },
     uWarp: { value: new Color() },
@@ -169,15 +177,15 @@ export class WeaveTransition {
     this.mesh.visible = false;
   }
 
-  set(progress: number, a: Color, b: Color, c: Color, aspect: number, time: number): void {
-    const p = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0;
-    this.uniforms.uProgress.value = p;
+  /** edge is the middle of the band: 0 is the bottom of the screen, 1 is the top. */
+  set(edge: number, a: Color, b: Color, c: Color, aspect: number, time: number): void {
+    this.uniforms.uEdge.value = edge;
     this.uniforms.uWarp.value.copy(a);
     this.uniforms.uWeft.value.copy(b);
     this.uniforms.uAccent.value.copy(c);
     this.uniforms.uAspect.value = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
     this.uniforms.uTime.value = Number.isFinite(time) ? time : 0;
-    this.mesh.visible = p > 0 && p < 1;
+    this.mesh.visible = edge > -WEAVE_HALF && edge < 1 + WEAVE_HALF;
   }
 
   dispose(): void {

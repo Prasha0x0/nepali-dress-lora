@@ -12,23 +12,23 @@
    "name_ne": "हाकु पटासी",
    "name_roman": "Haku Patasi",
    "community": "Newar women of the Kathmandu Valley",
-   "height": 1.661,
+   "height": 1.654,
    "bounds": {
     "min": [
-     -0.2468,
+     -0.28,
      0,
-     -0.1398
+     -0.1886
     ],
     "max": [
-     0.2472,
-     1.6612,
-     0.3355
+     0.2814,
+     1.6538,
+     0.1904
     ]
    },
    "orbit": {
     "target": [
      0,
-     0.831,
+     0.827,
      0
     ],
     "distance": 3.4,
@@ -41,22 +41,21 @@
    "pointsCount": 60000,
    "pointsBounds": {
     "min": [
-     -0.24617,
+     -0.27979,
      0,
-     -0.13904
+     -0.18839
     ],
     "max": [
-     0.24679,
-     1.66099,
-     0.33519
+     0.28039,
+     1.65378,
+     0.18971
     ]
    },
    "pointsParts": [
     "mannequin",
     "hair",
     "blouse",
-    "patasi_pleats",
-    "patasi_wrap",
+    "patasi",
     "jani",
     "ga",
     "coral_string",
@@ -76,20 +75,20 @@
    "files": {
     "desktop": {
      "file": "haku-patasi.glb",
-     "bytes": 3837620,
-     "triangles": 278467,
+     "bytes": 4445840,
+     "triangles": 396429,
      "validator": {
       "errors": 0,
-      "warnings": 17
+      "warnings": 15
      }
     },
     "lite": {
      "file": "haku-patasi-lite.glb",
-     "bytes": 753828,
-     "triangles": 79113,
+     "bytes": 957308,
+     "triangles": 110693,
      "validator": {
       "errors": 0,
-      "warnings": 9
+      "warnings": 7
      }
     },
     "points": {
@@ -108,9 +107,9 @@
      "roman": "",
      "sentence": "A plain sculpted figure that carries the dress.",
      "hotspot": [
-      -0.0012,
-      1.4525,
-      0.1082
+      0.0013,
+      1.4482,
+      0.1358
      ],
      "explode": [
       0,
@@ -123,14 +122,14 @@
      },
      "bounds": {
       "min": [
-       -0.2411,
-       0.0121,
-       -0.1165
+       -0.274,
+       0.0085,
+       -0.0881
       ],
       "max": [
-       0.242,
-       1.6574,
-       0.3355
+       0.2639,
+       1.6435,
+       0.174
       ]
      }
     },
@@ -143,9 +142,9 @@
      "roman": "",
      "sentence": "The hair is parted in the middle and tied in a round bun.",
      "hotspot": [
-      -0.0554,
-      1.6217,
-      0.0949
+      -0.0508,
+      1.6219,
+      0.1001
      ],
      "explode": [
       0,
@@ -158,14 +157,14 @@
      },
      "bounds": {
       "min": [
-       -0.0845,
-       1.4954,
-       -0.1144
+       -0.0901,
+       1.484,
+       -0.1099
       ],
       "max": [
-       0.0795,
-       1.6612,
-       0.1194
+       0.0846,
+       1.6538,
+       0.1406
       ]
      }
     },
@@ -178,9 +177,9 @@
      "roman": "misa lan",
      "sentence": "A fitted blouse of black Newar cotton with woven rows of white, red and orange dashes.",
      "hotspot": [
-      -0.188,
-      1.2001,
-      0.0215
+      -0.1865,
+      1.201,
+      0.0256
      ],
      "explode": [
       0,
@@ -193,33 +192,33 @@
      },
      "bounds": {
       "min": [
-       -0.2468,
-       0.911,
-       -0.0802
+       -0.28,
+       0.8357,
+       -0.0916
       ],
       "max": [
-       0.2472,
-       1.5228,
-       0.1515
+       0.2814,
+       1.5064,
+       0.1452
       ]
      }
     },
     {
-     "id": "patasi_pleats",
-     "node": "patasi_pleats",
+     "id": "patasi",
+     "node": "patasi",
      "kind": "garment",
-     "en": "Pleated skirt of the patasi",
+     "en": "Haku patasi",
      "ne": "हाकु पटासी",
      "roman": "haku patasi",
-     "sentence": "The black handwoven cloth falls in narrow pleats to the calf and ends in a crimson border.",
+     "sentence": "One long black handwoven cloth with a crimson border. It falls in pleats at the front, goes around the body, and its red edge climbs across the legs to the left hip.",
      "hotspot": [
-      -0.0523,
-      0.3553,
-      0.1711
+      -0.016,
+      0.52,
+      0.1736
      ],
      "explode": [
       0,
-      -0.34,
+      -0.3,
       0.02
      ],
      "view": {
@@ -228,49 +227,14 @@
      },
      "bounds": {
       "min": [
-       -0.1982,
-       0.2523,
-       -0.1398
+       -0.2095,
+       0.2569,
+       -0.1375
       ],
       "max": [
-       0.2018,
-       1.026,
-       0.1777
-      ]
-     }
-    },
-    {
-     "id": "patasi_wrap",
-     "node": "patasi_wrap",
-     "kind": "garment",
-     "en": "Upper turn of the patasi",
-     "ne": "हाकु पटासी",
-     "roman": "haku patasi",
-     "sentence": "The same cloth goes around the hips again, so that a second crimson border crosses the thighs.",
-     "hotspot": [
-      -0.0718,
-      0.6202,
-      0.1587
-     ],
-     "explode": [
-      0,
-      -0.12,
-      0.06
-     ],
-     "view": {
-      "azimuth": 0,
-      "distance": 1.3
-     },
-     "bounds": {
-      "min": [
-       -0.1969,
-       0.5628,
-       -0.1235
-      ],
-      "max": [
-       0.1962,
-       1.031,
-       0.2012
+       0.2007,
+       1.0382,
+       0.1904
       ]
      }
     },
@@ -283,9 +247,9 @@
      "roman": "jani",
      "sentence": "A long white cotton cloth is wound around the waist to hold the skirt and to support the back at work.",
      "hotspot": [
-      -0.048,
-      0.9879,
-      0.1694
+      -0.0471,
+      0.9917,
+      0.1491
      ],
      "explode": [
       0,
@@ -298,14 +262,14 @@
      },
      "bounds": {
       "min": [
-       -0.1818,
-       0.9443,
-       -0.0973
+       -0.157,
+       0.7968,
+       -0.0902
       ],
       "max": [
-       0.182,
-       1.1577,
-       0.1686
+       0.1602,
+       1.1205,
+       0.1593
       ]
      }
     },
@@ -318,9 +282,9 @@
      "roman": "ga",
      "sentence": "A white cotton shawl with red edges crosses the chest and goes over the left shoulder.",
      "hotspot": [
-      0.03,
-      1.2192,
-      0.1521
+      0.0292,
+      1.2165,
+      0.151
      ],
      "explode": [
       0.16,
@@ -333,14 +297,14 @@
      },
      "bounds": {
       "min": [
-       -0.1641,
-       0.7978,
-       -0.1384
+       -0.1439,
+       0.7106,
+       -0.1886
       ],
       "max": [
-       0.2178,
-       1.4202,
-       0.1687
+       0.1994,
+       1.4086,
+       0.1619
       ]
      }
     },
@@ -353,9 +317,9 @@
      "roman": "",
      "sentence": "Red barrel beads with small gold spacers carry the pendant.",
      "hotspot": [
-      -0.0043,
-      1.368,
-      0.0743
+      -0.0523,
+      1.2722,
+      0.1375
      ],
      "explode": [
       0,
@@ -368,14 +332,14 @@
      },
      "bounds": {
       "min": [
-       -0.066,
-       1.335,
-       -0.035
+       -0.0654,
+       1.1649,
+       -0.037
       ],
       "max": [
-       0.105,
-       1.4524,
-       0.0936
+       0.063,
+       1.4353,
+       0.1655
       ]
      }
     },
@@ -388,9 +352,9 @@
      "roman": "tayo",
      "sentence": "The large gold pendant of Newar women: a pointed spindle below a fan with coral beads.",
      "hotspot": [
-      0.0586,
-      1.281,
-      0.1217
+      -0.011,
+      1.1097,
+      0.1823
      ],
      "explode": [
       0,
@@ -403,14 +367,14 @@
      },
      "bounds": {
       "min": [
-       0.0052,
-       1.2561,
-       0.0914
+       -0.0545,
+       1.0823,
+       0.1633
       ],
       "max": [
-       0.0917,
-       1.3376,
-       0.1191
+       0.0333,
+       1.166,
+       0.1795
       ]
      }
     },
@@ -423,9 +387,9 @@
      "roman": "sikha",
      "sentence": "A flat gold chain lies close to the neck.",
      "hotspot": [
-      0.0129,
-      1.3689,
-      0.0818
+      -0.0125,
+      1.3644,
+      0.0957
      ],
      "explode": [
       0,
@@ -438,14 +402,14 @@
      },
      "bounds": {
       "min": [
-       -0.0599,
-       1.339,
-       -0.0288
+       -0.0621,
+       1.336,
+       -0.0438
       ],
       "max": [
-       0.0696,
-       1.4482,
-       0.1057
+       0.0625,
+       1.4164,
+       0.0927
       ]
      }
     },
@@ -458,9 +422,9 @@
      "roman": "",
      "sentence": "Gold drops hang from a pearl.",
      "hotspot": [
-      0.0797,
-      1.4685,
-      0.0678
+      0.0795,
+      1.47,
+      0.0672
      ],
      "explode": [
       0,
@@ -473,14 +437,14 @@
      },
      "bounds": {
       "min": [
-       -0.0891,
-       1.4629,
-       0.0373
+       -0.0893,
+       1.4488,
+       0.0401
       ],
       "max": [
-       0.0816,
-       1.5031,
-       0.0659
+       0.0814,
+       1.489,
+       0.0686
       ]
      }
     },
@@ -493,9 +457,9 @@
      "roman": "lunswan",
      "sentence": "A round gold flower with a red stone, worn at the side of the hair.",
      "hotspot": [
-      -0.0879,
-      1.602,
-      0.009
+      -0.0881,
+      1.5897,
+      0.0155
      ],
      "explode": [
       -0.22,
@@ -508,14 +472,14 @@
      },
      "bounds": {
       "min": [
-       -0.0872,
-       1.58,
-       -0.0322
+       -0.0877,
+       1.5679,
+       -0.0262
       ],
       "max": [
-       -0.0547,
-       1.6235,
-       0.0106
+       -0.0553,
+       1.6111,
+       0.017
       ]
      }
     },
@@ -528,9 +492,9 @@
      "roman": "",
      "sentence": "Red flowers beside the bun.",
      "hotspot": [
-      -0.048,
-      1.5866,
-      -0.0507
+      -0.0484,
+      1.5765,
+      -0.0462
      ],
      "explode": [
       -0.2,
@@ -543,14 +507,14 @@
      },
      "bounds": {
       "min": [
-       -0.0539,
-       1.5636,
-       -0.1126
+       -0.0543,
+       1.5535,
+       -0.1081
       ],
       "max": [
-       -0.026,
-       1.6032,
-       -0.0467
+       -0.0264,
+       1.5931,
+       -0.0422
       ]
      }
     },
@@ -563,9 +527,9 @@
      "roman": "tika",
      "sentence": "A round red mark on the forehead.",
      "hotspot": [
-      -0.012,
-      1.5707,
-      0.1496
+      -0.0123,
+      1.5533,
+      0.1536
      ],
      "explode": [
       0,
@@ -578,14 +542,14 @@
      },
      "bounds": {
       "min": [
-       -0.0175,
-       1.5653,
-       0.1431
+       -0.0178,
+       1.5477,
+       0.147
       ],
       "max": [
-       -0.0065,
-       1.5763,
-       0.1456
+       -0.0068,
+       1.5588,
+       0.1496
       ]
      }
     },
@@ -598,9 +562,9 @@
      "roman": "chura",
      "sentence": "Plain gold bangles on both wrists.",
      "hotspot": [
-      -0.1979,
-      0.9551,
-      0.1575
+      -0.1621,
+      1,
+      0.1513
      ],
      "explode": [
       0,
@@ -613,14 +577,14 @@
      },
      "bounds": {
       "min": [
-       -0.2018,
-       0.9184,
-       0.1118
+       -0.1808,
+       0.8344,
+       -0.0296
       ],
       "max": [
-       0.2157,
-       0.9972,
-       0.1684
+       0.2591,
+       1.0728,
+       0.1629
       ]
      }
     },
@@ -633,9 +597,9 @@
      "roman": "kalli",
      "sentence": "Heavy ribbed silver rings above the feet.",
      "hotspot": [
-      0.1011,
-      0.1178,
-      0.0201
+      0.0994,
+      0.1147,
+      0.0174
      ],
      "explode": [
       0,
@@ -648,14 +612,14 @@
      },
      "bounds": {
       "min": [
-       -0.145,
-       0.1031,
-       -0.1139
+       -0.1305,
+       0.1124,
+       -0.0911
       ],
       "max": [
-       0.1446,
-       0.1301,
-       0.0168
+       0.131,
+       0.1307,
+       0.0148
       ]
      }
     },
@@ -668,9 +632,9 @@
      "roman": "",
      "sentence": "Red cloth slippers with a gold edge.",
      "hotspot": [
-      0.1224,
-      0.0451,
-      0.1153
+      0.1175,
+      0.0418,
+      0.1432
      ],
      "explode": [
       0,
@@ -683,14 +647,14 @@
      },
      "bounds": {
       "min": [
-       -0.1688,
+       -0.1687,
        0,
-       -0.1193
+       -0.0917
       ],
       "max": [
-       0.1691,
-       0.0827,
-       0.1508
+       0.1687,
+       0.0761,
+       0.1652
       ]
      }
     }
@@ -702,23 +666,23 @@
    "name_ne": "गुन्यु चोलो",
    "name_roman": "Gunyu Cholo",
    "community": "Women of the hills",
-   "height": 1.666,
+   "height": 1.655,
    "bounds": {
     "min": [
-     -0.2424,
+     -0.2713,
      0,
-     -0.1372
+     -0.187
     ],
     "max": [
-     0.2482,
-     1.6657,
-     0.3326
+     0.2797,
+     1.6545,
+     0.1848
     ]
    },
    "orbit": {
     "target": [
      0,
-     0.833,
+     0.827,
      0
     ],
     "distance": 3.4,
@@ -731,14 +695,14 @@
    "pointsCount": 60000,
    "pointsBounds": {
     "min": [
-     -0.24145,
+     -0.27029,
      0,
-     -0.1362
+     -0.18654
     ],
     "max": [
-     0.24788,
-     1.66554,
-     0.33125
+     0.27823,
+     1.65402,
+     0.18412
     ]
    },
    "pointsParts": [
@@ -767,20 +731,20 @@
    "files": {
     "desktop": {
      "file": "gunyu-cholo.glb",
-     "bytes": 4024588,
-     "triangles": 314929,
+     "bytes": 4464016,
+     "triangles": 415275,
      "validator": {
       "errors": 0,
-      "warnings": 15
+      "warnings": 20
      }
     },
     "lite": {
      "file": "gunyu-cholo-lite.glb",
-     "bytes": 902832,
-     "triangles": 93274,
+     "bytes": 1134432,
+     "triangles": 118978,
      "validator": {
       "errors": 0,
-      "warnings": 5
+      "warnings": 7
      }
     },
     "points": {
@@ -799,9 +763,9 @@
      "roman": "",
      "sentence": "A plain sculpted figure that carries the dress.",
      "hotspot": [
-      0.0022,
-      1.4535,
-      0.1153
+      -0.0011,
+      1.4469,
+      0.1114
      ],
      "explode": [
       0,
@@ -814,14 +778,14 @@
      },
      "bounds": {
       "min": [
-       -0.2346,
-       0.012,
-       -0.1167
+       -0.2616,
+       0.0085,
+       -0.0881
       ],
       "max": [
-       0.2437,
-       1.6578,
-       0.3326
+       0.2639,
+       1.6442,
+       0.1655
       ]
      }
     },
@@ -834,9 +798,9 @@
      "roman": "",
      "sentence": "One long braid falls over the left shoulder.",
      "hotspot": [
-      -0.0527,
-      1.6203,
-      0.0806
+      -0.0524,
+      1.6199,
+      0.0842
      ],
      "explode": [
       0,
@@ -849,14 +813,14 @@
      },
      "bounds": {
       "min": [
-       -0.0793,
-       0.9215,
-       -0.0902
+       -0.0857,
+       0.7852,
+       -0.187
       ],
       "max": [
-       0.148,
-       1.6617,
-       0.1797
+       0.0894,
+       1.6545,
+       0.1367
       ]
      }
     },
@@ -869,9 +833,9 @@
      "roman": "chaubandi cholo",
      "sentence": "A red velvet blouse with a gold edge. The right front crosses over the left and closes with cloth ties.",
      "hotspot": [
-      -0.047,
-      1.2374,
-      0.1438
+      -0.0489,
+      1.2325,
+      0.1358
      ],
      "explode": [
       0,
@@ -884,14 +848,14 @@
      },
      "bounds": {
       "min": [
-       -0.2424,
-       0.9579,
-       -0.0926
+       -0.2713,
+       0.8713,
+       -0.0813
       ],
       "max": [
-       0.2482,
-       1.4383,
-       0.1605
+       0.2797,
+       1.5049,
+       0.1578
       ]
      }
     },
@@ -904,9 +868,9 @@
      "roman": "gunyu, phariya",
      "sentence": "A long wrapped skirt of bright red cotton with large blue, yellow and white flowers.",
      "hotspot": [
-      -0.0624,
-      0.5515,
-      0.157
+      -0.0578,
+      0.549,
+      0.1456
      ],
      "explode": [
       0,
@@ -919,14 +883,14 @@
      },
      "bounds": {
       "min": [
-       -0.1978,
-       0.1606,
-       -0.1372
+       -0.2417,
+       0.1541,
+       -0.1434
       ],
       "max": [
-       0.2028,
-       1.031,
-       0.1789
+       0.2522,
+       1.025,
+       0.1696
       ]
      }
     },
@@ -940,8 +904,8 @@
      "sentence": "A long yellow cloth wound many times around the waist. It holds the skirt and works as a pocket.",
      "hotspot": [
       0,
-      0.9955,
-      0.1594
+      1,
+      0.1571
      ],
      "explode": [
       0,
@@ -954,14 +918,14 @@
      },
      "bounds": {
       "min": [
-       -0.1733,
-       0.9266,
-       -0.095
+       -0.1528,
+       0.9397,
+       -0.0895
       ],
       "max": [
-       0.1734,
-       1.1254,
-       0.1586
+       0.1573,
+       1.1103,
+       0.1581
       ]
      }
     },
@@ -974,9 +938,9 @@
      "roman": "patuka",
      "sentence": "The end of the waist cloth hangs at the side.",
      "hotspot": [
-      0.089,
-      0.8676,
-      0.1466
+      0.1116,
+      0.8652,
+      0.1308
      ],
      "explode": [
       0.1,
@@ -989,14 +953,14 @@
      },
      "bounds": {
       "min": [
-       0.0786,
-       0.6909,
-       0.084
+       0.0797,
+       0.6493,
+       0.0473
       ],
       "max": [
-       0.1486,
-       1.0388,
-       0.1428
+       0.1696,
+       1.0903,
+       0.129
       ]
      }
     },
@@ -1009,9 +973,9 @@
      "roman": "pote",
      "sentence": "Many strings of small yellow glass beads.",
      "hotspot": [
-      0.0206,
-      1.2385,
-      0.1462
+      0.0077,
+      1.2591,
+      0.1295
      ],
      "explode": [
       0,
@@ -1024,14 +988,14 @@
      },
      "bounds": {
       "min": [
-       -0.1046,
-       1.2299,
-       -0.0648
+       -0.0667,
+       1.254,
+       -0.041
       ],
       "max": [
-       0.0968,
-       1.4485,
-       0.1427
+       0.0673,
+       1.4228,
+       0.1273
       ]
      }
     },
@@ -1044,9 +1008,9 @@
      "roman": "pote",
      "sentence": "Green glass beads that carry the tilhari.",
      "hotspot": [
-      -0.0282,
-      1.2371,
-      0.1496
+      -0.0252,
+      1.1845,
+      0.1531
      ],
      "explode": [
       0,
@@ -1059,14 +1023,14 @@
      },
      "bounds": {
       "min": [
-       -0.1182,
-       1.2339,
-       -0.0634
+       -0.0765,
+       1.1808,
+       -0.0355
       ],
       "max": [
-       0.1188,
-       1.4543,
-       0.1472
+       0.0661,
+       1.4327,
+       0.1688
       ]
      }
     },
@@ -1079,9 +1043,9 @@
      "roman": "tilhari",
      "sentence": "A ribbed gold cylinder on the green bead strings.",
      "hotspot": [
-      0.103,
-      1.256,
-      0.1564
+      -0.0098,
+      1.1541,
+      0.1886
      ],
      "explode": [
       0,
@@ -1094,14 +1058,14 @@
      },
      "bounds": {
       "min": [
-       0.0893,
-       1.2167,
-       0.1244
+       -0.0238,
+       1.116,
+       0.1581
       ],
       "max": [
-       0.1175,
-       1.2958,
-       0.1541
+       0.0025,
+       1.1941,
+       0.1848
       ]
      }
     },
@@ -1114,9 +1078,9 @@
      "roman": "naugedi",
      "sentence": "Nine ribbed gold beads on a red string.",
      "hotspot": [
-      0.0101,
-      1.3103,
-      0.1148
+      -0.001,
+      1.2996,
+      0.1189
      ],
      "explode": [
       0,
@@ -1129,14 +1093,14 @@
      },
      "bounds": {
       "min": [
-       -0.0627,
-       1.3076,
-       -0.0318
+       -0.0632,
+       1.2949,
+       -0.0366
       ],
       "max": [
-       0.0639,
-       1.4509,
-       0.1122
+       0.0636,
+       1.4298,
+       0.1163
       ]
      }
     },
@@ -1149,9 +1113,9 @@
      "roman": "kantha",
      "sentence": "Gold plates on a red band, close to the neck.",
      "hotspot": [
-      -0.0038,
-      1.3686,
-      0.0851
+      0.0051,
+      1.3462,
+      0.0753
      ],
      "explode": [
       0,
@@ -1164,14 +1128,14 @@
      },
      "bounds": {
       "min": [
-       -0.0624,
-       1.3334,
-       -0.0318
+       -0.0696,
+       1.3331,
+       -0.0427
       ],
       "max": [
-       0.0633,
-       1.4507,
-       0.0978
+       0.0703,
+       1.4182,
+       0.0774
       ]
      }
     },
@@ -1184,9 +1148,9 @@
      "roman": "sirbandi",
      "sentence": "A gold band over the forehead and along the parting, with a round pendant.",
      "hotspot": [
-      0.002,
-      1.5937,
-      0.1569
+      -0.0019,
+      1.5949,
+      0.1524
      ],
      "explode": [
       0,
@@ -1199,14 +1163,14 @@
      },
      "bounds": {
       "min": [
-       -0.0825,
-       1.5648,
-       0.0017
+       -0.082,
+       1.5519,
+       0.0069
       ],
       "max": [
-       0.0869,
-       1.6657,
-       0.1567
+       0.0874,
+       1.6521,
+       0.1622
       ]
      }
     },
@@ -1219,9 +1183,9 @@
      "roman": "madwari",
      "sentence": "Large round gold discs at the ears.",
      "hotspot": [
-      0.0852,
-      1.4557,
-      0.0522
+      0.0854,
+      1.4444,
+      0.0575
      ],
      "explode": [
       0,
@@ -1234,14 +1198,14 @@
      },
      "bounds": {
       "min": [
-       -0.1015,
-       1.4554,
-       0.0303
+       -0.1013,
+       1.4415,
+       0.0331
       ],
       "max": [
-       0.1087,
-       1.5077,
-       0.0759
+       0.1089,
+       1.4937,
+       0.0786
       ]
      }
     },
@@ -1254,9 +1218,9 @@
      "roman": "phuli",
      "sentence": "A small gold stud on the left side of the nose.",
      "hotspot": [
-      0.0204,
-      1.4963,
-      0.1535
+      0.02,
+      1.4792,
+      0.1555
      ],
      "explode": [
       0.03,
@@ -1269,14 +1233,14 @@
      },
      "bounds": {
       "min": [
-       0.0191,
-       1.4943,
-       0.1437
+       0.0188,
+       1.4772,
+       0.1458
       ],
       "max": [
-       0.0259,
-       1.5022,
-       0.1495
+       0.0255,
+       1.4852,
+       0.1515
       ]
      }
     },
@@ -1289,9 +1253,9 @@
      "roman": "tika",
      "sentence": "A round red mark on the forehead.",
      "hotspot": [
-      0.0118,
-      1.5729,
-      0.147
+      0.0121,
+      1.5557,
+      0.151
      ],
      "explode": [
       0,
@@ -1304,14 +1268,14 @@
      },
      "bounds": {
       "min": [
-       0.0063,
-       1.5674,
-       0.1404
+       0.0066,
+       1.5501,
+       0.1446
       ],
       "max": [
-       0.0173,
-       1.5785,
-       0.143
+       0.0176,
+       1.5612,
+       0.147
       ]
      }
     },
@@ -1325,8 +1289,8 @@
      "sentence": "Red flowers at the side of the head.",
      "hotspot": [
       0.0941,
-      1.6017,
-      0.0473
+      1.5886,
+      0.0534
      ],
      "explode": [
       0.22,
@@ -1339,14 +1303,14 @@
      },
      "bounds": {
       "min": [
-       0.0735,
-       1.5774,
-       -0.0194
+       0.0743,
+       1.5644,
+       -0.0134
       ],
       "max": [
-       0.0969,
-       1.6195,
-       0.0457
+       0.0974,
+       1.6065,
+       0.0518
       ]
      }
     },
@@ -1359,9 +1323,9 @@
      "roman": "chura",
      "sentence": "Red and gold bangles on both wrists.",
      "hotspot": [
-      -0.1677,
-      0.9596,
-      0.1753
+      -0.2169,
+      0.8818,
+      0.0554
      ],
      "explode": [
       0,
@@ -1374,14 +1338,14 @@
      },
      "bounds": {
       "min": [
-       -0.1972,
-       0.858,
-       0.0373
+       -0.2478,
+       0.8349,
+       -0.034
       ],
       "max": [
-       0.2338,
-       1.0946,
-       0.1925
+       0.2605,
+       0.882,
+       0.0606
       ]
      }
     },
@@ -1394,9 +1358,9 @@
      "roman": "",
      "sentence": "Red velvet slippers with a gold edge.",
      "hotspot": [
-      0.114,
-      0.0309,
-      0.1157
+      0.1175,
+      0.0418,
+      0.1432
      ],
      "explode": [
       0,
@@ -1409,14 +1373,14 @@
      },
      "bounds": {
       "min": [
-       -0.1661,
+       -0.1687,
        0,
-       -0.1194
+       -0.0917
       ],
       "max": [
-       0.1718,
-       0.0825,
-       0.1501
+       0.1687,
+       0.0761,
+       0.1652
       ]
      }
     }
@@ -1431,14 +1395,14 @@
    "height": 1.655,
    "bounds": {
     "min": [
-     -0.2517,
+     -0.2998,
      0,
-     -0.1151
+     -0.1142
     ],
     "max": [
-     0.2509,
-     1.6546,
-     0.3289
+     0.3026,
+     1.6545,
+     0.1944
     ]
    },
    "orbit": {
@@ -1457,14 +1421,14 @@
    "pointsCount": 60000,
    "pointsBounds": {
     "min": [
-     -0.25133,
+     -0.29888,
      0,
-     -0.11474
+     -0.11384
     ],
     "max": [
-     0.25068,
-     1.65424,
-     0.32822
+     0.30195,
+     1.65443,
+     0.19426
     ]
    },
    "pointsParts": [
@@ -1493,8 +1457,8 @@
    "files": {
     "desktop": {
      "file": "bakkhu.glb",
-     "bytes": 5773676,
-     "triangles": 299292,
+     "bytes": 6336140,
+     "triangles": 396780,
      "validator": {
       "errors": 0,
       "warnings": 16
@@ -1502,8 +1466,8 @@
     },
     "lite": {
      "file": "bakkhu-lite.glb",
-     "bytes": 1263620,
-     "triangles": 83564,
+     "bytes": 1464512,
+     "triangles": 112961,
      "validator": {
       "errors": 0,
       "warnings": 7
@@ -1526,8 +1490,8 @@
      "sentence": "A plain sculpted figure that carries the dress.",
      "hotspot": [
       0,
-      1.4488,
-      0.1332
+      1.4474,
+      0.1369
      ],
      "explode": [
       0,
@@ -1540,14 +1504,14 @@
      },
      "bounds": {
       "min": [
-       -0.2445,
-       0.0113,
-       -0.0888
+       -0.2815,
+       0.0085,
+       -0.0881
       ],
       "max": [
-       0.2442,
-       1.6507,
-       0.3289
+       0.281,
+       1.6442,
+       0.1661
       ]
      }
     },
@@ -1560,9 +1524,9 @@
      "roman": "",
      "sentence": "The hair is parted in the middle and tied in a bun.",
      "hotspot": [
-      -0.0526,
-      1.6215,
-      0.0786
+      -0.0524,
+      1.6217,
+      0.0897
      ],
      "explode": [
       0,
@@ -1575,14 +1539,14 @@
      },
      "bounds": {
       "min": [
-       -0.0819,
-       1.4887,
-       -0.1151
+       -0.0874,
+       1.4836,
+       -0.1126
       ],
       "max": [
-       0.0824,
-       1.6546,
-       0.1185
+       0.0875,
+       1.6545,
+       0.1372
       ]
      }
     },
@@ -1595,9 +1559,9 @@
      "roman": "honju",
      "sentence": "A cream silk blouse with long wide sleeves. Its collar lies over the edge of the robe.",
      "hotspot": [
-      -0.1939,
-      1.1542,
-      0.0197
+      -0.198,
+      1.1518,
+      0.0245
      ],
      "explode": [
       0,
@@ -1610,14 +1574,14 @@
      },
      "bounds": {
       "min": [
-       -0.2517,
-       0.8897,
-       -0.0931
+       -0.2959,
+       0.8219,
+       -0.0802
       ],
       "max": [
-       0.2509,
-       1.5155,
-       0.1452
+       0.2993,
+       1.5088,
+       0.1444
       ]
      }
     },
@@ -1630,9 +1594,9 @@
      "roman": "",
      "sentence": "The sleeve ends fold back and show the cloth of the robe.",
      "hotspot": [
-      -0.1951,
-      0.9508,
-      0.1142
+      -0.2555,
+      0.9053,
+      0.0376
      ],
      "explode": [
       0,
@@ -1645,14 +1609,14 @@
      },
      "bounds": {
       "min": [
-       -0.2189,
-       0.8868,
-       0.0112
+       -0.2998,
+       0.8176,
+       -0.0571
       ],
       "max": [
-       0.2151,
-       1.0394,
-       0.1465
+       0.3026,
+       0.9108,
+       0.0454
       ]
      }
     },
@@ -1665,9 +1629,9 @@
      "roman": "angi",
      "sentence": "The sleeveless robe crosses at the front, the left side over the right side.",
      "hotspot": [
-      0.0733,
-      1.2043,
-      0.1544
+      0.0736,
+      1.1987,
+      0.1572
      ],
      "explode": [
       0,
@@ -1680,14 +1644,14 @@
      },
      "bounds": {
       "min": [
-       -0.1582,
-       0.9743,
-       -0.088
+       -0.1651,
+       0.968,
+       -0.0873
       ],
       "max": [
-       0.1589,
-       1.4151,
-       0.154
+       0.1634,
+       1.3967,
+       0.1571
       ]
      }
     },
@@ -1700,9 +1664,9 @@
      "roman": "bakkhu",
      "sentence": "Royal blue silk brocade with woven gold medallions falls straight to the feet.",
      "hotspot": [
-      0.1283,
-      0.3025,
-      0.1326
+      0.1217,
+      0.2968,
+      0.1337
      ],
      "explode": [
       0,
@@ -1715,14 +1679,14 @@
      },
      "bounds": {
       "min": [
-       -0.1932,
-       0.0304,
-       -0.1113
+       -0.1972,
+       0.0247,
+       -0.1142
       ],
       "max": [
-       0.202,
-       1.0561,
-       0.1658
+       0.1958,
+       1.0502,
+       0.1612
       ]
      }
     },
@@ -1735,9 +1699,9 @@
      "roman": "",
      "sentence": "The cream collar of the blouse makes a clear band at the neck.",
      "hotspot": [
-      -0.0357,
-      1.2432,
-      0.1457
+      -0.0349,
+      1.2426,
+      0.1352
      ],
      "explode": [
       0,
@@ -1750,14 +1714,14 @@
      },
      "bounds": {
       "min": [
-       -0.1486,
-       1.0586,
-       -0.0738
+       -0.2335,
+       1.0646,
+       -0.0736
       ],
       "max": [
-       0.1466,
-       1.4198,
-       0.1565
+       0.1459,
+       1.41,
+       0.1528
       ]
      }
     },
@@ -1770,9 +1734,9 @@
      "roman": "",
      "sentence": "A tie of the same brocade holds the robe at the waist.",
      "hotspot": [
-      0.144,
-      1.0052,
-      0.0832
+      0.1341,
+      1.0074,
+      0.0814
      ],
      "explode": [
       0,
@@ -1785,14 +1749,14 @@
      },
      "bounds": {
       "min": [
-       -0.1538,
-       0.9913,
-       -0.0767
+       -0.159,
+       0.9145,
+       -0.0665
       ],
       "max": [
-       0.1506,
-       1.0707,
-       0.1664
+       0.141,
+       1.0861,
+       0.1578
       ]
      }
     },
@@ -1805,9 +1769,9 @@
      "roman": "pangden",
      "sentence": "The striped apron of a married woman, sewn from three narrow woven panels.",
      "hotspot": [
-      -0.0112,
-      0.6026,
-      0.1659
+      -0.0033,
+      0.6021,
+      0.179
      ],
      "explode": [
       0,
@@ -1820,14 +1784,14 @@
      },
      "bounds": {
       "min": [
-       -0.1851,
-       0.3358,
-       -0.0215
+       -0.1797,
+       0.3299,
+       -0.0003
       ],
       "max": [
-       0.1688,
-       1.0416,
-       0.1735
+       0.1766,
+       1.035,
+       0.1759
       ]
      }
     },
@@ -1840,9 +1804,9 @@
      "roman": "",
      "sentence": "Gold brocade triangles protect the upper corners of the apron.",
      "hotspot": [
-      0.0887,
-      1.0399,
-      0.0971
+      -0.1222,
+      1.0164,
+      0.1242
      ],
      "explode": [
       0,
@@ -1855,14 +1819,14 @@
      },
      "bounds": {
       "min": [
-       -0.167,
-       0.8985,
-       -0.0217
+       -0.1676,
+       0.893,
+       -0.0002
       ],
       "max": [
-       0.1664,
-       1.0428,
-       0.1133
+       0.165,
+       1.0363,
+       0.1239
       ]
      }
     },
@@ -1876,8 +1840,8 @@
      "sentence": "Three linked silver plates with coral close the apron.",
      "hotspot": [
       -0.0013,
-      1.033,
-      0.1802
+      1.027,
+      0.1721
      ],
      "explode": [
       0,
@@ -1891,13 +1855,13 @@
      "bounds": {
       "min": [
        -0.0581,
-       1.0156,
-       0.1693
+       1.0096,
+       0.1611
       ],
       "max": [
        0.0581,
-       1.0504,
-       0.1762
+       1.0444,
+       0.1681
       ]
      }
     },
@@ -1910,9 +1874,9 @@
      "roman": "",
      "sentence": "Silver chains hang from the belt.",
      "hotspot": [
-      0.0834,
-      0.9825,
-      0.1667
+      0.0871,
+      0.9765,
+      0.1712
      ],
      "explode": [
       0.05,
@@ -1925,14 +1889,14 @@
      },
      "bounds": {
       "min": [
-       0.067,
-       0.9387,
-       0.0959
+       0.0708,
+       0.9327,
+       0.1004
       ],
       "max": [
-       0.1562,
-       1.0196,
-       0.1707
+       0.16,
+       1.0136,
+       0.1752
       ]
      }
     },
@@ -1945,9 +1909,9 @@
      "roman": "muga",
      "sentence": "Coral, turquoise and patterned dzi beads, worn as wealth and as protection.",
      "hotspot": [
-      -0.0054,
-      1.2488,
-      0.1534
+      -0.0277,
+      1.1985,
+      0.167
      ],
      "explode": [
       0,
@@ -1960,14 +1924,14 @@
      },
      "bounds": {
       "min": [
-       -0.0715,
-       1.2478,
-       -0.0417
+       -0.0731,
+       1.163,
+       -0.0396
       ],
       "max": [
-       0.0698,
-       1.4407,
-       0.1568
+       0.0758,
+       1.4375,
+       0.1783
       ]
      }
     },
@@ -1980,9 +1944,9 @@
      "roman": "muga",
      "sentence": "A second, shorter string of white beads and coral.",
      "hotspot": [
-      0.0237,
-      1.3049,
-      0.1257
+      0.0317,
+      1.2841,
+      0.1282
      ],
      "explode": [
       0,
@@ -1995,14 +1959,14 @@
      },
      "bounds": {
       "min": [
-       -0.0757,
-       1.293,
-       -0.0578
+       -0.0691,
+       1.2524,
+       -0.0378
       ],
       "max": [
-       0.0832,
-       1.4441,
-       0.1272
+       0.0718,
+       1.43,
+       0.1404
       ]
      }
     },
@@ -2015,9 +1979,9 @@
      "roman": "ghau",
      "sentence": "A gold box with turquoise and coral that holds a blessing.",
      "hotspot": [
-      -0.0019,
-      1.2186,
-      0.1778
+      -0.0065,
+      1.1342,
+      0.1984
      ],
      "explode": [
       0,
@@ -2030,14 +1994,14 @@
      },
      "bounds": {
       "min": [
-       -0.035,
-       1.1844,
-       0.1512
+       -0.0383,
+       1.1004,
+       0.1697
       ],
       "max": [
-       0.0322,
-       1.2517,
-       0.1738
+       0.0291,
+       1.1677,
+       0.1944
       ]
      }
     },
@@ -2050,9 +2014,9 @@
      "roman": "firoja",
      "sentence": "Gold rings with turquoise and coral.",
      "hotspot": [
-      0.0795,
-      1.4613,
-      0.0591
+      0.0794,
+      1.4584,
+      0.061
      ],
      "explode": [
       0,
@@ -2066,13 +2030,13 @@
      "bounds": {
       "min": [
        -0.0897,
-       1.4575,
-       0.0461
+       1.4507,
+       0.0474
       ],
       "max": [
        0.0897,
-       1.4963,
-       0.0568
+       1.4896,
+       0.0582
       ]
      }
     },
@@ -2085,9 +2049,9 @@
      "roman": "chura",
      "sentence": "Solid silver bangles with knob ends.",
      "hotspot": [
-      -0.1819,
-      0.9573,
-      0.1548
+      -0.2411,
+      0.8484,
+      0.0436
      ],
      "explode": [
       0,
@@ -2100,14 +2064,14 @@
      },
      "bounds": {
       "min": [
-       -0.1844,
-       0.9147,
-       0.1006
+       -0.2777,
+       0.8318,
+       -0.0208
       ],
       "max": [
-       0.1851,
-       1.0412,
-       0.1722
+       0.2778,
+       0.8491,
+       0.0416
       ]
      }
     },
@@ -2120,9 +2084,9 @@
      "roman": "",
      "sentence": "Felt boots with a sewn sole.",
      "hotspot": [
-      0.1224,
-      0.0385,
-      0.1153
+      0.1175,
+      0.0418,
+      0.1432
      ],
      "explode": [
       0,
@@ -2135,19 +2099,19 @@
      },
      "bounds": {
       "min": [
-       -0.169,
+       -0.1687,
        0,
-       -0.0917
+       -0.0936
       ],
       "max": [
-       0.1691,
-       0.1733,
-       0.1508
+       0.1687,
+       0.1654,
+       0.1652
       ]
      }
     }
    ]
   }
  ],
- "updated": "2026-12-22T11:30:24.417Z"
+ "updated": "2026-12-22T12:09:48.776Z"
 }

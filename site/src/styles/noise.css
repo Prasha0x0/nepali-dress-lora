@@ -255,6 +255,17 @@
   padding-block: 2px;
 }
 
+.noise-number small {
+  display: block;
+  margin-top: -4px;
+  color: #d8cdb8;
+  font-size: .75rem;
+}
+
+.noise-strip [data-current] .noise-number small {
+  color: inherit;
+}
+
 .noise-frame-button {
   position: absolute;
   inset: 0;

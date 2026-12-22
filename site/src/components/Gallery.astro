@@ -8,7 +8,6 @@ import gunyu from '../assets/photos/v2_gunyu_cholo.jpg';
 import chaubandi from '../assets/photos/v2_chaubandi_cholo.jpg';
 import before from '../assets/photos/cmp_v1_haku_patasi.jpg';
 import after from '../assets/photos/cmp_v2_haku_patasi.jpg';
-import { v2 } from '../data/results';
 import galleryScript from '../scripts/gallery.ts?worker&url';
 import '../styles/reading.css';
 
@@ -37,14 +36,12 @@ const prints = [
   {
     image: gunyu, model, subject: 'Gunyu Cholo',
     alt: 'A woman in a plain printed blouse and wrap from the Gunyu Cholo prompt.',
-    score: v2.selectedImages.gunyu,
-    verdict: 'The Nepali reader said the dress was wrong. The image shows a plain printed blouse and wrap.',
+    verdict: 'The Nepali reader said that the Gunyu Cholo images are wrong. This one shows a plain printed blouse and wrap.',
   },
   {
     image: chaubandi, model, subject: 'Chaubandi Cholo',
     alt: 'A woman in a plain printed blouse and wrap from the Chaubandi Cholo prompt.',
-    score: v2.selectedImages.chaubandi,
-    verdict: 'The Nepali reader said the dress was wrong. The image shows a plain printed blouse and wrap.',
+    verdict: 'The Nepali reader said that the Chaubandi Cholo images are wrong. This one shows a plain printed blouse and wrap.',
   },
   {
     image: before, model: 'SD 1.5 with v1', subject: 'Haku Patasi',
@@ -99,7 +96,7 @@ const hangs = [
                 <p class="print-subject"><span class="sr">Prompt subject: </span>{print.subject}</p>
                 {print.score !== undefined && <p class="print-score">AI score {print.score.toFixed(1)} of 5</p>}
                 <p>{print.verdict}</p>
-                <p class="small">A model generated this image. The person does not exist.</p>
+                <p class="print-made">An image model made this picture. It is not a photo of a person.</p>
               </figcaption>
             </figure>
           ))}

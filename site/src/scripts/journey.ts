@@ -63,6 +63,7 @@ async function start(): Promise<void> {
       const out = Math.round(Math.max(0, Math.min(1, 1 - (gone - 0.1) / 0.16)) * 50) / 50;
       if (out !== lastOut && text) { text.style.setProperty('--text-out', String(out)); text.inert = out < 0.05; lastOut = out; }
     },
+    drawn(act) { requestAnimationFrame(() => act.toggleAttribute('data-drawn', true)); },
     ready(dress: DressId) { ui?.ready(dress); if (dress === 'haku-patasi' && former) former.hidden = false; },
   });
   ui = connectStages(world);

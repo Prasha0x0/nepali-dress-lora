@@ -1,8 +1,10 @@
 .world { position: fixed; inset: 0; z-index: 0; background: #17131f; pointer-events: none; visibility: hidden; }
-.world canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .9s var(--ease); }
+.world canvas { width: 100%; height: 100%; opacity: 0; }
 html[data-world] .world { visibility: visible; }
 html[data-world='ready'] .world canvas { opacity: 1; }
-html[data-world='ready'] .poster { visibility: hidden; }
+/* Each poster stays until its own place and dress are on the canvas. */
+html[data-world='ready'] [data-drawn] .poster { visibility: hidden; opacity: 0; }
+html[data-world='ready']:not([data-still]) [data-drawn] .poster { transition: opacity .6s var(--ease), visibility 0s .6s; }
 .journey { position: relative; z-index: 1; }
 .act { position: relative; }
 .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }

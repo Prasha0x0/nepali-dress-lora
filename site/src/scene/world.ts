@@ -28,6 +28,13 @@ const damp = (dt: number, k: number) => 1 - Math.exp(-dt * k);
 
 export type ActId = 'opening' | 'haku' | 'walk1' | 'gunyu' | 'walk2' | 'bakkhu';
 export const ACTS: ActId[] = ['opening', 'haku', 'walk1', 'gunyu', 'walk2', 'bakkhu'];
+/** The path has three legs. Each one loads as a whole. */
+const LEGS: { places: PlaceId[]; dress: DressId }[] = [
+  { places: ['courtyard'], dress: 'haku-patasi' },
+  { places: ['trail', 'terraces'], dress: 'gunyu-cholo' },
+  { places: ['pass', 'highland'], dress: 'bakkhu' },
+];
+const LEG_OF: Record<ActId, number> = { opening: 0, haku: 0, walk1: 1, gunyu: 1, walk2: 2, bakkhu: 2 };
 const DRESS_OF: Partial<Record<ActId, DressId>> = { opening: 'haku-patasi', haku: 'haku-patasi', gunyu: 'gunyu-cholo', bakkhu: 'bakkhu' };
 export const DRESSES: DressId[] = ['haku-patasi', 'gunyu-cholo', 'bakkhu'];
 
@@ -40,6 +47,8 @@ export interface HotspotView { id: string; x: number; y: number; front: boolean 
 export interface WorldEvents {
   frame?(dress: DressId, spots: HotspotView[], form: number, live: boolean, q: number): void;
   ready?(dress: DressId): void;
+  /** This part of the path is on the canvas now, so its poster can go. */
+  drawn?(act: HTMLElement): void;
 }
 
 const newView = (): View => ({ yaw: 0.28, yawTo: 0.28, pitch: 0.05, pitchTo: 0.05, zoom: 1, zoomTo: 1, focus: new Vector3(0, 0.9, 0), focusTo: new Vector3(0, 0.9, 0) });
@@ -87,6 +96,9 @@ export class World {
   private slow = 0;
   private samples: number[] = [];
   private covered = false;
+  private settle = 0;
+  private readonly legJobs: (Promise<void> | undefined)[] = [];
+  private readonly shownActs = new Set<ActId>();
   private disposed = false;
   still = false;
   /** Stops the slow turn while the pointer is on a hotspot. */
@@ -159,7 +171,7 @@ export class World {
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(document.body);
     addEventListener('resize', () => this.resize());
-    addEventListener('scroll', () => this.wake(), { passive: true });
+    addEventListener('scroll', () => { this.wake(); this.jump(); }, { passive: true });
     addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
       this.pointerTo.set((e.clientX / this.w) * 2 - 1, (e.clientY / this.h) * 2 - 1);
@@ -251,34 +263,64 @@ export class World {
     return slot.loading;
   }
 
-  /** Loads the first place, shows it, then the others one after the other. */
+  /** Shows the place that is on the screen first. The others load after it, when the visitor starts to walk. */
   async begin(): Promise<void> {
-    const order: [PlaceId[], DressId][] = [[['courtyard'], 'haku-patasi'], [['trail', 'terraces'], 'gunyu-cholo'], [['pass', 'highland'], 'bakkhu']];
     this.measure();
-    const at = this.current();
-    const first = at === 'opening' || at === 'haku' ? 0 : at === 'walk1' || at === 'gunyu' ? 1 : 2;
-    const queue = [order[first]!, ...order.filter((_, i) => i !== first)];
-    await Promise.all(queue[0]![0].map((p) => this.loadPlate(p)));
+    await this.uncovered();
+    const first = LEG_OF[this.current()];
+    await this.loadPlate(LEGS[first]!.places[0]!);
     this.wake();
     void (async () => {
-      try {
-        await this.loadDress(queue[0]![1]);
-        await this.walked();
-        for (const [places, dress] of queue.slice(1)) {
-          for (const p of places) await this.loadPlate(p);
-          await this.loadDress(dress);
-        }
-      } catch (e) {
-        if (import.meta.env.DEV) console.warn(e);
+      await this.loadLeg(first);
+      await this.walked();
+      for (let left = LEGS.map((_, i) => i).filter((i) => i !== first); left.length;) {
+        await this.uncovered();
+        const at = LEG_OF[this.current()];
+        // The place on the screen comes first, then the places after it.
+        const next = left.find((i) => i >= at) ?? left[0]!;
+        left = left.filter((i) => i !== next);
+        await this.loadLeg(next);
       }
     })();
   }
 
-  /** Resolves when the visitor starts to walk. Before that, only the first dress loads. */
-  private walked(): Promise<void> {
+  /** One leg of the path: its paintings, then its dress. A second call gives the same job. */
+  private loadLeg(i: number): Promise<void> {
+    return (this.legJobs[i] ??= (async () => {
+      const { places, dress } = LEGS[i]!;
+      try {
+        await Promise.all(places.map((p) => this.loadPlate(p)));
+        await this.loadDress(dress);
+      } catch (e) {
+        // The poster stays for this place.
+        if (import.meta.env.DEV) console.warn(e);
+      }
+    })());
+  }
+
+  /** A visitor who jumps to a far place does not wait for the places before it. */
+  private jump(): void {
+    clearTimeout(this.settle);
+    this.settle = window.setTimeout(() => {
+      this.measure();
+      if (!this.covered && scrollY > this.h * 0.2) void this.loadLeg(LEG_OF[this.current()]);
+    }, 180);
+  }
+
+  /** Is everything there that this part of the path shows? Until then, its poster stays. */
+  private drawn(id: ActId): boolean {
+    const plate = (p: PlaceId) => this.plates.has(p);
+    if (id === 'opening') return plate('courtyard');
+    if (id === 'walk1') return plate('trail');
+    if (id === 'walk2') return plate('pass');
+    const { places, dress } = LEGS[LEG_OF[id]]!;
+    return places.every(plate) && !!this.slots.get(dress)!.dress;
+  }
+
+  private when(test: () => boolean): Promise<void> {
     return new Promise((done) => {
       const look = () => {
-        if (scrollY < this.h * 0.2) return;
+        if (!test()) return;
         removeEventListener('scroll', look);
         done();
       };
@@ -286,6 +328,12 @@ export class World {
       look();
     });
   }
+
+  /** Resolves when the visitor starts to walk. Before that, only the first dress loads. */
+  private walked(): Promise<void> { return this.when(() => scrollY >= this.h * 0.2); }
+
+  /** Resolves when the path is on the screen. The text below it needs no 3D. */
+  private uncovered(): Promise<void> { return this.when(() => { this.measure(); return !this.covered; }); }
 
   // ---------- layout and scroll
 
@@ -599,6 +647,11 @@ export class World {
     }
 
     // Report to the page.
+    for (const [aid, s] of this.acts) {
+      if (this.shownActs.has(aid) || !this.drawn(aid)) continue;
+      this.shownActs.add(aid);
+      this.on.drawn?.(s.el);
+    }
     const spots: HotspotView[] = [];
     if (slot.dress && onStage) {
       for (const s of slot.dress.slots) {

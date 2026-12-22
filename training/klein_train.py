@@ -200,7 +200,7 @@ def main():
                 print(f"step {step} loss {sum(seen[-50:]) / len(seen[-50:]):.4f} gn {gn:.3f} scale {scaler.get_scale():.0f} "
                       f"{(time.time() - t0) / (step - t_start):.2f} s/step peak "
                       f"{torch.cuda.max_memory_allocated() / 2 ** 30:.2f} GiB", flush=True)
-            if step % a.save_every == 0 or step == end:
+            if step % a.save_every == 0 or step % a.keep_every == 0 or step == end:
                 save(out, step, tr, opt, scaler, a)
     print("TRAIN_DONE" if step >= a.steps else "STOPPED_EARLY", step, flush=True)
 

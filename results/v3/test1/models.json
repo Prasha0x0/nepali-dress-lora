@@ -1,0 +1,8 @@
+{
+ "klein (distilled, 4 steps)": {"repo": "black-forest-labs/FLUX.2-klein-4B", "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294"},
+ "SD 1.5": {"repo": "stable-diffusion-v1-5/stable-diffusion-v1-5", "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14"},
+ "Hyper-SD": {"repo": "ByteDance/Hyper-SD", "revision": "bc08d970a87c74c71209491d64e3525845698863"},
+ "sd15_v3 LoRA": {"sha256": "6a819232df89c0df4fd12e96359ebf3dec43da38eb28821cc9a46fc383ee854a"},
+ "app_fast": {"commit": "02732d5"},
+ "note": "The revisions are from the model cache of the machine that made the images."
+}

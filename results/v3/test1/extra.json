@@ -1,0 +1,170 @@
+{
+ "paired_scores": {
+  "klein_detail - app_fast": {
+   "authentic": [
+    1.778,
+    1.618,
+    1.938
+   ],
+   "parts": [
+    0.338,
+    0.302,
+    0.376
+   ],
+   "ornaments": [
+    1.174,
+    0.965,
+    1.396
+   ],
+   "colour_pattern": [
+    1.688,
+    1.562,
+    1.812
+   ],
+   "wrong_culture": [
+    -0.028,
+    -0.056,
+    -0.007
+   ],
+   "quality": [
+    1.59,
+    1.417,
+    1.757
+   ],
+   "follows_prompt": [
+    1.264,
+    0.958,
+    1.562
+   ]
+  },
+  "sd15_v3 - app_fast": {
+   "authentic": [
+    0.472,
+    0.347,
+    0.597
+   ],
+   "parts": [
+    0.137,
+    0.104,
+    0.172
+   ],
+   "ornaments": [
+    0.222,
+    0.069,
+    0.382
+   ],
+   "colour_pattern": [
+    0.347,
+    0.215,
+    0.479
+   ],
+   "wrong_culture": [
+    0.007,
+    -0.035,
+    0.049
+   ],
+   "quality": [
+    -0.396,
+    -0.569,
+    -0.222
+   ],
+   "follows_prompt": [
+    -0.16,
+    -0.368,
+    0.035
+   ]
+  },
+  "klein_detail - sd15_v3": {
+   "authentic": [
+    1.306,
+    1.146,
+    1.465
+   ],
+   "parts": [
+    0.201,
+    0.17,
+    0.234
+   ],
+   "ornaments": [
+    0.951,
+    0.778,
+    1.132
+   ],
+   "colour_pattern": [
+    1.34,
+    1.194,
+    1.479
+   ],
+   "wrong_culture": [
+    -0.035,
+    -0.069,
+    -0.007
+   ],
+   "quality": [
+    1.986,
+    1.84,
+    2.132
+   ],
+   "follows_prompt": [
+    1.424,
+    1.153,
+    1.695
+   ]
+  }
+ },
+ "by_family": {
+  "klein_detail - app_fast": {
+   "gpt": [
+    1.583,
+    1.403,
+    1.764
+   ],
+   "claude": [
+    1.972,
+    1.778,
+    2.167
+   ]
+  },
+  "sd15_v3 - app_fast": {
+   "gpt": [
+    0.389,
+    0.236,
+    0.542
+   ],
+   "claude": [
+    0.556,
+    0.389,
+    0.722
+   ]
+  },
+  "klein_detail - sd15_v3": {
+   "gpt": [
+    1.194,
+    1.042,
+    1.347
+   ],
+   "claude": [
+    1.417,
+    1.181,
+    1.653
+   ]
+  }
+ },
+ "shares": {
+  "app_fast": {
+   "authentic_4_or_more": 0.056,
+   "authentic_2_or_less": 0.194,
+   "sd": 0.628
+  },
+  "klein_detail": {
+   "authentic_4_or_more": 0.972,
+   "authentic_2_or_less": 0.0,
+   "sd": 0.431
+  },
+  "sd15_v3": {
+   "authentic_4_or_more": 0.306,
+   "authentic_2_or_less": 0.056,
+   "sd": 0.665
+  }
+ }
+}

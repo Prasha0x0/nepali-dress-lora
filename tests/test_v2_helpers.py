@@ -193,6 +193,78 @@ def test_prompt_romanized():
     assert not fake_translate.calls
 
 
+def test_romanized_words_from_the_klein_prompts():
+    assert to_en("bakkhu lagayeki adhabainse mahila") == "middle-aged woman wearing bakkhu"
+    assert to_en("bakkhu lagayeki adhbainse mahila") == "middle-aged woman wearing bakkhu"
+    assert to_en("gunyu cholo lagayeki hajuraama") == "grandmother wearing gunyu cholo"
+    assert to_en("hajurama sirak sukhauna") == "grandmother quilt to dry"
+    out = to_en("haku patasi lagayeki mahila jhulungo ma, sunka gahana, rato chhata dekhiyos")
+    for words in ("in hammock", "gold jewelry", "red umbrella"):
+        assert words in out, out
+    assert "dekhiyos" not in out
+    assert "hos" not in to_en("rato bakkhu lagayeki mahila hos").split()
+    for t in ("a hostel for hosts", "the hos", "a chat about a hammock", "siraks and drama"):
+        assert to_en(t) == t
+
+
+def test_klein_category():
+    cat, garment = NS["klein_category"], NS["GARMENT_OF"]
+    for t, g in (("हाकु पटासी", "haku_patasi"), ("haku patasi", "haku_patasi"), ("gunyo cholo", "gunyu_cholo"),
+                 ("chaubandi cholo", "gunyu_cholo"), ("चौबन्दी चोलो", "gunyu_cholo"), ("bakhu", "bakkhu"), ("बख्खु", "bakkhu"),
+                 ("a woman in a chuba", "bakkhu"), ("a Sherpa woman in a chuba", "bakkhu"), ("छुबा", "bakkhu"),
+                 ("angi lagayeki mahila", "bakkhu"), ("aangi", "bakkhu"), ("आङ्गी", "bakkhu")):
+        assert garment[cat(t)] == g, t
+    assert cat("a Sherpa guide") == "sherpa" and "sherpa" not in garment
+    for t in ("a street in Kathmandu", "an angry man", "a singing bird", "Angie at the market", "a hanging lamp"):
+        assert cat(t) is None, t
+
+
+def test_klein_prompt():
+    f, texts = NS["klein_prompt"], NS["GARMENT_TEXT"]
+    assert f("a woman in haku patasi", "newar") == "a woman in haku patasi. " + texts["haku_patasi"]
+    assert f("A woman.", "chaubandi_cholo") == "A woman. " + texts["gunyu_cholo"]
+    assert f("a man", "daura_suruwal", "Nepali man wearing x") == "a man. A Nepali man wearing x."
+    assert f("a red temple", None) == "a red temple"
+
+
+def test_klein_prompt_keeps_the_colours_of_the_user():
+    f, texts = NS["klein_prompt"], NS["GARMENT_TEXT"]
+    t = f("a woman in a blue bakkhu", "bakkhu")
+    assert "robe of blue silk brocade" in t and "dark" not in t and "cream silk blouse" in t
+    t = f("a woman in a green silk gunyu cholo", "gunyu_cholo")
+    assert "fitted green velvet" in t and "wrapped green skirt" in t and " red " not in t and "bright yellow patuka" in t
+    t = f("a woman in gunyu cholo with a blue blouse and a white sash", "gunyu_cholo")
+    assert "fitted blue velvet" in t and "bright red skirt" in t and "wide white patuka sash" in t
+    t = f("a dark green chaubandi cholo", "chaubandi_cholo")
+    assert "fitted dark green velvet" in t and "bright red skirt" in t
+    t = f("a woman in a blue haku patasi with a yellow border", "newar")
+    assert "a blue hand-woven cotton sari" in t and "fitted dark blouse" in t
+    assert "broad yellow border" in t and "the yellow border crosses" in t and "red border" not in t
+    # the colours that the description has already, and colours of other things, change nothing
+    for words, cat, g in (("the red border of her black haku patasi", "newar", "haku_patasi"),
+                          ("a black and red haku patasi", "newar", "haku_patasi"),
+                          ("a red-bordered haku patasi", "newar", "haku_patasi"),
+                          ("a red gunyu cholo", "gunyu_cholo", "gunyu_cholo"),
+                          ("a woman in gunyu cholo at a white temple, blue sky", "gunyu_cholo", "gunyu_cholo"),
+                          ("a woman in bakkhu, green hills", "bakkhu", "bakkhu")):
+        assert f(words, cat).endswith(". " + texts[g]), words
+    assert "blue" in f(to_en("nilo bakkhu lagayeki mahila"), "bakkhu").split("The dress is")[1]
+
+
+def test_garment_texts_are_the_final_texts_of_the_blind_test():
+    import json
+    details = json.loads((ROOT / "training" / "details.json").read_text(encoding="utf-8"))
+    assert NS["GARMENT_TEXT"] == {k: v["final"] for k, v in details.items()}
+
+
+def test_garment_texts_have_a_colour_for_each_main_part():
+    """If a text in the table changes, the colour rule must still find the parts."""
+    for g, parts in NS["_MAIN_PARTS"].items():
+        for part in parts:
+            assert NS["recolour"](NS["GARMENT_TEXT"][g], part, "violet").count("violet") == 1
+            assert len(NS["recolour"](NS["GARMENT_TEXT"][g], part, "red").split()) <= len(NS["GARMENT_TEXT"][g].split())
+
+
 def test_describe_ornaments():
     d = NS["describe_ornaments"]
     assert d("a woman with potey and tilhari") == ("a woman with potey, a glass bead necklace and tilhari, a long gold "

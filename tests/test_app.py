@@ -30,6 +30,7 @@ def setup_ns(tmp_path_factory):
     mp = pytest.MonkeyPatch()
     mp.setenv("NEPALI_PROJECT_DIR", str(tmp_path_factory.mktemp("project")))
     mp.setenv("NEPALI_FULL_PIPELINE", "0")
+    mp.setenv("NEPALI_APP_ENGINE", "sd15")
     mp.setenv("MPLBACKEND", "Agg")
     ns = {"__name__": "__main__"}
     run_cell(ns, "import os, re, gc, csv")
@@ -108,7 +109,7 @@ def app(setup_ns):
     mp.setattr(gr.Blocks, "launch", lambda self, **k: launch.update(k))
     # keep the app objects: cut the clean-up that runs when the cell stops
     source_key = "import gradio as gr"
-    run_cell(ns, source_key, lambda s: s.replace('"app_pipe", "tiny_vae", "nllb", "SCHEDULERS"', "")
+    run_cell(ns, source_key, lambda s: s.replace('"app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker"', "")
              .replace("if not RUN_FULL_PIPELINE:\n    raise StopNotebook", "if False:\n    raise StopNotebook")
              .replace('load_pipeline(adapters=app_adapters)', 'load_pipeline(app_adapters)'))
     ns["APP_CLOSED"].clear()
@@ -195,6 +196,168 @@ def test_prompt_building(app):
     text, negative, _ = build("a woman in हाकु पटासी", app["ANY_DRESS"], app["negative_for"](None))
     assert app["CATEGORIES"]["newar"]["phrase"] in text and negative.startswith("man, male")
     assert "girl" not in build("गुन्यु चोलो", app["ANY_DRESS"], "")[0]
+
+
+# ---- the klein engine
+class FakeKlein:
+    """A stand-in for Flux2KleinPipeline. Its "decoder" makes gray pixels from the first latent channels."""
+    def __init__(self):
+        from types import SimpleNamespace as N
+        from diffusers import Flux2KleinPipeline
+        from diffusers.image_processor import VaeImageProcessor
+        self.transformer = N(config=N(in_channels=128))
+        self._unpatchify_latents = Flux2KleinPipeline._unpatchify_latents
+        self.image_processor = VaeImageProcessor(vae_scale_factor=16)
+        self.vae = N(bn=N(running_mean=torch.zeros(128), running_var=torch.ones(128)), config=N(batch_norm_eps=1e-4),
+                     dtype=torch.float32, decode=lambda z, return_dict: (z[:, :3].repeat_interleave(8, 2).repeat_interleave(8, 3),))
+        self.calls, self.adapters, self._interrupt = [], None, False
+
+    def set_adapters(self, names, weights):
+        self.adapters = (names, weights)
+
+    def __call__(self, prompt, height, width, num_inference_steps, guidance_scale, latents, callback_on_step_end=None, **k):
+        from types import SimpleNamespace
+        from PIL import Image
+        assert latents.shape == (1, 128, height // 16, width // 16) and guidance_scale == 1.0
+        self._interrupt, done = False, 0
+        x = latents.flatten(2).transpose(1, 2)                    # the list of patches of the real pipeline
+        for i in range(num_inference_steps):
+            if self._interrupt:
+                break
+            x, done = x * 0.5, done + 1
+            if callback_on_step_end:
+                callback_on_step_end(self, i, None, {"latents": x})
+        self.calls.append({"prompt": prompt, "steps": done, "adapters": self.adapters})
+        return SimpleNamespace(images=[Image.new("RGB", (width, height), (9, 9, 9) if "blocked" in prompt else (200, 0, 0))])
+
+
+@pytest.fixture(scope="module")
+def klein_setup(tmp_path_factory):
+    mp = pytest.MonkeyPatch()
+    mp.setenv("NEPALI_PROJECT_DIR", str(tmp_path_factory.mktemp("klein")))
+    mp.setenv("NEPALI_FULL_PIPELINE", "0")
+    mp.delenv("NEPALI_APP_ENGINE", raising=False)                 # the default engine
+    mp.setenv("MPLBACKEND", "Agg")
+    ns = {"__name__": "__main__"}
+    run_cell(ns, "import os, re, gc, csv")
+    run_cell(ns, "# v2 helpers")
+    yield ns
+    mp.undo()
+
+
+def start_klein(klein_setup, **changes):
+    import gradio as gr
+    ns = {**klein_setup, **changes, "SOURCE_LANG": None, "check_klein_gpu": lambda: None, "load_klein": FakeKlein}
+    # the stand-in checker blocks the almost black image
+    ns["load_safety_checker"] = lambda: (
+        lambda images, clip_input: (images, [bool(clip_input.max() < 20)]),
+        lambda im, return_tensors: __import__("types").SimpleNamespace(
+            pixel_values=torch.tensor(list(im.convert("L").getdata()), dtype=torch.float32)))
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(gr.Blocks, "launch", lambda self, **k: None)
+        run_cell(ns, "import gradio as gr", lambda s: s
+                 .replace('"app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker"', "")
+                 .replace("if not RUN_FULL_PIPELINE:\n    raise StopNotebook", "if False:\n    raise StopNotebook"))
+    ns["APP_CLOSED"].clear()
+    return ns
+
+
+@pytest.fixture(scope="module")
+def klein(klein_setup):
+    return start_klein(klein_setup)
+
+
+def generate_klein_app(app, prompt="a woman in haku patasi", size="Portrait 640x960"):
+    # the hidden controls keep their start values; the engine does not read them
+    return list(app["app_generate"](prompt, app["ANY_DRESS"], app["DEFAULT_MODEL"], 1.0, 30, 9.0, 7, "x", size, "4 steps"))
+
+
+def test_engine_choice(klein_setup, setup_ns, monkeypatch, tmp_path):
+    assert klein_setup["APP_ENGINE"] == "klein" and setup_ns["APP_ENGINE"] == "sd15"
+    monkeypatch.setenv("NEPALI_APP_ENGINE", "sdxl")
+    monkeypatch.setenv("NEPALI_PROJECT_DIR", str(tmp_path))
+    with pytest.raises(ValueError, match="APP_ENGINE"):
+        run_cell({"__name__": "__main__"}, "import os, re, gc, csv")
+
+
+def test_klein_needs_a_gpu(klein_setup, monkeypatch):
+    monkeypatch.setitem(klein_setup, "DEVICE", "cpu")
+    with pytest.raises(klein_setup["StopNotebook"], match="needs a GPU"):
+        klein_setup["check_klein_gpu"]()
+
+
+def test_quick_start_downloads_no_sd_lora_for_klein(klein_setup, setup_ns):
+    for base, expected in ((klein_setup, 0), (setup_ns, 5)):
+        files = []
+        ns = {**base, "check_klein_gpu": lambda: None, "ensure_original_copy": lambda: None,
+              "fetch_release_file": lambda path, dest: files.append(path)}
+        run_cell(ns, "# Quick start: check the GPU")
+        assert len(files) == expected
+
+
+def test_klein_makes_5_step_pictures(klein):
+    events = generate_klein_app(klein)
+    frames, slider = klein["out_frames"], klein["step_in"]
+    assert [e[slider]["value"] for e in events if "value" in e.get(slider, {})][-1] == 4
+    assert len(events[-1][frames]) == 5 and events[-1][slider]["maximum"] == 4
+    noise, final = klein["show_step"](events[-1][frames], 0), klein["show_step"](events[-1][frames], 4)
+    assert noise.size == final.size == (640, 960)
+    assert len(noise.getcolors(10**6)) > 100 and final.getpixel((5, 5)) == (200, 0, 0)
+    assert klein["app_pipe"].calls[-1]["steps"] == 4               # not the 30 of the hidden control
+
+
+def test_klein_start_noise_and_step_order(klein_setup):
+    """The latents of the callback are a list of patches. The decoded step must keep the picture layout."""
+    import numpy as np
+    pictures = []
+    klein_setup["generate_klein"](FakeKlein(), "x", 3, height=512, width=768, on_step=lambda i, im: pictures.append(im))
+    assert len(pictures) == 5 and pictures[4] is None
+    a, b = (np.asarray(p).astype(float) for p in pictures[:2])
+    assert a.shape == (512, 768, 3) and np.corrcoef(a.ravel(), b.ravel())[0, 1] > 0.9
+
+
+def test_klein_blocked_image_shows_no_steps(klein):
+    events = generate_klein_app(klein, prompt="blocked")
+    assert events[-1][klein["out_img"]] is None
+    assert not any(e.get(klein["out_frames"]) for e in events)
+
+
+def test_klein_visitor_who_leaves_frees_the_gpu(klein):
+    g = klein["generate_steps"]("4 steps", prompt="x", seed=1, scale=1.0, height=512, width=768)
+    next(g)
+    g.close()
+    assert klein["GPU_LOCK"].acquire(timeout=10)
+    klein["GPU_LOCK"].release()
+
+
+def test_klein_ui_hides_the_sd_controls(klein, app):
+    names = ("mode_in", "cmp_btn", "model_in", "strength_in", "steps_in", "guid_in", "neg_in")
+    assert not any(klein[n].visible for n in names) and all(app[n].visible for n in names)
+    assert klein["size_in"].visible and klein["size_in"].value == "Portrait 640x960"
+    assert list(klein["SIZES"].values()) == [(640, 960), (512, 768), (768, 768)]
+    used = {f.fn.__name__ for f in klein["demo"].fns.values() if f.fn}
+    assert "app_generate" in used and not used & {"app_compare", "mode_defaults", "negative_for_label"}
+    assert klein["demo"].api_open is False
+    assert "not perfect" in klein["APP_INTRO"] and "not real people" in klein["APP_INTRO"]
+
+
+def test_klein_lora_strength(klein_setup, monkeypatch):
+    monkeypatch.setitem(klein_setup, "KLEIN_LORA", "some/repo")
+    ns = start_klein(klein_setup, KLEIN_LORA_SCALE=0.8)
+    assert ns["strength_in"].visible and ns["strength_in"].value == 0.8
+    list(ns["app_generate"]("a woman", ns["ANY_DRESS"], ns["DEFAULT_MODEL"], 0.6, 4, 1, 7, "", "Square 768x768", "4 steps"))
+    assert ns["app_pipe"].calls[-1]["adapters"] == (["dress"], [0.6])
+
+
+def test_klein_prompt_building(klein):
+    build, texts = klein["build_prompt"], klein["GARMENT_TEXT"]
+    text, negative, note = build("euti mahila haku patasi lagayeki", klein["ANY_DRESS"], "ignored")
+    assert text.endswith(texts["haku_patasi"]) and negative == "" and "Haku Patasi" in note
+    assert build("a woman by a river", klein["ANY_DRESS"], "")[0] == "a woman by a river"
+    label = klein["APP_CATEGORIES"]["bakkhu"]["label"]
+    assert build("a woman by a river", label, "")[0] == "a woman by a river. " + texts["bakkhu"] and "not trained" not in label
+    text = build("a man in daura suruwal", klein["ANY_DRESS"], "")[0]
+    assert text == f"a man in daura suruwal. A {klein['CATEGORIES']['daura_suruwal']['phrase']}."
 
 
 def test_v2_training_categories_did_not_change(setup_ns):

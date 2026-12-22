@@ -1,3 +1,5 @@
+import strings from './strings.json';
+
 export const SITE = 'https://dress.prashansa.com.np';
 export const links = {
   author: 'https://prashansa.com.np',
@@ -13,9 +15,9 @@ export const links = {
   model: null as string | null,
 } as const;
 export const nav = [
-  { href: '/#haku-patasi', label: 'The dresses' },
-  { href: '/#noise', label: 'Noise to cloth' },
-  { href: '/paper/', label: 'The paper' },
-  { href: '/#results', label: 'Results' },
-  { href: '/#sources', label: 'Sources' },
+  { href: '/#haku-patasi', label: strings.nav.dresses },
+  { href: '/#noise', label: strings.nav.noise },
+  { href: '/paper/', label: strings.nav.paper },
+  { href: '/#results', label: strings.nav.results },
+  { href: '/#sources', label: strings.nav.sources },
 ] as const;

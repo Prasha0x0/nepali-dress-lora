@@ -75,6 +75,7 @@
 .paper-reading thead { color: var(--pine, #2c5148); }
 .paper-reading pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--card, #f4efe4); padding: 1rem; }
 .paper-refs { padding-inline-start: 1.8rem; }
+.paper-refs { padding-inline-start: 2.1rem; list-style: decimal; font-variant-numeric: tabular-nums; }
 .paper-refs li { padding-inline-start: .25rem; margin-block: .55rem; overflow-wrap: anywhere; }
 .study-paper button {
   background: var(--card, #f4efe4);
@@ -104,15 +105,15 @@
 @page {
   size: A4;
   margin: 19mm 17mm 20mm;
-  @top-left { content: "Names and parts of Nepali dress"; font: 9pt Georgia, serif; }
-  @bottom-right { content: counter(page); font: 9pt Georgia, serif; }
+  @top-left { content: "Names and parts of Nepali dress"; font: 9pt Newsreader, Georgia, serif; }
+  @bottom-right { content: counter(page); font: 9pt Newsreader, Georgia, serif; }
 }
 @media print {
-  body { background: white !important; color: black !important; }
-  nav, body > header, body > footer, .paper-links, .paper-toc, .study-paper button, .paper-copy-status { display: none !important; }
+  html, body { background: white !important; color: black !important; min-height: 0 !important; }
+  .skip, nav, body > header, body > footer, .paper-links, .paper-toc, .study-paper button, .paper-copy-status { display: none !important; }
   .study-paper {
     --ink: black; --muted: black; --pine: black; --brick: black; --card: white; --border: #888; --brass: #777;
-    max-width: none; margin: 0; padding: 0; font: 10.5pt/1.45 Georgia, serif; color: black;
+    max-width: none; margin: 0; padding: 0; font: 10.5pt/1.45 var(--display); color: black;
   }
   .paper-head, .paper-layout { display: block; position: static; max-width: none; margin: 0; }
   .paper-head h1 { font-size: 27pt; }

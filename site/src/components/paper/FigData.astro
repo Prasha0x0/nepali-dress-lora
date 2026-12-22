@@ -4,8 +4,8 @@ const max = Math.max(...trainingSet.rows.map(d => d.photos));
 ---
 <figure class="paper-plate">
   <svg class="paper-chart" viewBox="0 0 324 287" role="img" aria-labelledby="data-title data-desc">
-    <title id="data-title">Training photographs by category</title>
-    <desc id="data-desc">{trainingSet.rows.map(d => `${d.dress}: ${d.photos}`).join(". ")}. Bars share a linear scale from zero.</desc>
+    <title id="data-title">How many training photos each category had</title>
+    <desc id="data-desc">{trainingSet.rows.map(d => `${d.dress}: ${d.photos}`).join(". ")}. All bars start at zero. A longer bar means more training photos.</desc>
     <line class="chart-grid" x1="156" x2="156" y1="7" y2="281" />
     {trainingSet.rows.map((d, i) => <g transform={`translate(0 ${22 + 28 * i})`}>
       <text x="3" y="0">{d.dress}</text>
@@ -13,5 +13,5 @@ const max = Math.max(...trainingSet.rows.map(d => d.photos));
       <text x="319" y="0" text-anchor="end">{d.photos}</text>
     </g>)}
   </svg>
-  <figcaption>Processed training split, {trainingSet.total} photos. Each bar starts at zero. A category with no photos has a label and no bar.</figcaption>
+  <figcaption>Most of the {trainingSet.total} training photos carried the Newar label. The four categories with no bar had no photos in the training set.</figcaption>
 </figure>

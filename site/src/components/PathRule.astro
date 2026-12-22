@@ -1,4 +1,5 @@
 ---
+import strings from '../data/strings.json';
 import '../styles/path.css';
 
 interface Props {
@@ -8,7 +9,7 @@ interface Props {
 const { stops } = Astro.props;
 ---
 {stops.length > 0 && (
-  <nav class="path-rule" aria-label="Sections">
+  <nav class="path-rule" aria-label={strings.path_label}>
     <ol class="path-rule__stops">
       {stops.map(({ id, label }, i) => (
         <li class="path-rule__stop">

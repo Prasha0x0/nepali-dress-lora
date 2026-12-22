@@ -3,6 +3,7 @@ import Border from './Border.astro';
 import PlateLabel from './PlateLabel.astro';
 import { dresses, type DressId } from '../data/dresses';
 import catalog from '../data/models.json';
+import words from '../data/part-text.json';
 import '../styles/stage.css';
 
 interface Props {
@@ -16,12 +17,15 @@ const label = dresses[id];
 const model = catalog.models.find((entry) => entry.id === id);
 if (!model) throw new Error(`Missing dress model for ${id}`);
 
+const said: Record<string, { en: string; sentence: string }> = words[id];
+const parts = model.parts.map((part) => ({ ...part, ...said[part.id] }));
+
 const groups = [
-  { name: 'Garments', parts: model.parts.filter((part) => part.kind === 'garment') },
-  { name: 'Ornaments', parts: model.parts.filter((part) => part.kind === 'ornament') },
+  { name: 'Garments', parts: parts.filter((part) => part.kind === 'garment') },
+  { name: 'Ornaments', parts: parts.filter((part) => part.kind === 'ornament') },
 ].filter((group) => group.parts.length > 0);
 
-const chosen = model.parts.filter((part) => part.kind !== 'figure');
+const chosen = parts.filter((part) => part.kind !== 'figure');
 
 const prefix = `stage-${id}`;
 ---
@@ -64,7 +68,7 @@ const prefix = `stage-${id}`;
         <p><span lang="ne">{label.ne}</span> <i lang="ne-Latn">{label.roman}</i></p>
       </div>
       <div id={`${prefix}-detail`} class="stage-detail js-only" aria-live="polite" aria-atomic="true">
-        <p class="small">Choose a part to read its label.</p>
+        <p class="small">Choose a garment or ornament to read about it.</p>
       </div>
     </header>
 
@@ -93,9 +97,9 @@ const prefix = `stage-${id}`;
         <div class="stage-notes">
           <p class="lead">{label.intro}</p>
           <dl class="stage-facts">
-            <dt>Worn by</dt><dd>{label.facts.wornBy}</dd>
-            <dt>Marks to look for</dt><dd>{label.facts.marks}</dd>
-            <dt>Often confused with</dt><dd>{label.facts.confusedWith}</dd>
+            <dt>Who wears it</dt><dd>{label.facts.wornBy}</dd>
+            <dt>What to look for</dt><dd>{label.facts.marks}</dd>
+            <dt>How to tell it apart</dt><dd>{label.facts.confusedWith}</dd>
           </dl>
 
           <div class="stage-transcript">
@@ -126,7 +130,7 @@ const prefix = `stage-${id}`;
               <button type="button" class="btn tiny quiet" data-action="out" disabled>Zoom out</button>
             </div>
           </div>
-          <p class="small js-only" id={`${prefix}-help`}>Drag to turn. Use the arrow keys to turn and tilt, plus and minus to zoom.</p>
+          <p class="small js-only" id={`${prefix}-help`}>Drag to turn the figure. On a keyboard, use the arrow keys to turn and tilt. Press plus or minus to zoom.</p>
         </div>
       </details>
     </div>
@@ -137,9 +141,9 @@ const prefix = `stage-${id}`;
         <input id={`${prefix}-pull`} type="range" data-pull min="0" max="1" step="0.01" value="0" disabled />
       </div>
       <div class="stage-main">
-        <button type="button" class="btn tiny quiet" data-action="isolate" aria-pressed="false" disabled>Isolate</button>
+        <button type="button" class="btn tiny quiet" data-action="isolate" aria-pressed="false" disabled>This part only</button>
         <button type="button" class="btn tiny quiet" data-action="reset" disabled>Reset</button>
-        {form && <button type="button" class="btn tiny" data-action="replay" disabled>Form it again</button>}
+        {form && <button type="button" class="btn tiny" data-action="replay" disabled>Replay</button>}
       </div>
     </div>
   </div>

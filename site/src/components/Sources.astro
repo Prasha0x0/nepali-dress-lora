@@ -4,10 +4,10 @@ import '../styles/reading.css';
 
 const resources = [
   { label: 'Project code', url: links.repo },
-  { label: 'v2 weights', url: links.weights },
+  { label: 'v2 model weights', url: links.weights },
   { label: 'Results and ratings', url: links.results },
   { label: 'Colab notebook', url: links.colab },
-  { label: 'Kaggle set', url: links.kaggle },
+  { label: 'Kaggle photo collection', url: links.kaggle },
   { label: 'Public dataset', url: links.dataset },
   { label: 'New model', url: links.model },
 ];
@@ -34,36 +34,36 @@ const references = [
     </div>
     <div class="source-entry">
       <h3>Communities</h3>
-      <p>These clothes belong to Newar, Magar, Gurung, Sherpa, Tamang, Hyolmo and other communities in Nepal. The people who make and wear them keep the knowledge of how to fold a wrap, tie a cholo and wear its ornaments. The review reported here reflects one Nepali reader’s observations.</p>
+      <p>These clothes belong to Newar, Magar, Gurung, Sherpa, Tamang, Hyolmo and other communities in Nepal. The people who make and wear the clothes know how a wrap should fall and where a cholo should tie. One Nepali reader shared their judgment of the clothing in the generated portraits.</p>
     </div>
     <div class="source-entry">
       <h3>Photo sources and rights</h3>
       <div class="source-copy">
-        <p>The Kaggle set contains 858 photos with 24 dress and ornament labels. Its page lists the MIT licence. Many files name photosnepal.com in their metadata. The photographers’ rights remain unclear.</p>
+        <p>The Kaggle collection has 858 photos and 24 labels for dresses and ornaments. Its page lists the MIT license. The name photosnepal.com appears in the metadata of many files. The photographers’ rights remain unclear.</p>
         <a href={links.kaggle}>Nepali Cultural Dress and Ornaments on Kaggle</a>
-        <p>The raters used the following Wikimedia Commons photos as references. Each file page credits its photographer. For Commons downloads, the notebook records the author and licence in <code>dataset/sources.csv</code>.</p>
+        <p>These Wikimedia Commons photos served as references for the AI ratings. Each file page credits the photographer. When the notebook downloads a Commons photo, it records the author and license in <code>dataset/sources.csv</code>.</p>
         <ul class="commons-list">
           {references.map(ref => (
             <li><a href={`${commons}${ref.file}`}>{ref.title}</a><span class="small">{ref.licence}</span></li>
           ))}
         </ul>
-        <p>If you hold the rights to a photo, you can ask the project to remove it. Include the photo or contact sheet link so the author can find it.</p>
-        <a href={links.issues}>Request removal through a project issue</a>
+        <p>If you hold the rights to a photo and would like me to remove it, please include a link to the photo or its contact sheet.</p>
+        <a href={links.issues}>Request photo removal</a>
       </div>
     </div>
     <div class="source-entry">
       <h3>How the art was made</h3>
       <div class="source-copy">
-        <p>FLUX.2 klein 4B, an open image model, painted the landscapes from the project’s own prompts. The landscapes contain no people.</p>
-        <p>The 3D dresses are separate models. Scripts made them in Blender from the garment research of this project, on a free base figure (Blender Studio Human Base Meshes, CC0). The image model did not make them. They show shapes and layers, and they are not sewing patterns.</p>
-        <p>In the opening, points of thread form each 3D dress. This is a reverse diffusion of the points of that 3D model, computed before the site was built. It shows how such a process works. The saved steps in “From noise to cloth” come from the image model.</p>
+        <p>I wrote the prompts for the landscapes. FLUX.2 klein 4B painted the scenery, with no people in it. The portraits in the gallery and the pictures on the paper’s image sheets are all generated.</p>
+        <p>Scripts in Blender built the three dresses from the garment research. The dresses fit an existing digital human figure from Blender Studio Human Base Meshes, version 1.4.1, available free under CC0. You can explore the shapes and layers of each dress here.</p>
+        <p>The opening animation uses points from the finished 3D dress. Before building the site, I calculated their paths back from noise using reverse diffusion. The pictures in “From noise to cloth” come from a separate process. I saved those steps as the image model ran.</p>
       </div>
     </div>
     <div class="source-entry">
-      <h3>Licences</h3>
+      <h3>Licenses</h3>
       <dl class="licence-list">
-        <dt>Code</dt><dd><a href={`${links.repo}/blob/main/LICENSE`}>MIT licence</a></dd>
-        <dt>v1 and v2 weights</dt><dd><a href={`${links.repo}/blob/main/LICENSE-MODEL`}>CreativeML Open RAIL-M</a></dd>
+        <dt>Code</dt><dd><a href={`${links.repo}/blob/main/LICENSE`}>MIT license</a></dd>
+        <dt>v1 and v2 model weights</dt><dd><a href={`${links.repo}/blob/main/LICENSE-MODEL`}>CreativeML Open RAIL-M</a></dd>
         <dt>NLLB-200 translation model</dt><dd><a href="https://huggingface.co/facebook/nllb-200-distilled-600M">CC BY-NC 4.0, non-commercial use only</a></dd>
         <dt>Site fonts</dt><dd>SIL Open Font License (OFL)</dd>
       </dl>

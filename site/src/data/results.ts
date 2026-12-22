@@ -1,9 +1,11 @@
+import strings from './strings.json';
+
 export const paper = {
-  title: "Teaching a small image model the names and parts of Nepali dress",
+  title: strings.paper_title,
   author: "Prashansa Tuladhar",
   date: "December 2026",
   month: "2026-12",
-  description: "A study of garment names, visible dress parts and the limits of blind image ratings in a Nepali dress generator.",
+  description: strings.paper_description,
   repo: "https://github.com/Prasha0x0/nepali-dress-lora",
   pdf: "/paper/nepali-dress-paper.pdf",
 } as const;

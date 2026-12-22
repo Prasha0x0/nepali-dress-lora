@@ -15,45 +15,45 @@ const model = 'SD 1.5 with v2';
 const prints = [
   {
     image: outdoor, model, subject: 'Haku Patasi outdoors',
-    alt: 'A woman outdoors in a black Haku Patasi with a red border.',
-    verdict: 'The Nepali reader recognised the Haku Patasi.',
+    alt: 'Generated image of a woman outdoors wearing a black Haku Patasi with a red border.',
+    verdict: 'The Nepali reader recognized the Haku Patasi.',
   },
   {
     image: studio, model, subject: 'Haku Patasi in the studio',
-    alt: 'A studio portrait of a woman in Haku Patasi.',
-    verdict: 'The Nepali reader recognised the Haku Patasi.',
+    alt: 'Generated studio portrait of a woman wearing Haku Patasi.',
+    verdict: 'The Nepali reader recognized the Haku Patasi.',
   },
   {
-    image: app, model: 'SD 1.5 in Fast mode', subject: 'Haku Patasi against a white background',
-    alt: 'A woman in a black sari with a red border, a white shawl and red bead necklaces.',
-    verdict: 'The app found the dress name in the prompt. The red border and white shawl are visible.',
+    image: app, model: 'SD 1.5 in Fast mode', subject: 'Haku Patasi on a white background',
+    alt: 'A woman wears a black sari edged in red, with a white shawl and red bead necklaces.',
+    verdict: 'The app recognized the dress name in the prompt. Both the red border and the white shawl are visible.',
   },
   {
     image: tharu, model, subject: 'Tharu dress',
-    alt: 'A portrait from the Tharu dress prompt.',
-    verdict: 'The project records no reader verdict for this image.',
+    alt: 'A portrait generated from the prompt for Tharu dress.',
+    verdict: 'There’s no note from the reader about this portrait.',
   },
   {
     image: gunyu, model, subject: 'Gunyu Cholo',
-    alt: 'A woman in a plain printed blouse and wrap from the Gunyu Cholo prompt.',
-    verdict: 'The Nepali reader said that the Gunyu Cholo images are wrong. This one shows a plain printed blouse and wrap.',
+    alt: 'A woman wearing a printed blouse and a wrap.',
+    verdict: 'The Nepali reader said the Gunyu Cholo images were wrong. Here the model drew a plain printed blouse and a wrap.',
   },
   {
     image: chaubandi, model, subject: 'Chaubandi Cholo',
-    alt: 'A woman in a plain printed blouse and wrap from the Chaubandi Cholo prompt.',
-    verdict: 'The Nepali reader said that the Chaubandi Cholo images are wrong. This one shows a plain printed blouse and wrap.',
+    alt: 'Generated portrait of a woman wearing a blouse and a wrap.',
+    verdict: 'For Chaubandi Cholo, the reader also said the clothing was wrong. This portrait shows a plain printed blouse and a wrap.',
   },
   {
     image: before, model: 'SD 1.5 with v1', subject: 'Haku Patasi',
-    alt: 'A black sari and heavy necklaces. The sari has no red border.',
+    alt: 'Heavy necklaces hang over a black sari that has no red border.',
     score: 2.3,
-    verdict: 'The red border and shawl are missing.',
+    verdict: 'The image leaves out the red border and the shawl.',
   },
   {
     image: after, model, subject: 'Haku Patasi',
-    alt: 'A full-length portrait of a woman in a black sari with red borders.',
+    alt: 'A full-length portrait shows a woman wearing a black sari edged in red.',
     score: 4.3,
-    verdict: 'The red borders are visible on the black sari.',
+    verdict: 'You can see the red borders on the black sari.',
   },
 ];
 
@@ -61,7 +61,7 @@ const hangs = [
   { title: 'Dress portraits', note: '', prints: prints.slice(0, 6) },
   {
     title: 'One prompt, one seed',
-    note: 'The project chose this Haku Patasi pair because its score rose sharply. The average gain across seeds was smaller.',
+    note: 'I chose this Haku Patasi pair because the score rose sharply from v1 to v2. Across seeds, the average gain was smaller.',
     prints: prints.slice(6),
   },
 ];
@@ -70,9 +70,9 @@ const hangs = [
 <section id="gallery" class="reading-section print-room" aria-labelledby="gallery-title" data-print-gallery>
   <div class="wrap">
     <header class="reading-intro">
-      <p class="eyebrow">Selected images</p>
+      <p class="eyebrow">Generated images</p>
       <h2 id="gallery-title">Gallery</h2>
-      <p class="lead">Each label names the dress in the prompt and records what the image shows. Open a print for a closer look.</p>
+      <p class="lead">Each title names the dress the prompt asked for. The notes below the portraits record what the model drew and what the reader recognized. Select a picture to enlarge it.</p>
     </header>
 
     {hangs.map((hang, groupIndex) => (
@@ -93,10 +93,10 @@ const hangs = [
               </a>
               <figcaption class="print-label">
                 <p class="eyebrow">{print.model}</p>
-                <p class="print-subject"><span class="sr">Prompt subject: </span>{print.subject}</p>
-                {print.score !== undefined && <p class="print-score">AI score {print.score.toFixed(1)} of 5</p>}
+                <p class="print-subject"><span class="sr">The prompt asked for </span>{print.subject}</p>
+                {print.score !== undefined && <p class="print-score">AI score {print.score.toFixed(1)} out of 5</p>}
                 <p>{print.verdict}</p>
-                <p class="print-made">An image model made this picture. It is not a photo of a person.</p>
+                <p class="print-made">An image model generated this portrait.</p>
               </figcaption>
             </figure>
           ))}

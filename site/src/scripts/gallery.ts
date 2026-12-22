@@ -1,3 +1,5 @@
+import { put, strings } from '../data/text';
+
 function mountGallery(root: HTMLElement): void {
   const dialog = root.querySelector<HTMLDialogElement>('dialog');
   const links = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-print-link]'));
@@ -35,7 +37,7 @@ function mountGallery(root: HTMLElement): void {
     current = index;
     const subject = label.querySelector('.print-subject')?.textContent?.trim() ?? '';
     position.textContent = `${index + 1} of ${links.length}`;
-    position.setAttribute('aria-label', `Print ${index + 1} of ${links.length}. ${subject}`);
+    position.setAttribute('aria-label', put(strings.gallery.position, { n: index + 1, total: links.length, subject }));
     return true;
   }
 

@@ -17,25 +17,24 @@ import '../styles/reading.css';
         <div>
           <h3>Abstract</h3>
           <p class="journal-abstract">
-            This study asks whether a small image model can learn to draw Nepali dress from its name.
-            The second training round names the garments in each caption and keeps more of each tall photo in the frame.
-            It also trains the part of the model that reads the dress names.
-            One AI model scored the images three times, blind, against reference photos.
-            A Nepali reader found dress errors that this model missed.
+            Could I teach Stable Diffusion 1.5 to draw a Nepali dress from its name?
+            In the second training round I named the garments in the captions and kept more of each tall photo in the frame.
+            I also trained a small add-on, called an adapter, in the part of the model that reads the prompt.
+            One AI model compared the generated pictures with reference photos. It scored each picture three times without seeing the prompt or which setup produced it.
           </p>
         </div>
         <div>
           <h3>Key findings</h3>
           <ul class="journal-findings">
-            <li>With the Newar category, v2 drew the black sari with its red border in all {v2.test1Seeds} Haku Patasi images.</li>
-            <li>Across six dresses, the mean AI score rose from {dresses.all.v1} to {dresses.all.v2} out of 5.</li>
-            <li>The reader identified errors in both the Gunyu Cholo and the Chaubandi Cholo examples.</li>
+            <li>The AI identified a black sari with a red border in all {v2.test1Seeds} Haku Patasi portraits when the prompt included the Newar dress description. This test used the final v2 adapter at strength 1.0.</li>
+            <li>Across six dress prompts, the average AI score rose from {dresses.all.v1} to {dresses.all.v2} out of 5.</li>
+            <li>A Nepali reader spotted errors the AI missed in the Gunyu Cholo and Chaubandi Cholo examples.</li>
           </ul>
         </div>
       </div>
 
       <footer class="reading-actions">
-        <a class="btn" href="/paper/">Read the paper on this site</a>
+        <a class="btn" href="/paper/">Read the paper</a>
         <a class="btn quiet" href={paper.pdf}>Download the PDF</a>
       </footer>
     </article>

@@ -12,7 +12,7 @@ import Stage from '../components/Stage.astro';
 import '../styles/journey.css';
 
 const stops = [
-  { id: 'start', label: 'Noise' },
+  { id: 'start', label: 'The courtyard' },
   { id: 'haku-patasi', label: 'Haku Patasi' },
   { id: 'gunyu-cholo', label: 'Gunyu Cholo' },
   { id: 'bakkhu', label: 'Bakkhu' },
@@ -23,8 +23,8 @@ const stops = [
 ];
 ---
 <Base
-  title="Nepali dress, drawn from noise"
-  description="Walk a painted mountain path with three traditional dresses of Nepal, look at each layer and ornament in 3D, and see how a diffusion model makes them from noise."
+  title="A closer look at Nepali dress"
+  description="Explore three Nepali dresses in 3D. In a separate study, Prashansa Tuladhar tests how well an image model draws the clothing named in a prompt."
   route="/"
 >
   <div id="world" class="world" aria-hidden="true"></div>
@@ -35,19 +35,19 @@ const stops = [
       <div class="pin" data-pin>
         <Poster place="courtyard" eager />
         <div class="opening-text" data-opening-text>
-          <h1 id="site-title">Nepali dress, drawn from noise</h1>
-          <p>Walk a mountain path with three dresses of Nepal in 3D. Then see, step by step, how an image model draws one.</p>
-          <p class="opening-note">The 3D dresses are separate models, made in Blender. The image model did not make them.</p>
+          <h1 id="site-title">A closer look at Nepali dress</h1>
+          <p>Follow the path to explore three dresses in 3D. Then see how well an image model draws Nepali dress when given its name.</p>
+          <p class="opening-note">The 3D dresses are separate models made in Blender. The image model did not make them.</p>
           <div class="opening-links">
-            <a class="btn" href="#haku-patasi">Walk the path</a>
+            <a class="btn" href="#haku-patasi">Follow the path</a>
             <a class="btn quiet on-dark" href="/paper/">Read the paper</a>
           </div>
         </div>
         <div class="former js-only" data-former hidden>
-          <label for="former-range">Replay the 3D illustration</label>
+          <label for="former-range">Watch the points form the dress</label>
           <input id="former-range" type="range" min="0" max="100" value="0" aria-describedby="former-note" />
-          <button class="btn quiet on-dark tiny" type="button" id="former-replay">Play</button>
-          <p id="former-note">This is a real reverse diffusion of the points of a finished 3D model. The image model did not make this dress.</p>
+          <button class="btn quiet on-dark tiny" type="button" id="former-replay">Replay</button>
+          <p id="former-note">Points from the finished 3D dress move from scattered positions back into shape. I calculated this motion, called reverse diffusion, before building the site.</p>
         </div>
       </div>
     </section>
@@ -57,10 +57,10 @@ const stops = [
       <Stage id="haku-patasi" index="I" />
     </section>
 
-    <section class="act act-walk" data-act="walk1" aria-label="The path to the hills">
+    <section class="act act-walk" data-act="walk1" aria-label="The path to the terraced hills">
       <div class="pin" data-pin>
         <Poster place="trail" />
-        <p class="walk-line">The path climbs out of the valley. The cloth changes with the height, the work and the weather.</p>
+        <p class="walk-line">The path leaves the courtyard and climbs into the terraced hills. In the morning light, look for the yellow waist sash.</p>
       </div>
     </section>
 
@@ -69,10 +69,10 @@ const stops = [
       <Stage id="gunyu-cholo" index="II" />
     </section>
 
-    <section class="act act-walk" data-act="walk2" aria-label="The path to the high country">
+    <section class="act act-walk" data-act="walk2" aria-label="The pass into the high valley">
       <div class="pin" data-pin>
         <Poster place="pass" />
-        <p class="walk-line">Above the last terraces the air is thin and cold. A robe that wraps and ties keeps the warmth in.</p>
+        <p class="walk-line">Over the pass, the path opens onto a snowy valley. Look for the blouse sleeves beneath the long blue robe.</p>
       </div>
     </section>
 

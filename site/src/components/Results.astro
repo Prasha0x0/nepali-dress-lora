@@ -5,16 +5,16 @@ import '../styles/reading.css';
 const groups = [
   {
     title: 'One Haku Patasi prompt',
-    note: `The same ${v2.test1Seeds} seeds for each setting.`,
+    note: `I used the same ${v2.test1Seeds} seeds for each setting.`,
     rows: [
-      { dress: 'With the Newar category', v1: v2.rows[0].score, v2: v2.rows[1].score },
-      { dress: 'Without a category', v1: v2.rows[4].score, v2: v2.rows[5].score },
+      { dress: 'With the Newar description', v1: v2.rows[0].score, v2: v2.rows[1].score },
+      { dress: 'Without a category description', v1: v2.rows[4].score, v2: v2.rows[5].score },
     ],
   },
   {
     title: 'Six dress prompts',
-    note: `The same ${v2.test2Seeds} seeds for each dress and version.`,
-    rows: [...dresses.rows, { dress: 'Six-dress mean', ...dresses.all }],
+    note: `One AI model scored the dresses on a scale of 1 to 5. Both versions used the same ${v2.test2Seeds} seeds for each dress.`,
+    rows: [...dresses.rows, { dress: 'Average across six dresses', ...dresses.all }],
   },
 ];
 
@@ -26,20 +26,20 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
   <div class="wrap reading-column">
     <header class="reading-intro">
       <h2 id="results-title">Results</h2>
-      <p class="lead">One AI model rated each image three times and did not see the prompt or the name of the image model. It gave a score for the dress and marked the dress parts that it saw. A reader who knows the clothes can still find errors.</p>
+      <p class="lead">One AI model rated each image three times without seeing the prompt or knowing which setup produced the picture. It gave the dress a score and recorded which parts it could see.</p>
     </header>
 
     <figure class="score-figure">
       <figcaption>
         <h3>How the scores changed from v1 to v2</h3>
-        <p class="small">Mean AI score, from 1 to 5. A ring marks v1. A solid dot marks v2.</p>
+        <p class="small">Each mark shows an average AI score on a scale of 1 to 5. The ring marks the first round (v1) and the solid dot marks the second (v2).</p>
       </figcaption>
       {groups.map(group => (
         <div class="score-group">
           <h4>{group.title}</h4>
           <p class="small">{group.note}</p>
           <table class="score-table">
-            <caption class="sr">{group.title}, mean scores by version</caption>
+            <caption class="sr">{group.title}, average scores for v1 and v2</caption>
             <thead>
               <tr>
                 <th scope="col">Prompt</th>
@@ -73,15 +73,16 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
 
     <div class="reading-part">
       <h3>Four setups on the same prompts</h3>
-      <p>Each setup made {benchmark.perSetup} images from seven prompts and three seeds. Each pair used the same prompt and seed. Standard and Fast used SD 1.5 with v2. The two newer models had no project training.</p>
+      <p>Each setup produced {benchmark.perSetup} images from seven prompts and three seeds. I paired pictures by the description I asked for and the seed number. Different model families can start with different noise even with the same seed. Only SD 1.5 received an extra prompt saying what to avoid.</p>
+      <p>Standard and Fast both used SD 1.5 with v2. I tested the two newer models without training them on this project’s photos.</p>
       <table class="benchmark-table">
-        <caption>Mean AI score, time per image and paired difference from Standard mode</caption>
+        <caption>Mean AI dress scores, median generation time per image on a T4 after warm-up, and paired score differences from Standard mode</caption>
         <thead>
           <tr>
             <th scope="col">Setup</th>
-            <th scope="col">Score of 5</th>
-            <th scope="col">T4 seconds</th>
-            <th scope="col">Paired test</th>
+            <th scope="col">Score out of 5</th>
+            <th scope="col">Median T4 seconds</th>
+            <th scope="col">Paired difference</th>
           </tr>
         </thead>
         <tbody>
@@ -95,7 +96,7 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
                   <>
                     {signed(row.difference)}
                     <span class="bench-detail">p = {row.p}</span>
-                    {row.id === 'klein4b' && <span class="bench-detail">not clear</span>}
+                    {row.id === 'klein4b' && <span class="bench-detail">uncertain</span>}
                   </>
                 )}
               </td>
@@ -103,14 +104,15 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
           ))}
         </tbody>
       </table>
-      <p class="small">Standard and Fast made 512 × 768 images. The newer models made 768 × 1152 images. Z-Image Turbo did not fit on a T4 with the software used in this test.</p>
-      <p>For klein against Fast mode, the result is <strong>not clear</strong>. The paired mean difference was {signed(klein.difference)} points, with a {klein.confidencePct}% interval from {signed(klein.interval[0])} to {signed(klein.interval[1])}.</p>
+      <p class="small">Standard and Fast produced 512 × 768 images. The two newer models produced 768 × 1152 images. With the software I used, Z-Image Turbo needed more memory than the T4 had.</p>
+      <p>For FLUX.2 klein 4B compared with Fast mode, the average difference across pairs was {signed(klein.difference)} points. The {klein.confidencePct}% interval ran from {signed(klein.interval[0])} to {signed(klein.interval[1])} points. It includes zero, so <strong>the comparison is inconclusive</strong>.</p>
     </div>
 
     <aside class="reader-note" aria-labelledby="reader-title">
       <h3 id="reader-title">What a Nepali reader saw</h3>
-      <p>The reader said the Haku Patasi images were right. The Gunyu Cholo and Chaubandi Cholo images were wrong. They show a plain printed blouse and a wrap. In the comparison of v1 and v2, the AI model gave the v2 image of each of these two dresses a mean score of {v2.selectedImages.gunyu.toFixed(1)} of 5. Trust the reader.</p>
-      <p>A new training round for {nextRound.dresses.join(' and ')} is in progress. It uses photos that show the garment parts and ornaments. This round has no evaluation results yet.</p>
+      <p>The reader recognized the Haku Patasi. They said the Gunyu Cholo and Chaubandi Cholo images showed the wrong clothing. The gallery portraits show a plain printed blouse and a wrap.</p>
+      <p>Two separate v2 pictures, one for each dress, appear in the published comparison with v1. Each averaged {v2.selectedImages.gunyu.toFixed(1)} out of 5 across three AI ratings. Across all six seeds, the v2 averages were {dresses.rows[2].v2.toFixed(2)} for Gunyu Cholo and {dresses.rows[1].v2.toFixed(2)} for Chaubandi Cholo.</p>
+      <p>I’m working on a new training round for {nextRound.dresses.join(' and ')} using photos that show the garment parts and ornaments. I don’t have results from that round yet.</p>
     </aside>
   </div>
 </section>

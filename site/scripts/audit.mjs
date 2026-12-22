@@ -112,12 +112,14 @@ async function partSentences() {
   // The build puts the manifest into the page, so the source file says what a reader must find there.
   const sentences = new Set();
   const { models } = JSON.parse(await readFile('src/data/models.json', 'utf8'));
+  const words = JSON.parse(await readFile('src/data/part-text.json', 'utf8'));
   if (!Array.isArray(models) || !models.length) throw new Error('Empty model list');
   for (const model of models) {
     for (const part of model.parts) {
       if (part.kind === 'figure') continue;
-      if (typeof part.sentence !== 'string' || !part.sentence.trim()) throw new Error(`Missing sentence for ${model.id}/${part.id}`);
-      sentences.add(part.sentence.trim());
+      const sentence = words[model.id]?.[part.id]?.sentence;
+      if (!sentence) throw new Error(`Missing sentence for ${model.id}/${part.id}`);
+      sentences.add(sentence);
     }
   }
   return [...sentences];

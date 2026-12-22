@@ -6,8 +6,8 @@ const x = (score: number) => 155 + 150 * (score - low) / (high - low);
 <figure class="paper-plate">
   <div class="paper-panels">
     {benchmark.rows.map(b => <svg class="paper-chart" viewBox="0 0 324 229" role="img" aria-labelledby={`bench-${b.id} desc-${b.id}`}>
-      <title id={`bench-${b.id}`}>{b.setup} scores by prompt</title>
-      <desc id={`desc-${b.id}`}>Dots show prompt means on the full rating scale. The vertical line marks the overall mean of {b.score.toFixed(2)}.</desc>
+      <title id={`bench-${b.id}`}>Dress scores for {b.setup} by prompt</title>
+      <desc id={`desc-${b.id}`}>Each dot shows the average dress score for one prompt on the full rating scale. The vertical dashed line marks the overall average of {b.score.toFixed(2)}.</desc>
       <text x="6" y="18" class="chart-heading">{b.setup}</text>
       <text x="6" y="39">Mean {b.score.toFixed(2)}</text>
       {Array.from({ length: high - low + 1 }, (_, i) => i + low).map(t => <g>
@@ -21,5 +21,5 @@ const x = (score: number) => 155 + 150 * (score - low) / (high - low);
       </g>)}
     </svg>)}
   </div>
-  <figcaption>Each dot averages the ratings for one prompt. The vertical dashed line is the setup mean. The first two prompts both ask for Haku Patasi.</figcaption>
+  <figcaption>Dots to the right of the dashed line mark prompts that scored above that setup's average. The first two rows ask for Haku Patasi in different words.</figcaption>
 </figure>

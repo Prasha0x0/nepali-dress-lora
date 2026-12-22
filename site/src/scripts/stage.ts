@@ -1,3 +1,4 @@
+import { strings } from '../data/text';
 import { dresses, type DressId } from '../data/dresses';
 import type { World, HotspotView } from '../scene/world';
 
@@ -32,6 +33,11 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
   const isolate = element<HTMLButtonElement>('[data-action="isolate"]');
   const about = element<HTMLDetailsElement>('.stage-about');
   const scroller = element<HTMLElement>('.stage-scroll');
+  // The arrow at the lower edge goes away when all text was read.
+  const more = () => scroller.toggleAttribute('data-more', scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 12);
+  scroller.addEventListener('scroll', more, { passive: true });
+  new ResizeObserver(more).observe(scroller);
+  for (const group of scroller.querySelectorAll('details')) group.addEventListener('toggle', more);
   const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-part]'));
   const controls = Array.from(root.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input'));
   const pins = new Map<string, HTMLButtonElement>();
@@ -101,12 +107,16 @@ function attachStage(world: World, id: DressId, root: HTMLElement): StageBinding
       if (chip && group) {
         group.open = true;
         const box = scroller.getBoundingClientRect(), at = chip.getBoundingClientRect();
-        if (at.top < box.top || at.bottom > box.bottom) scroller.scrollTop += at.top - box.top - box.height / 3;
+        // The name of the group stays above its buttons if there is room, so no row is cut at an edge.
+        const head = box.height > 128 ? 44 : 6;
+        if (at.top < box.top + head - 4 || at.bottom > box.bottom - 36) scroller.scrollTop += at.top - box.top - head;
+        const row = chip.parentElement!;
+        row.scrollLeft += at.left - row.getBoundingClientRect().left - 40;
       }
     } else {
       const prompt = document.createElement('p');
       prompt.className = 'small';
-      prompt.textContent = 'Choose a part to read its label.';
+      prompt.textContent = strings.stage.choose;
       detail.replaceChildren(prompt);
     }
   }

@@ -6,7 +6,7 @@ until ssh -o ConnectTimeout=10 h0 'head -1 ~/work/nepali-dress/data/v3/STATUS.md
 sleep 5
 rsync -a --delete h0:work/nepali-dress/data/v3/ $D/ >> $L 2>&1 || exit 1
 rsync -a h0:work/nepali-dress/data/removal_round2.csv . >> $L 2>&1 || exit 1
-$PY v3_manifest.py $D/metadata.jsonl $D v4_set.jsonl --steps 2000 >> $L 2>&1 || exit 1
+$PY v3_manifest.py $D/metadata.jsonl $D v4_set.jsonl --steps 1500 >> $L 2>&1 || exit 1
 $PY merge_sets.py $D v4_set.jsonl v0_keep.jsonl ../data/v0 ../data/v4m v4_all.jsonl >> $L 2>&1 || exit 1
 # Safety: no photo of the removal list, and no id of the test split, may be in the training list.
 $PY check_clean.py v4_all.jsonl removal_round2.csv $D/metadata.jsonl >> $L 2>&1 || { echo "Error: the list is not clean" >> $L; exit 1; }
@@ -17,7 +17,7 @@ while [ -f HOLD ]; do sleep 3; done
 $PY klein_prep.py --manifest v4.jsonl --images ../data/v4m --cache ../cache/v4 --levels lo,hi >> $L 2>&1 || exit 1
 SH=$($PY shares.py v4.jsonl)
 for try in 1 2 3; do
-  $PY klein_train.py --manifest v4.jsonl --cache ../cache/v4 --out ../runs/klein_v4 --steps 2000 --save-every 125 --keep-every 250 \
+  $PY klein_train.py --manifest v4.jsonl --cache ../cache/v4 --out ../runs/klein_v4 --steps 1500 --save-every 125 --keep-every 250 \
     --levels lo:0.5,hi:0.5 --no-ckpt-blocks 8 --shares "$SH" >> $L 2>&1 && break
   sleep 10
 done

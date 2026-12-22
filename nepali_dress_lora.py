@@ -1022,9 +1022,9 @@ def romanized_to_english(text):
     return ", ".join(out)
 
 
-# Small words and verb endings of romanized Nepali. One of them alone can be English or a name ("Ma", "hai").
-_NEPALI_GRAMMAR = re.compile(r"\b(?:[a-z]+(?:dai|dei|eki|eko|ideu|ichhin|inchhin)|chha|chhan|chhin|chaiyo|hos|ra|ma|ko|ki|lai|le|bata|"
-                             r"sanga|jasto|pani|hai|euta|euti|mero|meri)\b", re.I)
+# Small words and verb endings of romanized Nepali. One of them alone can be English, and with a capital a name ("Le Mans").
+_NEPALI_GRAMMAR = re.compile(r"\b(?:(?i:[a-z]+(?:dai|dei|eki|eko|ideu|ichhin|inchhin))|chha|chhan|chhin|chaiyo|hos|ra|ma|ko|ki|lai|le|bata|"
+                             r"sanga|jasto|pani|hai|euta|euti|mero|meri)\b")
 
 
 def looks_nepali(text):
@@ -1040,7 +1040,8 @@ def prompt_to_english(text, translate):
     found = []
     text = canonical_names(text, found)
     if hasattr(translate, "word_list"):
-        text = translate(text) if looks_nepali(text) or len(translate.word_list(text)) > 1 else text
+        words = [line.partition(" = ")[0] for line in translate.word_list(text)]       # "Nilo" or "Seto" can be a name
+        text = translate(text) if looks_nepali(text) or any(w[0].islower() and w not in _UNCLEAR for w in words) else text
     else:
         text = romanized_to_english(text)
     if translate and re.search(r"[ऀ-ॿ]", text):
@@ -1395,7 +1396,7 @@ def release_app(error=None):
     if "demo" in globals():
         demo.close()
     with GPU_LOCK:
-        free_gpu("demo", "app_pipe", "tiny_vae", "translator", "SCHEDULERS", "safety_checker")
+        free_gpu("demo", "app_pipe", "tiny_vae", "translator", "nllb", "SCHEDULERS", "safety_checker")   # nllb: older versions
 
 
 release_app()                                         # a second run of this cell
@@ -1460,8 +1461,9 @@ class GemmaTranslator:
             piece = self.tok.convert_ids_to_tokens(t)
             while piece:
                 n = next((n for n in range(len(piece), 0, -1) if piece[:n] in self.pieces), 0)
-                if n:
-                    out.append(self.pieces[piece[:n]])
+                # a character that has no piece of its own is written with its bytes
+                names = [piece[:n]] if n else [f"<0x{b:02X}>" for b in piece[0].encode()]
+                out += [self.pieces[name] for name in names if name in self.pieces]
                 piece = piece[max(n, 1):]
         return out
 
@@ -1497,7 +1499,8 @@ class GemmaTranslator:
         answer = self.tok.decode([self.ids[i] for i in y[0, len(rows):].tolist()], skip_special_tokens=True)
         out = answer.partition("English:")[2].strip().strip('"')
         meaning = lambda m: next((line.partition(" = ")[2] for line in self.word_list(m.group())), "")
-        out = re.sub(r"\s+", " ", re.sub(r"[ऀ-ॿ]+", meaning, out)).strip()       # a word that the model left in Devanagari
+        out = re.sub(r"[ऀ-ॣ०-ॿ]+", meaning, re.sub(r"[।॥]", ".", out))      # a word that the model left in Devanagari
+        out = re.sub(r"\s+", " ", out).strip()
         if not re.search(r"[A-Za-z]{2}", out):
             raise gr.Error("The translator found no English words for this prompt. Please write it in a different way.")
         return out
@@ -1507,18 +1510,21 @@ class NllbTranslator:
     """Devanagari -> English, on the CPU."""
 
     def __init__(self, folder, lock, closed):
+        self.lock, self.closed = lock, closed
         self.tok = AutoTokenizer.from_pretrained(folder, src_lang=SOURCE_LANG)
         self.model = M2M100ForConditionalGeneration.from_pretrained(folder, use_safetensors=True, dtype=torch.float32).eval()
 
     def __call__(self, text):
-        with torch.no_grad():
+        with self.lock, torch.no_grad():
+            if self.closed.is_set():
+                raise gr.Error("The app is stopped.")
             y = self.model.generate(**self.tok(text, return_tensors="pt", truncation=True), max_length=200,
                                     forced_bos_token_id=self.tok.convert_tokens_to_ids("eng_Latn"))
         return self.tok.batch_decode(y, skip_special_tokens=True)[0]
 
 
 def load_translator(name, revision, make, closed, lock, ready, error):
-    """Load the translator in the background, so the app starts while it downloads (3.3 GB).
+    """Load the translator in the background, so the app starts while it downloads (5 GB, without a GPU 2.5 GB).
     The arguments belong to one run of this cell: a thread that is still downloading must not change a newer app."""
     global translator
     try:
@@ -1534,9 +1540,9 @@ def load_translator(name, revision, make, closed, lock, ready, error):
 
 def no_translator(text):
     """Stands in while there is no translator. Romanized Nepali still works, word by word."""
-    if not translator_ready.is_set():    # do not wait here: other people wait for the same queue
+    if not translator_error:             # do not wait here: other people wait for the same queue
         raise gr.Error("The Nepali translator is still loading. Try again in a minute, or write in English.")
-    print("The Nepali translator did not load:", translator_error[0] if translator_error else "no translator")
+    print("The Nepali translator did not load:", translator_error[0])
     raise gr.Error("The Nepali translator did not load. Please write in English or romanized Nepali.")
 
 
@@ -1802,19 +1808,26 @@ def generate_steps(mode, **job):
 
 def app_generate(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size,
                  mode=DEFAULT_MODE):
-    steps = KLEIN_STEPS if KLEIN else min(max(int(steps), 1), MAX_STEPS)
+    steps, closed = KLEIN_STEPS if KLEIN else min(max(int(steps), 1), MAX_STEPS), APP_CLOSED
     nepali = SOURCE_LANG and looks_nepali(canonical_names(user_prompt or "", []))
     yield {out_status: "Translating your prompt into English." if nepali else "Reading your prompt.",
            step_in: gr.update(interactive=False), out_frames: []}
+    if closed.is_set():                           # a request of a stopped app must not use the models of the next run
+        return
+    message = None
     try:
         (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
     except gr.Error as e:
-        yield {out_status: e.message}             # the message stays after the error box closes
-        raise
+        message = e.message                       # the text only: the traceback keeps the translator in memory
+    if message:
+        yield {out_status: message}               # the message stays after the error box closes
+        raise gr.Error(message)
     w, h = SIZES[size]
     wait = SOURCE_LANG and not translator_ready.is_set() and GPU_LOCK.locked()      # for a few seconds
     status = note + ("The Nepali translator is loading. Your image starts after that." if wait else "Starting from noise.")
     yield {out_status: status, out_prompt: prompt_en, out_seed: seed}
+    if closed.is_set():
+        return
     checked = 0.0
     for event in generate_steps(mode, prompt=prompt_en, seed=seed, adapter=MODEL_CHOICES[model_label],
                                 scale=float(strength), steps=steps, guidance=guidance, negative_prompt=negative,
@@ -1852,17 +1865,23 @@ def show_step(frames, step):
 
 def app_compare(user_prompt, category_label, model_label, strength, steps, guidance, seed, negative, size,
                 mode=DEFAULT_MODE):
-    steps, gallery = min(max(int(steps), 1), MAX_STEPS), []
+    steps, gallery, closed, message = min(max(int(steps), 1), MAX_STEPS), [], APP_CLOSED, None
     yield {out_status: "Reading your prompt.", out_gallery: gr.update(value=[], visible=True)}
+    if closed.is_set():
+        return
     try:
         (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
     except gr.Error as e:
-        yield {out_status: e.message}
-        raise
+        message = e.message
+    if message:
+        yield {out_status: message}
+        raise gr.Error(message)
     w, h = SIZES[size]
     yield {out_prompt: prompt_en, out_seed: seed}
     for n, (label, adapter) in enumerate(MODEL_CHOICES.items(), 1):
         yield {out_status: f"Making image {n} of {len(MODEL_CHOICES)}: {label}."}
+        if closed.is_set():
+            return
         img, nsfw = locked_generate(mode, prompt=prompt_en, seed=seed, adapter=adapter, scale=float(strength),
                                     steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w)
         gallery.append((img, label + (" (blocked by the safety checker)" if nsfw else "")))

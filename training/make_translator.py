@@ -45,6 +45,8 @@ def wanted(tok, prompt):
 
 
 def main(out):
+    if out.exists():
+        sys.exit(f"{out} exists already. Give a new folder.")
     prompt = json.loads(PROMPT.read_text(encoding="utf-8"))
     tok = AutoTokenizer.from_pretrained(BASE, revision=REVISION)
     keep = wanted(tok, prompt)

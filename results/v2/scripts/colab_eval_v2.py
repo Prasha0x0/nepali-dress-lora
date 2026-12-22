@@ -4,11 +4,14 @@ usage (on Colab):
   python3 colab_eval_v2.py check
   python3 colab_eval_v2.py gen <jobs.json> <out_dir>
 
-Models: base, v1 (finetuned_lora), v2_<step> (checkpoints_v2/step_<step>), v2 (finetuned_lora_v2).
+Models: base, v1 (finetuned_lora or released_lora/v1), v2_<step> (the newest run in checkpoints_v2),
+v2 (finetuned_lora_v2 or released_lora/v2).
 The "check" mode proves that switching models does not leave the v2 text-encoder adapter active.
-Restart-safe: existing images are skipped. Writes <out_dir>/results.csv and <out_dir>.zip.
+Restart-safe: an image is skipped if its job did not change. Writes <out_dir>/results.csv (column "path": the image, relative to
+<out_dir>) and <out_dir>.zip. For blind_v2.py, unpack the zip and copy results.csv to <test>_results.csv.
 """
 import csv
+import hashlib
 import json
 import shutil
 import sys
@@ -23,12 +26,15 @@ LORA = "pytorch_lora_weights.safetensors"
 
 
 def model_dirs():
-    d = {"v1": P / "finetuned_lora"}
-    for c in sorted((P / "checkpoints_v2").glob("step_*")):
+    first = lambda *folders: next((P / f for f in folders if (P / f / LORA).exists()), None)     # like the app
+    v1, v2 = first("finetuned_lora", "released_lora/v1"), first("finetuned_lora_v2", "released_lora/v2")
+    d = {"v1": v1} if v1 else {}
+    runs = sorted((P / "checkpoints_v2").glob("run_*"))      # the newest training run; older notebooks had no runs
+    for c in sorted((runs[-1] if runs else P / "checkpoints_v2").glob("step_*")):
         if (c / LORA).exists():
             d[f"v2_{c.name.split('_')[1]}"] = c
-    if (P / "finetuned_lora_v2" / LORA).exists():
-        d["v2"] = P / "finetuned_lora_v2"
+    if v2:
+        d["v2"] = v2
     return d
 
 
@@ -95,15 +101,21 @@ def gen(jobs_path, out):
     names = sorted({j["model_key"] for j in jobs} - {"base"})
     pipe = load_pipe(names)
     res = out / "results.csv"
-    done = {r["id"] for r in csv.DictReader(res.open(encoding="utf-8"))} if res.exists() else set()
-    fields = list(jobs[0]) + ["tokens", "seconds", "nsfw", "file"]
-    with res.open("a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        if not done:
-            w.writeheader()
+    sha = {n: hashlib.sha256((model_dirs()[n] / LORA).read_bytes()).hexdigest() for n in names}
+    jobs = [{**j, "weights_sha256": sha.get(j["model_key"], "")} for j in jobs]
+    same = lambda r, j: all(r.get(k) == str(v) for k, v in j.items())      # same prompt, seed, settings and weights
+    rows = {r["id"]: r for r in csv.DictReader(res.open(encoding="utf-8"))} if res.exists() else {}
+    done = {str(j["id"]): rows[str(j["id"])] for j in jobs if str(j["id"]) in rows and same(rows[str(j["id"])], j)
+            and (out / f"{j['id']}.png").exists()}
+    fields = list(jobs[0]) + ["tokens", "seconds", "nsfw", "path"]
+    with res.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(done.values())
+        f.flush()
         for n, j in enumerate(jobs, 1):
             dst = out / f"{j['id']}.png"
-            if j["id"] in done and dst.exists():
+            if str(j["id"]) in done:
                 continue
             t0 = time.time()
             use_model(pipe, j["model_key"], j["strength"])
@@ -116,7 +128,7 @@ def gen(jobs_path, out):
             r.images[0].save(tmp)
             tmp.replace(dst)
             ntok = len(pipe.tokenizer(j["prompt"])["input_ids"])
-            w.writerow({**j, "tokens": ntok, "seconds": round(time.time() - t0, 1), "nsfw": nsfw, "file": dst.name})
+            w.writerow({**j, "tokens": ntok, "seconds": round(time.time() - t0, 1), "nsfw": nsfw, "path": dst.name})
             f.flush()
             print(f"[{n}/{len(jobs)}] {j['id']} {j['model_key']} s={j['strength']} {time.time() - t0:.1f}s", flush=True)
     shutil.make_archive(str(out), "zip", str(out))

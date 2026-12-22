@@ -1,0 +1,1 @@
+{py} -m pip install -q "diffusers @ git+https://github.com/huggingface/diffusers@6edb1d812d10133d8f76ffe8c7cd2a823ca63798" transformers==5.27.1 peft==0.22.0 accelerate==1.16.0 safetensors==0.8.0 huggingface_hub==2.8.0 hf_xet

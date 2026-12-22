@@ -23,12 +23,18 @@ def main():
     ap.add_argument("--cache", required=True)
     ap.add_argument("--levels", default="lo")
     ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--check", action="store_true", help="only say if the cache is complete (exit code 0)")
     a = ap.parse_args()
     cache = Path(a.cache)
     (cache / "text").mkdir(parents=True, exist_ok=True)
     rows = read_jsonl(a.manifest)
 
     texts = [t for t in dict.fromkeys([""] + [c for r in rows for c in r["captions"]]) if not text_file(cache, t).exists()]
+    todo = [(lv, r) for lv in a.levels.split(",") for r in {r["id"]: r for r in rows}.values()
+            if not (cache / f"latent_{lv}" / f"{r['id']}.pt").exists()]
+    if a.check:
+        print("missing texts:", len(texts), "missing latents:", len(todo), flush=True)
+        raise SystemExit(bool(texts or todo))
     if texts:
         tok, te = load_text_encoder()
         for i in range(0, len(texts), a.batch):
@@ -41,6 +47,9 @@ def main():
         del te
         free()
 
+    if not todo:
+        print("PREP_DONE", len(rows), "images (complete cache)", flush=True)
+        return
     vae = load_vae()
     for level in a.levels.split(","):
         d = cache / f"latent_{level}"

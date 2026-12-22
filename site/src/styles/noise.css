@@ -68,7 +68,9 @@
 }
 
 .noise-picker button {
+  display: flex;
   flex: 0 0 clamp(5.4rem, 22vw, 6.5rem); /* On a phone, the fourth one is cut and shows that there are more. */
+  flex-direction: column;
   padding: 0 0 var(--s-2);
   border: 1px solid var(--border);
   background: #10161d;

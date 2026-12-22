@@ -75,8 +75,8 @@ if (older.length) tabs.push({ id: 'v2', name: words.tab_v2 });
             aria-labelledby={`noise-${run.id}`}>
             <figure class="noise-stage js-only">
               <div class="noise-mount">
-                <img data-main loading="lazy" width={run.width} height={run.height}
-                  alt={put(words.start_alt, { dress: name })} decoding="async" />
+                <img data-main width={run.width} height={run.height}
+                  alt={put(words.start_alt, { dress: name })} decoding="sync" />
               </div>
               <figcaption data-caption class="small"></figcaption>
             </figure>
@@ -148,8 +148,8 @@ if (older.length) tabs.push({ id: 'v2', name: words.tab_v2 });
           <article class="noise-plate" data-dress={run.dress} aria-labelledby={`noise-${run.id}`}>
             <figure class="noise-stage js-only">
               <div class="noise-mount">
-                <img data-main loading="lazy" width={run.width} height={run.height}
-                  alt={put(words.start_alt, { dress: run.dress })} decoding="async" />
+                <img data-main width={run.width} height={run.height}
+                  alt={put(words.start_alt, { dress: run.dress })} decoding="sync" />
               </div>
               <figcaption data-caption class="small"></figcaption>
             </figure>

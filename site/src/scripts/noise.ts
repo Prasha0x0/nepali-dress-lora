@@ -49,7 +49,11 @@ function makeViewer(plate: HTMLElement) {
   let step = 0;
   let timer: number | undefined;
   let active = false;
-  const neighbours = new Map<string, HTMLImageElement>();
+  /** The picture of the run that was on the screen before this one. */
+  let before: string | undefined;
+  let borrowed = false;
+  /** The large pictures of this run. `ready` is true when a picture is decoded, or when it failed. */
+  const large = new Map<string, { image: HTMLImageElement; ready: boolean }>();
 
   function stop() {
     window.clearInterval(timer);
@@ -57,22 +61,37 @@ function makeViewer(plate: HTMLElement) {
     if (play) play.textContent = words.play;
   }
 
-  function preloadNeighbours() {
-    const urls = new Set<string>();
-    for (const position of [step - 1, step + 1]) {
-      const url = frames[position]?.[view];
-      if (url) urls.add(url);
+  function load(url: string, priority: 'high' | 'low') {
+    if (large.has(url)) return;
+    const image = new Image();
+    const entry = { image, ready: false };
+    large.set(url, entry);
+    image.fetchPriority = priority;
+    image.src = url;
+    const done = () => {
+      entry.ready = true;
+      showPicture();
+    };
+    image.decode().then(done, done);
+  }
+
+  /** Swap only to a decoded picture. Until then: the last picture of this run, or its small preview, or the picture of the run before. */
+  function showPicture() {
+    const frame = frames[step];
+    const url = frame?.[view];
+    if (!active || !main || !frame || !url) return;
+    const ready = large.get(url)?.ready;
+    const thumb = view === 'expected' && frame.expectedThumb ? frame.expectedThumb : frame.heldThumb;
+    const own = main.hasAttribute('src') && !borrowed;
+    if (ready || (!own && large.get(thumb)?.ready)) {
+      const src = ready ? url : thumb;
+      if (main.getAttribute('src') !== src) main.src = src;
+      borrowed = false;
+    } else if (!own && before && !borrowed) {
+      main.src = before;
+      borrowed = true;
     }
-    for (const url of neighbours.keys()) {
-      if (!urls.has(url)) neighbours.delete(url);
-    }
-    for (const url of urls) {
-      if (neighbours.has(url)) continue;
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = url;
-      neighbours.set(url, image);
-    }
+    main.toggleAttribute('data-waiting', !ready);
   }
 
   const render = () => {
@@ -80,7 +99,13 @@ function makeViewer(plate: HTMLElement) {
     const url = frame?.[view];
     if (!active || !frame || !url) return;
 
-    if (main.getAttribute('src') !== url) main.src = url;
+    if (!main.hasAttribute('src') || borrowed) load(view === 'expected' && frame.expectedThumb ? frame.expectedThumb : frame.heldThumb, 'high');
+    load(url, 'high');
+    for (const item of frames) {
+      const other = item[view];
+      if (other) load(other, 'low');
+    }
+    showPicture();
     const subject = plate.dataset.dress ?? 'garment';
     main.alt = frame.alt ?? put(step === 0 ? words.start_alt : view === 'held' ? words.held_alt : words.expected_alt, { dress: subject, step: frame.step });
     caption.textContent = frame.sentence;
@@ -93,7 +118,6 @@ function makeViewer(plate: HTMLElement) {
       item.button.setAttribute('aria-pressed', String(position === step));
       item.element.toggleAttribute('data-current', position === step);
     });
-    preloadNeighbours();
   };
 
   function selectStep(position: number) {
@@ -158,6 +182,8 @@ function makeViewer(plate: HTMLElement) {
         syncMotion();
         return;
       }
+      const next = frames[step + 1]?.[view];
+      if (next && !large.get(next)?.ready) return;
       step++;
       render();
       if (step >= last) stop();
@@ -167,13 +193,12 @@ function makeViewer(plate: HTMLElement) {
   return {
     syncMotion,
     stop,
-    setActive(value: boolean) {
+    picture: () => (active ? main.getAttribute('src') ?? undefined : undefined),
+    setActive(value: boolean, shown?: string) {
       active = value;
+      before = shown;
       if (active) render();
-      else {
-        stop();
-        neighbours.clear();
-      }
+      else stop();
       syncMotion();
     },
   };
@@ -196,12 +221,14 @@ function initNoise() {
 
   // The large pictures load only for the chosen prompt, and only when the visitor is near this part of the page.
   let near = false;
+  let shown: string | undefined;
   function show(group: NonNullable<(typeof panels)[number]>, active: boolean) {
+    for (const other of panels) for (const viewer of other?.viewers ?? []) shown = viewer?.picture() ?? shown;
     group.viewers.forEach((viewer, index) => {
       const plate = group.plates[index];
       const chosen = !group.picks.length || index === group.chosen;
       if (plate) plate.hidden = !chosen;
-      viewer?.setActive(active && near && chosen);
+      viewer?.setActive(active && near && chosen, shown);
     });
     group.picks.forEach((pick, index) => pick.setAttribute('aria-pressed', String(index === group.chosen)));
   }

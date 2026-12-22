@@ -210,21 +210,90 @@ def test_romanized_words_from_the_klein_prompts():
 def test_klein_category():
     cat, garment = NS["klein_category"], NS["GARMENT_OF"]
     for t, g in (("हाकु पटासी", "haku_patasi"), ("haku patasi", "haku_patasi"), ("gunyo cholo", "gunyu_cholo"),
-                 ("chaubandi cholo", "gunyu_cholo"), ("चौबन्दी चोलो", "gunyu_cholo"), ("bakhu", "bakkhu"), ("बख्खु", "bakkhu"),
+                 ("bakhu", "bakkhu"), ("बख्खु", "bakkhu"),
                  ("a woman in a chuba", "bakkhu"), ("a Sherpa woman in a chuba", "bakkhu"), ("छुबा", "bakkhu"),
                  ("angi lagayeki mahila", "bakkhu"), ("aangi", "bakkhu"), ("आङ्गी", "bakkhu")):
         assert garment[cat(t)] == g, t
     assert cat("a Sherpa guide") == "sherpa" and "sherpa" not in garment
+    for t in ("chaubandi cholo", "चौबन्दी चोलो"):                  # its own phrase, not the skirt and jewelry of the Gunyu Cholo
+        assert cat(t) == "chaubandi_cholo" and "chaubandi_cholo" not in garment
     for t in ("a street in Kathmandu", "an angry man", "a singing bird", "Angie at the market", "a hanging lamp"):
         assert cat(t) is None, t
+
+
+def test_two_dresses_in_one_prompt():
+    named, klein = NS["dress_categories"], lambda t: NS["dress_categories"](t, klein=True)
+    for t, cats in (("a woman in a bakkhu beside a woman in haku patasi", {"newar", "bakkhu"}),
+                    ("हाकु पटासी र बख्खु लगाएका दुई महिला", {"newar", "bakkhu"}),
+                    ("haku patasi lagayeki mahila ra gunyo cholo lagayeki keti", {"newar", "gunyu_cholo"}),
+                    ("two women, one in gunyu cholo and one in chaubandi cholo", {"gunyu_cholo", "chaubandi_cholo"}),
+                    ("a gunyu cholo and a chaubandi cholo", {"gunyu_cholo", "chaubandi_cholo"}),
+                    ("a woman in haku patasi and a man in a dhaka topi", {"newar", "dhaka_topi"}),
+                    ("a man in daura suruwal next to a woman in gunyu cholo", {"daura_suruwal", "gunyu_cholo"})):
+        assert set(named(t)) == set(klein(t)) == cats and len(named(t)) == 2, t
+    # a cap, a blouse or an apron is a part of the outfit of the same person
+    for t, cat in (("a man in daura suruwal and a dhaka topi", "daura_suruwal"), ("a dhaka topi with a daura suruwal", "daura_suruwal"),
+                   ("a man in daura suruwal and his dhaka topi", "daura_suruwal"),
+                   ("a woman in a gunyu and chaubandi cholo", "gunyu_cholo"), ("gunyu cholo with a red chaubandi cholo", "gunyu_cholo"),
+                   ("haku patasi with a dhaka blouse", "newar"), ("a bakkhu with a pangden", "bakkhu"),
+                   ("two women in haku patasi", "newar"), ("a red makhamali chaubandi cholo", "chaubandi_cholo")):
+        assert named(t) == klein(t) == [cat], t
+    assert klein("a man in a bakkhu and a woman in a chuba") == ["bakkhu"]      # two names of one dress
+
+
+def test_garment_names_win_over_names_of_peoples():
+    named = NS["dress_categories"]
+    for t, cat in (("a Sherpa woman in haku patasi", "newar"), ("a Gurung woman in gunyu cholo", "gunyu_cholo"),
+                   ("a Newari dress on a woman in a bakkhu", "bakkhu"), ("a Tharu woman", "tharu"), ("a Limbu woman", "limbu"),
+                   ("a woman in a Newari dress", "newar"), ("a Jyapu dress", "newar")):
+        assert named(t) == [cat], t
+    assert named("A Jyapu farmer in jeans") == []
 
 
 def test_klein_prompt():
     f, texts = NS["klein_prompt"], NS["GARMENT_TEXT"]
     assert f("a woman in haku patasi", "newar") == "a woman in haku patasi. " + texts["haku_patasi"]
-    assert f("A woman.", "chaubandi_cholo") == "A woman. " + texts["gunyu_cholo"]
+    assert f("A woman.", "chaubandi_cholo", PHRASE) == f"A woman. A {PHRASE}."
     assert f("a man", "daura_suruwal", "Nepali man wearing x") == "a man. A Nepali man wearing x."
     assert f("a red temple", None) == "a red temple"
+
+
+def garment_words(prompt, colour):
+    """The clauses of the garment description (after the user's sentence) that have this colour."""
+    import re
+    return [c for c in re.split(r"[,.;:]", prompt.split(". The dress is ", 1)[1]) if re.search(rf"\b{colour}\b", c)]
+
+
+def test_the_colour_of_one_part_wins():
+    f = NS["klein_prompt"]
+    for words in ("a blue gunyu cholo with a white blouse", "a white blouse and a blue gunyu cholo"):
+        t = f(words, "gunyu_cholo")
+        assert any("blouse" in c for c in garment_words(t, "white")) and any("skirt" in c for c in garment_words(t, "blue"))
+        assert not any("blouse" in c for c in garment_words(t, "blue"))
+    t = f("a green bakkhu with a yellow blouse", "bakkhu")
+    assert any("robe" in c for c in garment_words(t, "green")) and any("blouse" in c for c in garment_words(t, "yellow"))
+    t = f(to_en("rato bakkhu ra seto cholo lagayeki mahila"), "bakkhu")
+    assert any("robe" in c for c in garment_words(t, "red")) and any("blouse" in c for c in garment_words(t, "white"))
+
+
+def test_a_shade_is_another_colour():
+    f, texts = NS["klein_prompt"], NS["GARMENT_TEXT"]
+    t = f("a dark red gunyu cholo", "gunyu_cholo")
+    assert {w for c in garment_words(t, "dark red") for w in ("blouse", "skirt") if w in c} == {"blouse", "skirt"}
+    assert "bright red" not in t
+    assert any("robe" in c for c in garment_words(f("a dark blue bakkhu", "bakkhu"), "dark blue"))
+    assert garment_words(f("a red and blue gunyu cholo", "gunyu_cholo"), "blue")           # blue is new, so it must not get lost
+    assert f("a bright red  gunyu cholo", "gunyu_cholo").count("bright red") >= 2
+    assert f("a red gunyu cholo", "gunyu_cholo").endswith(texts["gunyu_cholo"])
+
+
+def test_romanized_colour_before_a_garment():
+    for t, en in (("nilo bakkhu", "blue bakkhu"), ("Nilo Bakkhu", "blue Bakkhu"), ("nilo rang ko bakkhu", "blue bakkhu"),
+                  ("a woman in a seto cholo", "a woman in a white cholo"), ("kalo haku patasi", "black haku patasi")):
+        assert to_en(t) == en, t
+    assert any("robe" in c for c in garment_words(NS["klein_prompt"](to_en("nilo bakkhu"), "bakkhu"), "blue"))
+    for t in ("the Seto Inland Sea at dawn", "Nilo in a red coat", "Kalo and Seto are two dogs"):
+        assert to_en(t) == t
 
 
 def test_klein_prompt_keeps_the_colours_of_the_user():
@@ -235,11 +304,11 @@ def test_klein_prompt_keeps_the_colours_of_the_user():
     assert "fitted green velvet" in t and "wrapped green skirt" in t and " red " not in t and "bright yellow patuka" in t
     t = f("a woman in gunyu cholo with a blue blouse and a white sash", "gunyu_cholo")
     assert "fitted blue velvet" in t and "bright red skirt" in t and "wide white patuka sash" in t
-    t = f("a dark green chaubandi cholo", "chaubandi_cholo")
+    t = f("a gunyu with a dark green chaubandi cholo", "gunyu_cholo")
     assert "fitted dark green velvet" in t and "bright red skirt" in t
-    t = f("a woman in a blue haku patasi with a yellow border", "newar")
-    assert "a blue hand-woven cotton sari" in t and "fitted dark blouse" in t
-    assert "broad yellow border" in t and "the yellow border crosses" in t and "red border" not in t
+    t, tested = f("a woman in a blue haku patasi with a yellow border", "newar"), texts["haku_patasi"]
+    assert garment_words(t, "blue") and "fitted dark blouse" in t
+    assert t.count("yellow border") == 1 + tested.count("red border") > 1 and "red border" not in t
     # the colours that the description has already, and colours of other things, change nothing
     for words, cat, g in (("the red border of her black haku patasi", "newar", "haku_patasi"),
                           ("a black and red haku patasi", "newar", "haku_patasi"),

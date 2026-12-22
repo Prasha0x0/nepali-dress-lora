@@ -110,8 +110,8 @@ If Colab gives you no GPU, the notebook stops with a message. Try again later.
   blind test, Fast mode was about 3 times faster and also scored higher (see
   [Fast mode and newer base models](#fast-mode-and-newer-base-models)).
 - **Dress (optional):** adds the exact description of the dress to the prompt. With no choice, the
-  app looks for a dress name in the prompt (for example "Haku Patasi") and uses that dress. The box
-  "English prompt sent to the model" shows the dress that it found. **Bakkhu** is in the list for the
+  app looks for a dress name in the prompt (for example "Haku Patasi") and uses that dress. The status
+  line shows the dress that it found. If you name two dresses, the app asks you to choose one. **Bakkhu** is in the list for the
   next model. v2 has no training photos of it.
 - **Defaults from the tests:** portrait 512x768, LoRA strength 1.0, and a negative prompt for each
   dress.

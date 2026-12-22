@@ -25,6 +25,25 @@ def run_cell(ns, key, change=lambda s: s):
     exec(compile(change(select_cells(CELLS, [key])[0]["source"]), key, "exec"), ns)
 
 
+def run_app_cell(ns, during=lambda: None):
+    """Run the app cell with a stand-in for launch. The cell frees its objects when it ends, so the stand-in keeps a copy
+    of them for the tests. during(): called while the app "runs". Returns the names that exist after the cell ended."""
+    import gradio as gr
+    kept = {}
+
+    def launch(self, **k):
+        during()
+        kept.update(ns, launch_args=k)
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(gr.Blocks, "launch", launch)
+        with pytest.raises(ns["StopNotebook"], match="The app is stopped"):
+            run_cell(ns, "import gradio as gr")
+    after = set(ns)
+    ns.update(kept)
+    ns["APP_CLOSED"].clear()
+    return after
+
+
 @pytest.fixture(scope="module")
 def setup_ns(tmp_path_factory):
     mp = pytest.MonkeyPatch()
@@ -46,6 +65,8 @@ class FakePipe:
         self.scheduler, self.adapters, self._interrupt = SimpleNamespace(config={}), None, False
         self.running = self.most_running = 0
         self.calls = []
+        self.at_step = lambda i: None
+        self.tokenizer = lambda text: SimpleNamespace(input_ids=[0, *text.split(), 0])     # one token for each word
 
     def load_lora_weights(self, *a, **k):
         pass
@@ -77,6 +98,7 @@ class FakePipe:
             if self._interrupt:
                 break
             time.sleep(0.002)
+            self.at_step(i)
             done += 1
             if callback_on_step_end:
                 callback_on_step_end(self, i, None, {"latents": torch.zeros(1, 4, height // 8, width // 8)})
@@ -87,13 +109,10 @@ class FakePipe:
                                nsfw_content_detected=["blocked" in prompt])
 
 
-@pytest.fixture(scope="module")
-def app(setup_ns):
+def prepare_sd15(ns, mp):
+    """The stand-ins for the SD 1.5 engine."""
     import diffusers
-    import gradio as gr
     import huggingface_hub
-    mp = pytest.MonkeyPatch()
-    ns, launch = dict(setup_ns), {}
     for d in ("RELEASED_V1_DIR", "RELEASED_V2_DIR"):
         ns[d].mkdir(parents=True, exist_ok=True)
         (ns[d] / LORA).write_bytes(b"weights")
@@ -106,16 +125,15 @@ def app(setup_ns):
         raise OSError("no download in the tests")
     mp.setattr(diffusers.AutoencoderTiny, "from_pretrained", no_download)
     mp.setattr(diffusers.DDIMScheduler, "from_config", lambda *a, **k: "fast-scheduler")
-    mp.setattr(gr.Blocks, "launch", lambda self, **k: launch.update(k))
-    # keep the app objects: cut the clean-up that runs when the cell stops
-    source_key = "import gradio as gr"
-    run_cell(ns, source_key, lambda s: s.replace('"app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker"', "")
-             .replace("if not RUN_FULL_PIPELINE:\n    raise StopNotebook", "if False:\n    raise StopNotebook")
-             .replace('load_pipeline(adapters=app_adapters)', 'load_pipeline(app_adapters)'))
-    ns["APP_CLOSED"].clear()
-    ns["launch_args"] = launch
-    yield ns
-    mp.undo()
+
+
+@pytest.fixture(scope="module")
+def app(setup_ns):
+    ns = dict(setup_ns)
+    with pytest.MonkeyPatch.context() as mp:
+        prepare_sd15(ns, mp)
+        run_app_cell(ns)
+        yield ns
 
 
 def generate(app, prompt="a woman in haku patasi", mode="Fast (8 steps)", steps=8, size="Portrait 512x768"):
@@ -212,6 +230,15 @@ class FakeKlein:
                      dtype=torch.float32, decode=lambda z, return_dict: (z[:, :3].repeat_interleave(8, 2).repeat_interleave(8, 3),))
         self.calls, self.adapters, self._interrupt = [], None, False
 
+    class tokenizer:                                              # one token for each word, and 12 of the chat template
+        def __call__(self, text):
+            return __import__("types").SimpleNamespace(input_ids=text.split())
+
+        def apply_chat_template(self, messages, tokenize, add_generation_prompt, enable_thinking):
+            assert add_generation_prompt and not enable_thinking and not tokenize       # as the pipeline does it
+            return "<chat> " * 12 + messages[0]["content"]
+    tokenizer = tokenizer()
+
     def set_adapters(self, names, weights):
         self.adapters = (names, weights)
 
@@ -245,20 +272,20 @@ def klein_setup(tmp_path_factory):
     mp.undo()
 
 
+def dark_image_checker():
+    """A stand-in for the safety checker: it blocks an almost black image."""
+    return (lambda images, clip_input: (images, [bool(clip_input.max() < 20)]),
+            lambda im, return_tensors: __import__("types").SimpleNamespace(
+                pixel_values=torch.tensor(list(im.convert("L").getdata()), dtype=torch.float32)))
+
+
+KLEIN_STAND_INS = {"SOURCE_LANG": None, "check_klein_gpu": lambda: None, "load_klein": FakeKlein,
+                   "load_safety_checker": dark_image_checker}
+
+
 def start_klein(klein_setup, **changes):
-    import gradio as gr
-    ns = {**klein_setup, **changes, "SOURCE_LANG": None, "check_klein_gpu": lambda: None, "load_klein": FakeKlein}
-    # the stand-in checker blocks the almost black image
-    ns["load_safety_checker"] = lambda: (
-        lambda images, clip_input: (images, [bool(clip_input.max() < 20)]),
-        lambda im, return_tensors: __import__("types").SimpleNamespace(
-            pixel_values=torch.tensor(list(im.convert("L").getdata()), dtype=torch.float32)))
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(gr.Blocks, "launch", lambda self, **k: None)
-        run_cell(ns, "import gradio as gr", lambda s: s
-                 .replace('"app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker"', "")
-                 .replace("if not RUN_FULL_PIPELINE:\n    raise StopNotebook", "if False:\n    raise StopNotebook"))
-    ns["APP_CLOSED"].clear()
+    ns = {**klein_setup, **KLEIN_STAND_INS, **changes}
+    run_app_cell(ns)
     return ns
 
 
@@ -341,8 +368,10 @@ def test_klein_ui_hides_the_sd_controls(klein, app):
     assert "not perfect" in klein["APP_INTRO"] and "not real people" in klein["APP_INTRO"]
 
 
-def test_klein_lora_strength(klein_setup, monkeypatch):
-    monkeypatch.setitem(klein_setup, "KLEIN_LORA", "some/repo")
+def test_klein_lora_strength(klein_setup, monkeypatch, tmp_path):
+    (tmp_path / LORA).write_bytes(b"weights")
+    monkeypatch.setitem(klein_setup, "KLEIN_LORA", str(tmp_path))
+    assert klein_setup["check_klein_lora"]() == {}                # a setting that the real loader accepts
     ns = start_klein(klein_setup, KLEIN_LORA_SCALE=0.8)
     assert ns["strength_in"].visible and ns["strength_in"].value == 0.8
     list(ns["app_generate"]("a woman", ns["ANY_DRESS"], ns["DEFAULT_MODEL"], 0.6, 4, 1, 7, "", "Square 768x768", "4 steps"))
@@ -373,11 +402,359 @@ def test_stages_need_an_explicit_opt_in(setup_ns):
         setup_ns["full_pipeline_only"]("Stage 5")
 
 
-def test_stopping_the_app_stops_the_notebook(app):
-    source = select_cells(CELLS, ["import gradio as gr"])[0]["source"]
-    assert source.rstrip().splitlines()[-2] == "if not RUN_FULL_PIPELINE:"
+def test_stopping_the_app_stops_the_notebook(app, klein_setup):
     e = app["StopNotebook"]("short text")
     assert e._render_traceback_() == ["short text"]
+    # "Run all" must not go on to the training, also with the switch for the full pipeline
+    for switch in (False, True):
+        start_klein(klein_setup, RUN_FULL_PIPELINE=switch)        # run_app_cell checks the StopNotebook
+
+
+# ---- faults that a review of the klein app found
+@pytest.fixture
+def fresh(tmp_path, monkeypatch):
+    """fresh(engine): the setup cells in one new namespace, as in a notebook. A second call keeps the namespace."""
+    ns = {"__name__": "__main__"}
+    monkeypatch.setenv("NEPALI_PROJECT_DIR", str(tmp_path / "project"))
+    monkeypatch.setenv("NEPALI_FULL_PIPELINE", "0")
+    monkeypatch.setenv("MPLBACKEND", "Agg")
+
+    def setup(engine="klein"):
+        monkeypatch.setenv("NEPALI_APP_ENGINE", engine)
+        run_cell(ns, "import os, re, gc, csv")
+        run_cell(ns, "# v2 helpers")
+        if engine == "klein":
+            ns.update(KLEIN_STAND_INS)
+        else:
+            prepare_sd15(ns, monkeypatch)
+        return ns
+    return setup
+
+
+HEAVY = {"app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker", "demo"}
+
+
+def until(condition, seconds=10):
+    end = time.time() + seconds
+    while not condition():
+        assert time.time() < end, "timeout"
+        time.sleep(0.01)
+
+
+def test_the_engine_can_change_in_one_session(fresh):
+    for engine, pipe in (("klein", FakeKlein), ("sd15", FakePipe), ("klein", FakeKlein)):
+        ns = fresh(engine)
+        after = run_app_cell(ns, during=lambda: ns.update(seen=type(ns["app_pipe"])))
+        assert ns["seen"] is pipe and not after & HEAVY
+
+
+@pytest.mark.parametrize("where", ["load_klein", "load_safety_checker"])
+def test_a_failed_start_frees_the_gpu(fresh, where):
+    """IPython keeps the last exception, and its traceback keeps the local variables of the loader."""
+    import gc
+    import weakref
+    ns, refs = fresh(), []
+
+    def pipe():
+        model = torch.nn.Linear(2, 2)
+        refs.append(weakref.ref(model))
+        if where == "load_klein":
+            raise OSError("the download failed")
+        return model
+
+    def checker():
+        raise OSError("the download failed")
+    ns.update(load_klein=pipe, load_safety_checker=checker)
+    with pytest.raises(OSError, match="the download failed") as kept:
+        run_cell(ns, "import gradio as gr")
+    gc.collect()
+    assert refs[0]() is None and not HEAVY & set(ns) and kept.value is not None
+
+
+def test_the_old_app_is_freed_before_the_gpu_check(fresh):
+    ns, seen = fresh(), []
+    run_app_cell(ns)                                              # keeps the objects: an app that was not freed
+    ns["check_klein_gpu"] = lambda: seen.append(HEAVY & set(ns))
+    run_app_cell(ns)
+    assert seen == [set()]
+
+
+def test_klein_needs_free_gpu_memory(klein_setup, monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setitem(klein_setup, "DEVICE", "cuda")
+    monkeypatch.setattr(torch.cuda, "get_device_properties", lambda i: SimpleNamespace(total_memory=14.56 * 2**30))
+    free = [6 * 2**30, 0]
+    monkeypatch.setattr(torch.cuda, "mem_get_info", lambda i: free)
+    with pytest.raises(klein_setup["StopNotebook"], match="6.0 GB is free"):
+        klein_setup["check_klein_gpu"]()
+    free[0] = 14.4 * 2**30                                        # an empty T4
+    klein_setup["check_klein_gpu"]()
+
+
+class FakeTranslator:
+    def eval(self):
+        return self
+
+    def to(self, device):
+        return self
+
+
+def translator(ns, monkeypatch, tokenizer=lambda *a, **k: None, download=lambda *a, **k: "folder", load=FakeTranslator):
+    import huggingface_hub
+    import transformers
+    ns["SOURCE_LANG"] = "npi_Deva"
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", tokenizer)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", download)
+    monkeypatch.setattr(transformers.M2M100ForConditionalGeneration, "from_pretrained", lambda *a, **k: load())
+
+
+@pytest.mark.parametrize("part", ["tokenizer", "download"])
+def test_english_works_without_the_translator(fresh, monkeypatch, part):
+    import gradio as gr
+    ns = fresh()
+
+    def fail(*a, **k):
+        raise OSError("no connection")
+    translator(ns, monkeypatch, **{part: fail})
+    run_app_cell(ns, during=lambda: until(ns["nllb_ready"].is_set))
+    assert ns["build_prompt"]("a red temple", ns["ANY_DRESS"], "")[0] == "a red temple"
+    assert "wearing bakkhu" in ns["build_prompt"]("bakkhu lagayeki mahila", ns["ANY_DRESS"], "")[0]
+    with pytest.raises(gr.Error, match="did not load"):
+        ns["build_prompt"]("रातो मन्दिर", ns["ANY_DRESS"], "")
+    assert all(isinstance(e, str) for e in ns["nllb_error"])      # an exception keeps a half loaded model in memory
+
+
+@pytest.mark.parametrize("engine", ["klein", "sd15"])
+def test_an_old_translator_never_enters_a_new_app(fresh, monkeypatch, engine):
+    ns, go, loaded = fresh(engine), threading.Event(), []
+    translator(ns, monkeypatch, download=lambda *a, **k: go.wait(10), load=lambda: loaded.append(1) or FakeTranslator())
+    threads = set(threading.enumerate())
+    run_cell_stopped(ns)                                          # stopped during the download
+    old = [t for t in set(threading.enumerate()) - threads if t.is_alive()]
+    ns = fresh("klein")
+    run_app_cell(ns)                                              # a new app, without a translator
+    ns.pop("nllb", None)
+    go.set()
+    [t.join(10) for t in old]
+    assert old and "nllb" not in ns and not loaded
+
+
+@pytest.mark.parametrize("engine", ["klein", "sd15"])
+def test_a_stop_waits_for_the_translator_load(fresh, monkeypatch, engine):
+    ns, loading, go = fresh(engine), threading.Event(), threading.Event()
+
+    def load():
+        loading.set()
+        go.wait(10)
+        return FakeTranslator()
+    translator(ns, monkeypatch, load=load)
+    stop = threading.Thread(target=run_cell_stopped, args=(ns, lambda: loading.wait(10)))
+    stop.start()
+    until(lambda: loading.is_set() and "APP_CLOSED" in ns and ns["APP_CLOSED"].is_set())
+    stop.join(0.3)
+    waits = stop.is_alive()
+    go.set()
+    stop.join(10)
+    assert waits and not stop.is_alive() and not HEAVY & set(ns)
+
+
+def run_cell_stopped(ns, during=lambda: None):
+    """The app cell as it is, up to its end: nothing is kept."""
+    import gradio as gr
+    old, gr.Blocks.launch = gr.Blocks.launch, lambda self, **k: during()
+    try:
+        run_cell(ns, "import gradio as gr")
+    except ns["StopNotebook"]:
+        pass
+    finally:
+        gr.Blocks.launch = old
+
+
+def test_nepali_prompt_does_not_block_the_queue(klein, monkeypatch):
+    """The translator is still loading: the visitor gets a message at once, and the next visitor can start."""
+    import gradio as gr
+    monkeypatch.setitem(klein, "SOURCE_LANG", "npi_Deva")
+    monkeypatch.setitem(klein, "nllb_ready", threading.Event())
+    status, begin, seen = klein["out_status"], time.time(), []
+    with pytest.raises(gr.Error, match="still loading"):
+        for e in klein["app_generate"]("रातो मन्दिर", klein["ANY_DRESS"], klein["DEFAULT_MODEL"], 1.0, 4, 1, 7, "",
+                                       "Square 768x768", "4 steps"):
+            seen.append(e.get(status))
+    assert time.time() - begin < 5 and "still loading" in seen[-1]
+
+
+class ColourKlein(FakeKlein):
+    """Each decoded picture has one colour: 100 for the noise, then 110, 120 and 130."""
+    def __init__(self):
+        super().__init__()
+        shades = iter(range(100, 200, 10))
+
+        def decode(z, return_dict):
+            return (torch.full((1, 3, z.shape[2] * 8, z.shape[3] * 8), next(shades) / 127.5 - 1),)
+        self.vae.decode = decode
+
+
+def test_a_blocked_step_is_never_visible(klein_setup):
+    app = start_klein(klein_setup, load_klein=ColourKlein)
+    level = lambda im: im.convert("L").getpixel((5, 5))
+    app["is_unsafe"] = lambda im: abs(level(im) - 120) < 4        # step 2 only; the final image is accepted
+    events = generate_klein_app(app)
+    frames = events[-1][app["out_frames"]]
+    shown = [level(app["show_step"](frames, n)) for n in range(5)]
+    assert [round(x, -1) for x in shown[:4]] == [100, 110, 110, 130]
+    live = [level(e[app["out_img"]]) for e in events if e.get(app["out_img"])]
+    assert not any(abs(x - 120) < 4 for x in live + shown)
+    assert events[-1][app["out_status"]].startswith("Image ready") and "hid some" in events[-1][app["out_status"]]
+
+
+def test_the_checker_sees_the_pictures_of_the_slider(app, monkeypatch):
+    """SD 1.5: the slider uses another decoder (TAESD) than the live view, so a check of the live view is not enough."""
+    from types import SimpleNamespace as N
+    checker, features = dark_image_checker()
+
+    def decode(x):                                                # black for step 3, else light
+        steps = torch.arange(len(x)) + decode.done
+        decode.done += len(x)
+        light = torch.where(steps == 3, -1.0, 0.6).view(-1, 1, 1, 1)
+        return N(sample=light.expand(len(x), 3, x.shape[2] * 8, x.shape[3] * 8))
+    decode.done = 0
+    for name, value in (("tiny_vae", N(decode=decode)), ("safety_checker", checker), ("safety_features", features)):
+        monkeypatch.setitem(app, name, value)
+    monkeypatch.setitem(app, "is_unsafe", lambda im, real=app["is_unsafe"]: im.size == (512, 768) and real(im))
+    monkeypatch.setattr(app["app_pipe"], "at_step", lambda i: None)
+    latents = [torch.zeros(1, 4, 96, 64)] * 9
+    from PIL import Image
+    frames, hidden = app["step_frames"](latents, Image.new("RGB", (512, 768), "white"))
+    assert len(frames) == 9 and hidden == 1
+    assert all(app["show_step"](frames, n).convert("L").getpixel((9, 9)) > 100 for n in range(9))
+
+
+def new_thread(start):
+    """The worker thread that start() creates."""
+    before = set(threading.enumerate())
+    result = start()
+    return result, next(t for t in set(threading.enumerate()) - before)
+
+
+@pytest.mark.parametrize("engine", ["klein", "app"])
+def test_a_visitor_who_leaves_while_waiting_starts_nothing(engine, request):
+    app = request.getfixturevalue(engine)
+    app["app_pipe"].calls.clear()
+    g = app["generate_steps"](app["DEFAULT_MODE"], prompt="x", seed=1, adapter=None, scale=1.0, steps=8, height=512, width=512)
+    with app["GPU_LOCK"]:
+        first, worker = new_thread(lambda: next(g))
+        assert first == ("wait",)
+        g.close()
+    worker.join(10)
+    assert not worker.is_alive() and app["app_pipe"].calls == []
+
+
+def test_a_visitor_who_leaves_stops_the_image_at_the_next_step(app, monkeypatch):
+    left = threading.Event()
+    monkeypatch.setattr(app["app_pipe"], "at_step", lambda i: left.wait(10))
+    g = app["generate_steps"]("Standard (30 steps)", prompt="x", seed=1, adapter=None, steps=30, height=512, width=512)
+    first, worker = new_thread(lambda: next(g))
+    assert first[:2] == ("step", 0)
+    g.close()
+    left.set()
+    worker.join(10)
+    assert app["app_pipe"].calls[-1]["steps"] == 1
+
+
+def test_no_image_after_a_stop_at_step_0(klein, app):
+    for ns, call in ((klein, lambda ns, f: ns["generate_klein"](ns["app_pipe"], "x", 1, on_step=f)),
+                     (app, lambda ns, f: ns["generate_image"](ns["app_pipe"], "x", 1, on_step=f))):
+        ns["app_pipe"].calls.clear()
+        with pytest.raises(ns["ImageStopped"]):
+            call(ns, lambda i, x: False)
+        assert ns["app_pipe"].calls == []
+
+
+def test_a_wrong_lora_setting_is_found_before_the_download(klein_setup, monkeypatch, tmp_path):
+    import huggingface_hub
+    import transformers
+
+    def download(*a, **k):
+        raise AssertionError("the 17 GB download started")
+    monkeypatch.setattr(transformers.Qwen3ForCausalLM, "from_pretrained", download)
+    monkeypatch.setattr(huggingface_hub, "list_repo_files", lambda repo, **k: files)
+    files, commit = ["README.md"], "0123456789" * 4
+    for lora, revision, message in ((tmp_path / "not_made_yet", None, "not a folder"), (tmp_path, None, "no .safetensors"),
+                                    ("some/repo", None, "KLEIN_LORA_REVISION"), ("some/repo", "main", "commit hash"),
+                                    ("some/repo", commit, "no .safetensors")):
+        monkeypatch.setitem(klein_setup, "KLEIN_LORA", lora)
+        monkeypatch.setitem(klein_setup, "KLEIN_LORA_REVISION", revision)
+        with pytest.raises(RuntimeError, match=message):
+            klein_setup["load_klein"]()
+    files.append(LORA)                                            # a good setting: the loader goes on
+    with pytest.raises(AssertionError, match="download started"):
+        klein_setup["load_klein"]()
+
+
+@pytest.mark.parametrize("engine", ["klein", "app"])
+def test_the_shown_prompt_is_the_prompt_of_the_model(engine, request):
+    app = request.getfixturevalue(engine)
+    make = generate_klein_app if engine == "klein" else generate
+    for prompt, cut in (("a woman in haku patasi", False), ("a woman in haku patasi " + "by a red wall " * 40, True)):
+        if engine == "klein" and cut:                             # 600 letters are not enough for 512 tokens of this stand-in
+            app["MAX_PROMPT_TOKENS"], old = 180, app["MAX_PROMPT_TOKENS"]
+        try:
+            events = make(app, prompt=prompt)
+            shown = [e[app["out_prompt"]] for e in events if app["out_prompt"] in e][-1]
+            assert app["prompt_tokens"](shown) <= app["MAX_PROMPT_TOKENS"]
+        finally:
+            if engine == "klein" and cut:
+                app["MAX_PROMPT_TOKENS"] = old
+        assert shown == app["app_pipe"].calls[-1]["prompt"] and "[" not in shown
+        status = events[-1][app["out_status"]]
+        assert "Haku Patasi" in status and ("too long" in status) == cut
+        if engine == "klein":
+            assert shown.startswith("a woman in haku patasi") and shown.endswith(app["GARMENT_TEXT"]["haku_patasi"])
+
+
+def test_two_dresses_need_a_choice(klein, app):
+    import gradio as gr
+    for ns in (klein, app):
+        with pytest.raises(gr.Error, match="more than one dress") as e:
+            ns["build_prompt"]("a woman in a bakkhu beside a woman in haku patasi", ns["ANY_DRESS"], "")
+        assert all(ns["APP_CATEGORIES"][c]["label"] in str(e.value) for c in ("newar", "bakkhu"))
+    label = klein["APP_CATEGORIES"]["bakkhu"]["label"]
+    text = klein["build_prompt"]("a woman in a bakkhu beside a woman in haku patasi", label, "")[0]
+    assert text.endswith(klein["GARMENT_TEXT"]["bakkhu"]) and klein["GARMENT_TEXT"]["haku_patasi"] not in text
+
+
+def test_chaubandi_cholo_keeps_its_own_phrase(klein):
+    info = klein["APP_CATEGORIES"]["chaubandi_cholo"]
+    for prompt, label in (("a woman by a river", info["label"]), ("a woman in a chaubandi cholo", klein["ANY_DRESS"])):
+        text = klein["build_prompt"](prompt, label, "")[0]
+        assert text == f"{prompt}. A {info['phrase']}."
+
+
+def test_an_empty_prompt_is_refused(klein):
+    import gradio as gr
+    for prompt in ("", "  ", None, "...", "dekhiyos"):            # "dekhiyos" (let it be seen) has no English word
+        with pytest.raises(gr.Error, match="describe the image"):
+            klein["build_prompt"](prompt, klein["ANY_DRESS"], "")
+
+
+def test_cpu_message_names_both_settings(monkeypatch, tmp_path):
+    from types import ModuleType
+    if torch.cuda.is_available():
+        pytest.skip("this machine has a GPU")
+    google, colab = ModuleType("google"), ModuleType("google.colab")
+    google.colab = colab
+    monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.colab", colab)
+    monkeypatch.setenv("NEPALI_PROJECT_DIR", str(tmp_path))
+    monkeypatch.delenv("NEPALI_APP_ENGINE", raising=False)
+    with pytest.raises(RuntimeError, match='ALLOW_CPU = True and APP_ENGINE = "sd15"'):
+        run_cell({"__name__": "__main__"}, "import os, re, gc, csv")
+
+
+def test_missing_v1_message_names_the_download():
+    source = select_cells(CELLS, ["# Stage 7b"])[0]["source"]
+    message = source[source.index("No complete v1 LoRA"):][:250]
+    assert 'APP_ENGINE = "sd15"' in message and "Quick start" in message
 
 
 def test_release_files_have_the_right_hashes(setup_ns):

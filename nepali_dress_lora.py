@@ -231,7 +231,7 @@ if IS_XLA:
     print("TPU (XLA):", DEVICE, "| generation in bfloat16")
 elif DEVICE != "cuda":
     msg = ("No GPU. In Colab, select Runtime > Change runtime type > T4 GPU, then Runtime > Run all again. "
-           "If Colab gives you no GPU now, try again later, or set ALLOW_CPU = True (very slow).")
+           'If Colab gives you no GPU now, try again later, or set ALLOW_CPU = True and APP_ENGINE = "sd15" (very slow).')
     if IN_COLAB and not ALLOW_CPU:
         raise RuntimeError(msg)
     print("WARNING:", msg)
@@ -262,6 +262,10 @@ class StopNotebook(Exception):
     """Stops "Run all" with a short message and no traceback."""
     def _render_traceback_(self):
         return [str(self)]
+
+
+class ImageStopped(Exception):
+    """The visitor left or the app closed, so the image in progress is not necessary."""
 
 
 def full_pipeline_only(stage):
@@ -532,8 +536,10 @@ def generate_image(pipe, prompt, seed, adapter=None, scale=1.0, steps=25, guidan
     watch = {}
     if on_step is not None:
         # the same numbers that the pipeline draws from this seed
-        on_step(0, torch.randn((1, 4, int(height) // 8, int(width) // 8), device=SEED_DEVICE, dtype=GEN_DTYPE,
-                               generator=torch.Generator(SEED_DEVICE).manual_seed(int(seed))))
+        noise = torch.randn((1, 4, int(height) // 8, int(width) // 8), device=SEED_DEVICE, dtype=GEN_DTYPE,
+                            generator=torch.Generator(SEED_DEVICE).manual_seed(int(seed)))
+        if on_step(0, noise) is False:
+            raise ImageStopped
 
         def after_step(p, i, _t, tensors):
             if on_step(i + 1, tensors["latents"]) is False:
@@ -548,7 +554,8 @@ def generate_image(pipe, prompt, seed, adapter=None, scale=1.0, steps=25, guidan
 
 # ---- FLUX.2 klein 4B (the "klein" engine of the app)
 def check_klein_gpu():
-    """klein needs a CUDA GPU with about 15 GB. Stop with a clear message before the large download."""
+    """klein needs a CUDA GPU with about 15 GB, almost all of it free. Stop with a clear message before the large
+    download. The measured peak on a T4 is 13.4 GiB (model, text encoder, safety checker, translator, 640x960)."""
     if DEVICE != "cuda":
         raise StopNotebook('The klein engine needs a GPU. In Colab, select Runtime > Change runtime type > T4 GPU, then '
                            'Runtime > Run all. Without a GPU, set APP_ENGINE = "sd15" and ALLOW_CPU = True in Setup 2 (slow).')
@@ -556,12 +563,38 @@ def check_klein_gpu():
     if gib < 14:
         raise StopNotebook(f'The klein engine needs a GPU with 15 GB. This GPU has {gib:.0f} GB. '
                            f'Set APP_ENGINE = "sd15" in Setup 2, then run Setup 2 and the cells below it again.')
+    free_gpu()                                    # memory that torch keeps for later is free too
+    free = torch.cuda.mem_get_info(0)[0] / 2**30
+    if free < 13.5:
+        raise StopNotebook(f"The klein engine needs 13.5 GB of free GPU memory, but only {free:.1f} GB is free. "
+                           f"In Colab, select Runtime > Restart session, then Runtime > Run all.")
+
+
+def check_klein_lora():
+    """Find a wrong KLEIN_LORA setting before the 17 GB download. Returns the arguments for load_lora_weights."""
+    name, folder = str(KLEIN_LORA), Path(KLEIN_LORA)
+    if folder.is_dir():
+        files, where = [p.name for p in folder.iterdir()], {}
+    elif not re.fullmatch(r"[\w.-]+/[\w.-]+", name) or not KLEIN_LORA_REVISION:
+        raise RuntimeError(f"KLEIN_LORA = {name!r} is not a folder on this machine. If it is a Hugging "
+                           f"Face repo id, set KLEIN_LORA_REVISION to a commit hash of that repo.")
+    elif not re.fullmatch(r"[0-9a-f]{40}", str(KLEIN_LORA_REVISION)):
+        raise RuntimeError(f"KLEIN_LORA_REVISION = {KLEIN_LORA_REVISION!r} is not a full commit hash (40 characters).")
+    else:
+        from huggingface_hub import list_repo_files
+        where = {"revision": KLEIN_LORA_REVISION, "token": HF_TOKEN}
+        files = list_repo_files(name, **where)
+    # diffusers skips files with these words when it looks for the weights
+    if not any(f.endswith(".safetensors") and not re.search("scheduler|optimizer|checkpoint", f) for f in files):
+        raise RuntimeError(f"KLEIN_LORA = {name!r} has no .safetensors file with the LoRA weights.")
+    return where
 
 
 def load_klein():
     """klein with all parts on the GPU: the transformer in fp16, the Qwen3 text encoder in 4 bits (nf4)."""
     from diffusers import Flux2KleinPipeline
     from transformers import AutoTokenizer, BitsAndBytesConfig, Qwen3ForCausalLM
+    lora_source = check_klein_lora() if KLEIN_LORA else {}
     pinned = {"revision": KLEIN_REVISION, "token": HF_TOKEN}
     text_encoder = Qwen3ForCausalLM.from_pretrained(
         KLEIN_MODEL, subfolder="text_encoder", device_map={"": 0}, dtype=torch.float16, **pinned,
@@ -575,14 +608,7 @@ def load_klein():
                                               torch_dtype=torch.float16, device_map="cuda", **pinned)
     pipe.set_progress_bar_config(disable=True)
     if KLEIN_LORA:
-        if Path(KLEIN_LORA).is_dir():
-            where = {}
-        elif KLEIN_LORA_REVISION:
-            where = {"revision": KLEIN_LORA_REVISION, "token": HF_TOKEN}
-        else:
-            raise RuntimeError(f"KLEIN_LORA = {str(KLEIN_LORA)!r} is not a folder on this machine. If it is a Hugging "
-                               f"Face repo id, set KLEIN_LORA_REVISION to a commit hash of that repo.")
-        pipe.load_lora_weights(str(KLEIN_LORA), adapter_name="dress", **where)
+        pipe.load_lora_weights(str(KLEIN_LORA), adapter_name="dress", **lora_source)
         if not any(".lora_B." in n and bool(p.any()) for n, p in pipe.transformer.named_parameters()):
             raise RuntimeError(f"The LoRA {KLEIN_LORA} changes nothing in klein. Is it a LoRA for FLUX.2 klein 4B?")
     return pipe
@@ -619,7 +645,8 @@ def generate_klein(pipe, prompt, seed, scale=1.0, height=960, width=640, on_step
         pipe.set_adapters(["dress"], [float(scale)])
     watch = {}
     if on_step is not None:
-        on_step(0, decode_klein(pipe, noise))
+        if on_step(0, decode_klein(pipe, noise)) is False:
+            raise ImageStopped
 
         def after_step(p, i, _t, tensors):
             # the pipeline keeps the latents as a list of patches, row by row
@@ -959,13 +986,16 @@ def protect_dress_names(text):
 def romanized_to_english(text):
     """Word by word, with the place words and "wearing" moved to the English order. The CLIP text encoder
     of SD 1.5 needs the words, not the grammar. A text with no known romanized Nepali word is not changed."""
+    text = re.sub(rf"\b({_ROMAN_COLOURS})\s+rang\s*ko\b", r"\1", text, flags=re.I)        # "of red colour" -> "red"
     text = re.sub(rf"(?<!in )\b({_PLACES})\s*maa?\b", r"in \1", text, flags=re.I)
     words = re.findall(r"[A-Za-z]+", text)
     stem = lambda w: w[:-2] if w[-2:] in ("ma", "ko") and w[:-2] in ROMAN_WORDS else w
     known = [stem(w.lower()) for w in words if stem(w.lower()) in ROMAN_WORDS]
     hits = len(known)
     if all(w in _UNCLEAR for w in known) and (hits < 2 or 2 * hits < len(words)):
-        return text
+        # "nilo" can be a name, but directly before a garment it is a colour: "nilo bakkhu"
+        return re.sub(rf"\b({_ROMAN_COLOURS})(?=(?:\s+(?:{_CLOTH_WORDS}))*\s+(?:{_GARMENT_WORDS})\b)",
+                      lambda m: ROMAN_WORDS[m[1].lower()], text, flags=re.I)
     nepali = hits >= 2 or hits / len(words) >= 0.2       # enough to read "ma", "ko", "ra" as Nepali too
     text = re.sub(r"\bpani (?=bok|bhar|li(?:era|yera|eki|yeki))", "water ", text, flags=re.I)   # pani: water, or "also"
     place = "|".join(_PLACE_WORDS)
@@ -1023,27 +1053,65 @@ def describe_ornaments(text, dress=""):
     return text
 
 
-# Dress names in an English prompt -> dress category. The first match in this order wins
-# (Daura Suruwal before Dhaka topi, because a Daura Suruwal outfit includes the cap).
+# Names of garments in an English prompt -> dress category. The full outfits come first.
 DRESS_KEYWORDS = [
-    ("newar", r"haku\s*pat[a]?si|haku\s*parsi|jyapu|newar[i]?\s+(dress|attire|costume|outfit|sari)"),
+    ("newar", r"haku\s*pat[a]?si|haku\s*parsi"),
     ("daura_suruwal", r"daura|suruwal|labeda"),
-    ("sari_cholo", r"dhaka\s+cholo|dhaka\s+blouse|sari\s+with\s+(a\s+)?dhaka"),
-    ("dhaka_topi", r"dhaka\s+topi|dhaka\s+cap|\btopi\b(?!\s+antelope)"),
     ("gunyu_cholo", r"\bgunyu\b"),
-    ("chaubandi_cholo", r"chaubandi"),
     ("bakkhu", r"\bbakkhu\b"),
-    ("gurung", r"gurung|ghalek|makhamali"),
-    ("sherpa", r"sherpa(?!([\s-]*(lined|fleece|jacket|hoodie|blanket|collar)))|\bchuba\b|pangden"),
-    ("tharu", r"\btharu\b"),
-    ("limbu", r"limbu|mekhli"),
+    ("limbu", r"mekhli"),
+    ("sherpa", r"\bchuba\b|pangden"),
+    ("sari_cholo", r"dhaka\s+cholo|dhaka\s+blouse|sari\s+with\s+(a\s+)?dhaka"),
+    ("chaubandi_cholo", r"chaubandi"),
+    ("dhaka_topi", r"dhaka\s+topi|dhaka\s+cap|\btopi\b(?!\s+antelope)"),
+    ("gurung", r"ghalek|makhamali"),
 ]
+# These can also be a part of another outfit: a Daura Suruwal with a Dhaka topi, a gunyu with a chaubandi cholo.
+_CAN_BE_A_PART = {"sherpa", "gurung", "sari_cholo", "chaubandi_cholo", "dhaka_topi"}
+# Names of peoples. They count only when the prompt names no garment. "Jyapu" alone is a farmer, not a dress.
+PEOPLE_KEYWORDS = [
+    ("newar", r"\b(?:jyapu(?:ni)?|newari?)\s+(?:traditional\s+)?(?:dress|attire|costume|outfit|sari)\b"),
+    ("gurung", r"gurung"),
+    ("sherpa", r"sherpa(?!([\s-]*(lined|fleece|jacket|hoodie|blanket|collar)))"),
+    ("tharu", r"\btharu\b"),
+    ("limbu", r"limbu"),
+]
+# Words between two garment names that show a second person
+_OTHER_WEARER = re.compile(
+    r"\b(?:wom[ae]n|m[ae]n|girls?|boys?|lady|ladies|person|people|friends?|husband|wife|mother|father|grandmother|grandfather|"
+    r"daughter|son|sister|brother|bride|groom|couple|child|children|another|others?|beside|next to|one in)\b")
+
+
+def dress_categories(text, klein=False):
+    """All different dresses that a prompt names (any spelling), the most complete outfit first.
+    klein=True: a chuba is a bakkhu, because the two have the same garment description."""
+    t = canonical_names(text or "").lower()
+    found = [(cat, m) for cat, pat in DRESS_KEYWORDS if (m := re.search(pat, t))]
+    kept = []
+    for cat, m in found:
+        if klein and cat == "sherpa" and "chuba" in t:
+            cat = "bakkhu"
+        if cat in _CAN_BE_A_PART and any(_same_outfit(t, cat, m, other, o) for other, o in kept):
+            continue
+        if cat not in [k for k, _ in kept]:
+            kept.append((cat, m))
+    return [cat for cat, _ in kept] or [cat for cat, pat in PEOPLE_KEYWORDS if re.search(pat, t)]
+
+
+def _same_outfit(text, part, part_match, outfit, outfit_match):
+    """Is this garment a part of the outfit, and not the dress of a second person?"""
+    first, second = sorted((part_match, outfit_match), key=lambda m: m.start())
+    between = text[first.end():second.start()]
+    if part == "chaubandi_cholo" and outfit == "gunyu_cholo" and "with" not in between:
+        # "gunyu and chaubandi cholo" is one outfit; "gunyu cholo and chaubandi cholo" are two dresses
+        if re.match(r" cholo", text[outfit_match.end():]):
+            return False
+    return not _OTHER_WEARER.search(between)
 
 
 def detect_category(text):
     """The dress category named in a prompt (any spelling), or None (used when no category is chosen)."""
-    t = canonical_names(text or "").lower()
-    return next((cat for cat, pat in DRESS_KEYWORDS if re.search(pat, t)), None)
+    return next(iter(dress_categories(text)), None)
 
 
 # ---- the garment descriptions for klein, which does not know the dress names (app, APP_ENGINE = "klein")
@@ -1071,8 +1139,8 @@ GARMENT_TEXT = {
         "narrow horizontal rainbow stripes in front, and a necklace of coral, turquoise and dzi beads with a gold "
         "ghau box."),
 }
-# dress category -> garment description. The other dresses use their "phrase".
-GARMENT_OF = {"newar": "haku_patasi", "gunyu_cholo": "gunyu_cholo", "chaubandi_cholo": "gunyu_cholo", "bakkhu": "bakkhu"}
+# dress category -> garment description. The other dresses (also Chaubandi Cholo) use their own "phrase".
+GARMENT_OF = {"newar": "haku_patasi", "gunyu_cholo": "gunyu_cholo", "bakkhu": "bakkhu"}
 # A colour that the user gives to a garment. (the words in the prompt, the parts in the description)
 _MAIN_PARTS = {"haku_patasi": ("sari",), "gunyu_cholo": ("skirt", "blouse"), "bakkhu": ("robe",)}
 _PART_WORDS = [(r"gunyu cholo|dress|clothes|outfit|costume", None),            # None: the main parts of the dress
@@ -1084,25 +1152,31 @@ _COLOUR = (rf"(?:(?:{_SHADE}) )?(?:red|maroon|crimson|pink|magenta|purple|violet
            rf"mustard|orange|golden|gold|silver|brown|cream|white|black|gr[ea]y)")
 _CLOTH_WORDS = ("silk|velvet|cotton|wool|woollen|brocade|woven|printed|patterned|floral|traditional|nepali|newari?|himalayan|"
                 "beautiful|long|new|old|colou?r|colou?red")
+_GARMENT_WORDS = "|".join(w for w, _ in _PART_WORDS) + "|daura suruwal|dhaka topi|dhaka cholo|topi|ghalek|majetro|mekhli|tapalan"
+_ROMAN_COLOURS = "rato|raato|kalo|kaalo|seto|hariyo|nilo|pahelo|pahenlo|gulabi|sunaulo"
 
 
 def garment_colours(prompt, garment):
-    """{part of the garment description: colour} for each colour that stands directly before a garment word."""
-    out = {}
+    """{part of the garment description: colour} for each colour that stands directly before a garment word.
+    The colour of one part ("a white blouse") wins over the colour of the whole dress ("a blue gunyu cholo")."""
+    whole, single = {}, {}
     for words, parts in _PART_WORDS:
         for m in re.finditer(rf"\b({_COLOUR}(?:(?: and |, | )(?:{_COLOUR}))?)(?![\w-])(?: (?:{_CLOTH_WORDS}))* (?:{words})\b",
                              prompt, re.I):
             if words.startswith("gunyu|") and re.match(r" cholo", prompt[m.end():], re.I):
                 continue                                         # "gunyu cholo" is the whole dress
             for part in parts or _MAIN_PARTS[garment]:
-                out.setdefault(part, m[1].lower())
-    return out
+                (single if parts else whole).setdefault(part, " ".join(m[1].lower().split()))
+    return {**whole, **single}
 
 
 def recolour(text, part, colour):
     """Give `colour` to each mention of the word `part` that has a colour. A clause is the text between two commas or
-    full stops. The colour before the word counts; for the first mention, also the colour after it ("robe of dark silk")."""
+    full stops. The colour before the word counts; for the first mention, also the colour after it ("robe of dark silk").
+    A colour that the text already has stays as it is ("red" for "bright red", but not "dark red" for "red")."""
     clauses, first, done = re.split(r"([,.;:])", text), None, False
+    wanted = re.findall(rf"\b{_COLOUR}\b", colour)
+    known = all(re.search(rf"\b{w}\b", text) for w in wanted)
     for n, c in enumerate(clauses):
         at = re.search(rf"\b{part}\b", c)
         if not at:
@@ -1112,7 +1186,8 @@ def recolour(text, part, colour):
         first = n if first is None else first
         if old:
             done = True
-            if old[0].group() not in colour and colour not in old[0].group():      # the same colour: keep the tested text
+            now = old[0].group()
+            if now != colour and not (known and re.sub(rf"^(?:{_SHADE}) ", "", now) in wanted):   # else: the tested text
                 clauses[n] = c[:old[0].start()] + colour + c[old[0].end():]
     if first is not None and not done:
         clauses[first] = re.sub(rf"\b{part}\b", f"{colour} {part}", clauses[first], count=1)
@@ -1121,8 +1196,7 @@ def recolour(text, part, colour):
 
 def klein_category(text):
     """detect_category, but a chuba is a bakkhu also when the prompt says Sherpa."""
-    cat = detect_category(text)
-    return "bakkhu" if cat == "sherpa" and "chuba" in canonical_names(text).lower() else cat
+    return next(iter(dress_categories(text, klein=True)), None)
 
 
 def klein_prompt(prompt_en, category, phrase=""):
@@ -1252,8 +1326,8 @@ print("Quick start ready. Now run the next cell (the app).")
 # | Time for one image on a T4 | about 8 to 9 s (640x960), 6 s (512x768) | about 2.5 s (Fast), 7 to 8.5 s (Standard) (512x768) |
 # | First download | 17 GB, then the translator (5.5 GB) | 2.7 GB, then the translator (2.5 GB) |
 #
-# The translator loads in the background, so English prompts work first. With klein, an image waits up to
-# 30 seconds while the translator goes to the GPU.
+# The translator loads in the background, so English prompts work first. An image waits while the
+# translator goes to the GPU (about 20 seconds with klein on a T4).
 #
 # **What to expect from klein:** it does not know the names Haku Patasi, Gunyu Cholo and Bakkhu. The app
 # adds a description of the garment to your prompt, and klein draws that description. The result is not
@@ -1266,13 +1340,14 @@ print("Quick start ready. Now run the next cell (the app).")
 # - **From noise to image:** the app shows the image while it forms. After that, a slider goes
 #   through every step, from pure noise to the final image.
 # - **Dress (optional):** adds the description of that dress to the prompt. With no choice, the app
-#   looks for a dress name in the prompt. If you name a colour for the garment ("a blue bakkhu"), the
+#   looks for a dress name in the prompt. If the prompt names two dresses, the app asks you to choose
+#   one in this list. If you name a colour for the garment ("a blue bakkhu"), the
 #   app puts your colour into the description (klein).
 # - **More settings:** size and seed, and the LoRA strength if you set `KLEIN_LORA` (klein).
 # - **Only with `"sd15"`:** the negative prompt, guidance and steps, the model (base, original Nepal LoRA,
 #   v1, v2) and **Compare models**. **Fast** mode (default) adds the Hyper-SD 8-step LoRA: 8 steps,
 #   guidance 5. **Standard** mode is the tested v2 setting: 30 steps, guidance 9.
-# - **Safety:** the safety checker of SD 1.5 checks each image, with both models.
+# - **Safety:** the safety checker of SD 1.5 checks each image and each step in the slider, with both models.
 # - **Who can use it:** everyone who has the link. To ask for a password, set `APP_PASSWORD` in Setup 2.
 #   One image is made at a time; other people wait in a short queue.
 
@@ -1283,16 +1358,33 @@ import logging
 import queue
 import threading
 import time
+import traceback
 # Import the translator classes here, in the main thread: imports inside a background thread can
 # deadlock with the imports of the image model load (Python 3.13 _DeadlockError).
 from transformers import AutoTokenizer, BitsAndBytesConfig, M2M100ForConditionalGeneration
 from diffusers import AutoencoderTiny, DDIMScheduler
 from huggingface_hub import hf_hub_download, snapshot_download
 
+
+def release_app(error=None):
+    """Close the app of the last run of this cell, if there is one, and free the GPU. The lock: wait for an image or a
+    translator load in progress. error: its traceback keeps the variables of each function alive, also a loaded model."""
+    if "APP_CLOSED" not in globals():
+        return
+    APP_CLOSED.set()
+    while error is not None:
+        traceback.clear_frames(error.__traceback__)
+        error = error.__cause__ or error.__context__
+    if "demo" in globals():
+        demo.close()
+    with GPU_LOCK:
+        free_gpu("demo", "app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker")
+
+
+release_app()                                         # a second run of this cell
 KLEIN = APP_ENGINE == "klein"
 if KLEIN:
     check_klein_gpu()
-free_gpu("app_pipe", "tiny_vae", "nllb", "safety_checker")   # a second run of this cell: release the first app
 logging.getLogger("diffusers.pipelines.stable_diffusion.safety_checker").setLevel(logging.ERROR)   # the app tells it
 APP_CLOSED = threading.Event()                        # set when this cell stops
 GPU_LOCK = threading.Lock()                           # one pipeline: one image at a time, on every route
@@ -1307,34 +1399,36 @@ if KLEIN:       # the larger model translates scene words clearly better; in 8 b
 nllb_ready, nllb_error = threading.Event(), []
 
 
-def load_nllb(closed, ready, error):
-    """Load the translator model in the background, so the app starts while it downloads (2.5 GB, klein: 5.5 GB)."""
+def load_nllb(name, revision, klein, closed, lock, ready, error):
+    """Load the translator model in the background, so the app starts while it downloads (2.5 GB, klein: 5.5 GB).
+    The arguments belong to one run of this cell: a thread that is still downloading must not change a newer app."""
     global nllb
     try:
-        if KLEIN:
-            folder = snapshot_download(nllb_name, revision=NLLB_REVISION, allow_patterns=["*.json", "pytorch_model.bin"])
-            with GPU_LOCK:       # from_pretrained changes the default dtype of torch: make no image at the same time
-                if not closed.is_set():
-                    nllb = M2M100ForConditionalGeneration.from_pretrained(
-                        folder, dtype=torch.float16, device_map={"": 0},
-                        quantization_config=BitsAndBytesConfig(load_in_8bit=True)).eval()
-            return
-        model = M2M100ForConditionalGeneration.from_pretrained(
-            nllb_name, revision=NLLB_REVISION, use_safetensors=True,
-            torch_dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32)
-        if not closed.is_set():
-            nllb = model.to(NLLB_DEVICE).eval()
+        folder = snapshot_download(name, revision=revision,
+                                   allow_patterns=["*.json", "pytorch_model.bin" if klein else "*.safetensors"])
+        with lock:               # from_pretrained changes the default dtype of torch: make no image at the same time
+            if closed.is_set():
+                return
+            if klein:
+                nllb = M2M100ForConditionalGeneration.from_pretrained(
+                    folder, dtype=torch.float16, device_map={"": 0},
+                    quantization_config=BitsAndBytesConfig(load_in_8bit=True)).eval()
+            else:
+                nllb = M2M100ForConditionalGeneration.from_pretrained(
+                    folder, use_safetensors=True,
+                    dtype=torch.float16 if NLLB_DEVICE == "cuda" else torch.float32).to(NLLB_DEVICE).eval()
     except Exception as e:
-        error.append(e)
+        error.append(f"{type(e).__name__}: {e}")      # the text only: a traceback keeps a half loaded model in memory
     finally:
         ready.set()
 
 
 def nllb_translate(text):
-    if not nllb_ready.wait(timeout=180):
+    if not nllb_ready.is_set():          # do not wait here: other people wait for the same queue
         raise gr.Error("The Nepali translator is still loading. Try again in a minute, or write in English.")
     if nllb_error:
-        raise gr.Error(f"The Nepali translator did not load: {nllb_error[0]}")
+        print("The Nepali translator did not load:", nllb_error[0])
+        raise gr.Error("The Nepali translator did not load. Please write in English or romanized Nepali.")
     inp = nllb_tok(text, return_tensors="pt", truncation=True).to(NLLB_DEVICE)
     with torch.no_grad():
         out = nllb.generate(**inp, max_length=200, forced_bos_token_id=nllb_tok.convert_tokens_to_ids("eng_Latn"))
@@ -1342,60 +1436,72 @@ def nllb_translate(text):
 
 
 tiny_vae = None
-if KLEIN:
-    app_pipe = load_klein()
-    safety_checker, safety_features = load_safety_checker()
-    MODES, DEFAULT_MODE = {"4 steps": ("klein", KLEIN_STEPS, 1.0)}, "4 steps"
-    MODEL_CHOICES = {"FLUX.2 klein 4B" + (" with the LoRA" if KLEIN_LORA else ""): None}
-    DEFAULT_MODEL, DEFAULT_STRENGTH = list(MODEL_CHOICES)[0], float(KLEIN_LORA_SCALE)
-    SIZES = {"Portrait 640x960": (640, 960), "Portrait 512x768 (faster)": (512, 768), "Square 768x768": (768, 768)}
-else:
-    # Your own trained LoRAs come first. Without them, the app uses the released LoRAs (Quick start).
-    V1_DIR = first_complete_lora(FINETUNED_DIR, RELEASED_V1_DIR)
-    V2_APP_DIR = first_complete_lora(PROJECT_DIR / "finetuned_lora_v2", RELEASED_V2_DIR)
-    v2_ship = json.loads((V2_APP_DIR / "ship.json").read_text()) if V2_APP_DIR and (V2_APP_DIR / "ship.json").exists() else {}
-    app_adapters = [("original", ORIGINAL_DIR)]
-    if V1_DIR:
-        app_adapters.append(("finetuned", V1_DIR))
-    if V2_APP_DIR:
-        app_adapters.append(("finetuned_v2", V2_APP_DIR))
-    app_pipe = load_pipeline(adapters=app_adapters)
+try:
+    if KLEIN:
+        app_pipe = load_klein()
+        safety_checker, safety_features = load_safety_checker()
+        MODES, DEFAULT_MODE = {"4 steps": ("klein", KLEIN_STEPS, 1.0)}, "4 steps"
+        MODEL_CHOICES = {"FLUX.2 klein 4B" + (" with the LoRA" if KLEIN_LORA else ""): None}
+        DEFAULT_MODEL, DEFAULT_STRENGTH = list(MODEL_CHOICES)[0], float(KLEIN_LORA_SCALE)
+        SIZES = {"Portrait 640x960": (640, 960), "Portrait 512x768 (faster)": (512, 768), "Square 768x768": (768, 768)}
+    else:
+        # Your own trained LoRAs come first. Without them, the app uses the released LoRAs (Quick start).
+        V1_DIR = first_complete_lora(FINETUNED_DIR, RELEASED_V1_DIR)
+        V2_APP_DIR = first_complete_lora(PROJECT_DIR / "finetuned_lora_v2", RELEASED_V2_DIR)
+        v2_ship = (json.loads((V2_APP_DIR / "ship.json").read_text())
+                   if V2_APP_DIR and (V2_APP_DIR / "ship.json").exists() else {})
+        app_adapters = [("original", ORIGINAL_DIR)]
+        if V1_DIR:
+            app_adapters.append(("finetuned", V1_DIR))
+        if V2_APP_DIR:
+            app_adapters.append(("finetuned_v2", V2_APP_DIR))
+        app_pipe = load_pipeline(adapters=app_adapters)
 
-    # Fast mode: the Hyper-SD 8-step LoRA (ByteDance) makes an image in 8 steps instead of 30 (about 3 times
-    # faster). In the blind test of 13 December 2026 it also scored higher (results/benchmarks_2026-12-13/).
-    HYPER_REPO, HYPER_FILE = "ByteDance/Hyper-SD", "Hyper-SD15-8steps-CFG-lora.safetensors"
-    HYPER_REVISION = "bc08d970a87c74c71209491d64e3525845698863"
-    app_pipe.load_lora_weights(hf_hub_download(HYPER_REPO, HYPER_FILE, revision=HYPER_REVISION),
-                               adapter_name="hyper8")
-    SCHEDULERS = {"standard": app_pipe.scheduler,
-                  "fast": DDIMScheduler.from_config(app_pipe.scheduler.config, timestep_spacing="trailing")}
-    MODES = {"Fast (8 steps)": ("fast", 8, 5.0), "Standard (30 steps)": ("standard", 30, 9.0)}  # kind, steps, guidance
-    DEFAULT_MODE = "Fast (8 steps)"
+        # Fast mode: the Hyper-SD 8-step LoRA (ByteDance) makes an image in 8 steps instead of 30 (about 3 times
+        # faster). In the blind test of 13 December 2026 it also scored higher (results/benchmarks_2026-12-13/).
+        HYPER_REPO, HYPER_FILE = "ByteDance/Hyper-SD", "Hyper-SD15-8steps-CFG-lora.safetensors"
+        HYPER_REVISION = "bc08d970a87c74c71209491d64e3525845698863"
+        app_pipe.load_lora_weights(hf_hub_download(HYPER_REPO, HYPER_FILE, revision=HYPER_REVISION),
+                                   adapter_name="hyper8")
+        SCHEDULERS = {"standard": app_pipe.scheduler,
+                      "fast": DDIMScheduler.from_config(app_pipe.scheduler.config, timestep_spacing="trailing")}
+        MODES = {"Fast (8 steps)": ("fast", 8, 5.0), "Standard (30 steps)": ("standard", 30, 9.0)}  # kind, steps, guidance
+        DEFAULT_MODE = "Fast (8 steps)"
 
-    # A tiny image decoder (TAESD, 5 MB) for the steps in the slider. Without it, the slider shows rough previews.
-    try:
-        tiny_vae = AutoencoderTiny.from_pretrained("madebyollin/taesd", revision="614f76814bbe30edbe2e627ace1c2234c81a2c0e",
-                                                   torch_dtype=GEN_DTYPE).to(DEVICE).eval()
-    except Exception as e:
-        print("The slider shows rough previews, because TAESD did not load:", e)
-    # the pipeline has its own safety checker; the app also uses it for the previews
-    safety_checker, safety_features = getattr(app_pipe, "safety_checker", None), getattr(app_pipe, "feature_extractor", None)
+        # A tiny image decoder (TAESD, 5 MB) for the steps in the slider. Without it, the slider shows rough previews.
+        try:
+            tiny_vae = AutoencoderTiny.from_pretrained("madebyollin/taesd", torch_dtype=GEN_DTYPE,
+                                                       revision="614f76814bbe30edbe2e627ace1c2234c81a2c0e").to(DEVICE).eval()
+        except Exception as e:
+            print("The slider shows rough previews, because TAESD did not load:", e)
+        # the pipeline has its own safety checker; the app also uses it for the previews
+        safety_checker = getattr(app_pipe, "safety_checker", None)
+        safety_features = getattr(app_pipe, "feature_extractor", None)
 
-    MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
-    if V1_DIR:
-        MODEL_CHOICES["Fine-tuned v1 (ours)"] = "finetuned"
-    if V2_APP_DIR:
-        MODEL_CHOICES["Fine-tuned v2 (ours)"] = "finetuned_v2"
-    DEFAULT_MODEL = ("Fine-tuned v2 (ours)" if v2_ship.get("default", True) and "Fine-tuned v2 (ours)" in MODEL_CHOICES
-                     else "Fine-tuned v1 (ours)" if "Fine-tuned v1 (ours)" in MODEL_CHOICES else list(MODEL_CHOICES)[-1])
-    DEFAULT_STRENGTH = float(v2_ship.get("strength", 1.0)) if DEFAULT_MODEL == "Fine-tuned v2 (ours)" else 1.0
-    SIZES = {"Portrait 512x768": (512, 768), "Square 512x512": (512, 512)}
+        MODEL_CHOICES = {"Base SD 1.5 (no LoRA)": None, "Original Nepal LoRA": "original"}
+        if V1_DIR:
+            MODEL_CHOICES["Fine-tuned v1 (ours)"] = "finetuned"
+        if V2_APP_DIR:
+            MODEL_CHOICES["Fine-tuned v2 (ours)"] = "finetuned_v2"
+        DEFAULT_MODEL = ("Fine-tuned v2 (ours)" if v2_ship.get("default", True) and "Fine-tuned v2 (ours)" in MODEL_CHOICES
+                         else "Fine-tuned v1 (ours)" if "Fine-tuned v1 (ours)" in MODEL_CHOICES else list(MODEL_CHOICES)[-1])
+        DEFAULT_STRENGTH = float(v2_ship.get("strength", 1.0)) if DEFAULT_MODEL == "Fine-tuned v2 (ours)" else 1.0
+        SIZES = {"Portrait 512x768": (512, 768), "Square 512x512": (512, 512)}
 
-# Start the translator load only now, after the model loads above: their imports must not run at the
-# same time as the imports of the background thread.
-if SOURCE_LANG:
-    nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
-    threading.Thread(target=load_nllb, args=(APP_CLOSED, nllb_ready, nllb_error), daemon=True).start()
+    # Start the translator load only now, after the model loads above: their imports must not run at the
+    # same time as the imports of the background thread. Without the translator, English prompts still work.
+    if SOURCE_LANG:
+        try:
+            nllb_tok = AutoTokenizer.from_pretrained(nllb_name, revision=NLLB_REVISION, src_lang=SOURCE_LANG)  # 22 MB
+            threading.Thread(target=load_nllb, daemon=True, args=(nllb_name, NLLB_REVISION, KLEIN, APP_CLOSED, GPU_LOCK,
+                                                                  nllb_ready, nllb_error)).start()
+        except Exception as e:
+            print("The Nepali translator did not load. The app works in English and romanized Nepali:", e)
+            nllb_error.append(f"{type(e).__name__}: {e}")
+            nllb_ready.set()
+except BaseException as e:           # a failed download, or a stop of this cell: do not keep half an app on the GPU
+    release_app(e)
+    raise
 
 APP_CATEGORIES = {**CATEGORIES, **NEW_CATEGORIES}
 if KLEIN:
@@ -1404,6 +1510,7 @@ ANY_DRESS = "Find it in my prompt"
 CATEGORY_CHOICES = [ANY_DRESS] + [v["label"] for v in APP_CATEGORIES.values()]
 LABEL_TO_CAT = {v["label"]: k for k, v in APP_CATEGORIES.items()}
 MAX_PROMPT_CHARS, MAX_STEPS = 600, 50
+MAX_PROMPT_TOKENS = 512 if KLEIN else 77              # the text encoder does not read more
 print("Models:", MODEL_CHOICES, "| default:", DEFAULT_MODEL, "strength", DEFAULT_STRENGTH)
 
 
@@ -1411,27 +1518,57 @@ def negative_for_label(category_label):
     return negative_for(LABEL_TO_CAT.get(category_label))
 
 
-def build_prompt(user_prompt, category_label, negative):
-    """Returns (English prompt, negative prompt, note). With no category chosen, a dress named in the
-    prompt (detect_category) selects the category; its negative prompt is used if the box was not edited.
-    klein has no negative prompt, and its dress description comes after the user's words."""
-    if not user_prompt or not user_prompt.strip():
-        raise gr.Error("Please describe the image first.")
-    prompt_en = prompt_to_english(user_prompt.strip()[:MAX_PROMPT_CHARS], nllb_translate if SOURCE_LANG else None)
-    cat = LABEL_TO_CAT.get(category_label)
-    found = None if cat else (klein_category if KLEIN else detect_category)(prompt_en)
-    auto, cat = found is not None, cat or found
-    note = f"[dress found in the prompt: {APP_CATEGORIES[cat]['label']}] " if auto else ""
+def prompt_tokens(text):
+    """The length of a prompt for the text encoder, counted as the pipeline counts it."""
     if KLEIN:
-        phrase = APP_CATEGORIES[cat]["phrase"] if cat else ""
-        prompt_en = describe_ornaments(prompt_en, GARMENT_TEXT.get(GARMENT_OF.get(cat), phrase))
-        return klein_prompt(prompt_en, cat, phrase), "", note
-    dress = APP_CATEGORIES[cat].get("app_phrase", APP_CATEGORIES[cat]["phrase"]) if cat else ""
+        text = app_pipe.tokenizer.apply_chat_template([{"role": "user", "content": text}], tokenize=False,
+                                                      add_generation_prompt=True, enable_thinking=False)
+    return len(app_pipe.tokenizer(text).input_ids)
+
+
+def fit_prompt(words, whole):
+    """The longest start of the user's words with which the whole prompt fits into the text encoder. The pipeline cuts
+    a longer prompt without a message: klein then loses the dress description, SD 1.5 the last words of the user."""
+    if prompt_tokens(whole(words)) <= MAX_PROMPT_TOKENS:
+        return words
+    low, high = 0, len(words) - 1
+    while low < high:
+        middle = (low + high + 1) // 2
+        low, high = (middle, high) if prompt_tokens(whole(words[:middle])) <= MAX_PROMPT_TOKENS else (low, middle - 1)
+    return (words[:low].rpartition(" ")[0] or words[:low]).rstrip(" ,;:")
+
+
+def build_prompt(user_prompt, category_label, negative):
+    """Returns (English prompt, negative prompt, note for the status line). With no category chosen, a dress named in
+    the prompt selects the category; its negative prompt is used if the box was not edited.
+    klein has no negative prompt, and its dress description comes after the user's words."""
+    prompt_en = prompt_to_english((user_prompt or "").strip()[:MAX_PROMPT_CHARS], nllb_translate if SOURCE_LANG else None)
+    if not re.search(r"\w", prompt_en):           # nothing was written, or nothing is left after the translation
+        raise gr.Error("Please describe the image first.")
+    cat, note = LABEL_TO_CAT.get(category_label), ""
+    found = [] if cat else dress_categories(prompt_en, klein=KLEIN)
+    if len(found) > 1:                            # the description of one dress must not go to the other one
+        raise gr.Error("Your prompt names more than one dress. Please choose one in the Dress list: "
+                       + " or ".join(APP_CATEGORIES[c]["label"] for c in found) + ".")
+    if found:
+        cat = found[0]
+        note = f"Dress found in your prompt: {APP_CATEGORIES[cat]['label']}. "
+    info = APP_CATEGORIES[cat] if cat else {"phrase": ""}
+    if KLEIN:
+        dress = GARMENT_TEXT.get(GARMENT_OF.get(cat), info["phrase"])
+        whole = lambda words: klein_prompt(words, cat, info["phrase"])
+    else:
+        dress = info.get("app_phrase", info["phrase"])
+        whole = lambda words: f"a photo of a {dress}, {words}" if dress else words
     prompt_en = describe_ornaments(prompt_en, dress)
-    if dress:
-        prompt_en = f"a photo of a {dress}, {prompt_en}"
+    short = fit_prompt(prompt_en, whole)
+    if short != prompt_en:
+        note += "Your prompt was too long, so its last words were left out. "
+    prompt_en = whole(short)
+    if KLEIN:
+        return prompt_en, "", note
     negative = (negative or "")[:MAX_PROMPT_CHARS]
-    if auto and negative.strip() == negative_for(None).strip():
+    if found and negative.strip() == negative_for(None).strip():
         negative = negative_for(cat)
     return prompt_en, negative, note
 
@@ -1488,24 +1625,33 @@ def to_bytes(im, kind="JPEG", **kw):
 
 @torch.no_grad()
 def step_frames(latents, final):
-    """The images for the slider (JPEG bytes): noise, each step, and the final image."""
-    frames = []
+    """The images for the slider (JPEG bytes): noise, each step, and the final image, and the number of hidden steps.
+    The safety checker sees each picture that the slider shows. A blocked step shows the step before it."""
+    frames, hidden = [], 0
     with GPU_LOCK:                               # the app must not remove the decoder while it works
-        if tiny_vae is not None and not APP_CLOSED.is_set():
+        if APP_CLOSED.is_set():
+            raise gr.Error("The app is stopped.")
+        if tiny_vae is not None:
             for i in range(0, len(latents) - 1, 8):
                 x = tiny_vae.decode(torch.cat(latents[:-1][i:i + 8]).to(DEVICE, GEN_DTYPE)).sample
                 x = ((x.float() / 2 + 0.5).clamp(0, 1) * 255).byte().permute(0, 2, 3, 1).cpu().numpy()
                 frames += [Image.fromarray(a) for a in x]
-    frames = frames or [rough_preview(x, scale=8) for x in latents[:-1]]
-    return [to_bytes(f, quality=80) for f in frames] + [to_bytes(final, "PNG")]
+        frames = frames or [rough_preview(x, scale=8) for x in latents[:-1]]
+        for n in range(1, len(frames)):          # step 0 is pure noise
+            if safety_checker is not None and is_unsafe(frames[n]):
+                frames[n], hidden = frames[n - 1], hidden + 1
+    return [to_bytes(f, quality=80) for f in frames] + [to_bytes(final, "PNG")], hidden
 
 
-def locked_generate(mode, on_step=None, **job):
+def locked_generate(mode, on_step=None, stopped=lambda: False, **job):
     """The only way to the shared pipeline. The lock is held by the thread that uses the GPU, so a visitor who
-    closes the page can never leave it locked. The scheduler and the adapters change inside the lock."""
+    closes the page can never leave it locked. The scheduler and the adapters change inside the lock.
+    stopped(): True if nobody waits for this image any more."""
     with GPU_LOCK:
         if APP_CLOSED.is_set():
             raise gr.Error("The app is stopped.")
+        if stopped():
+            raise ImageStopped
         if KLEIN:
             img = generate_klein(app_pipe, on_step=on_step, **{k: job[k] for k in ("prompt", "seed", "scale", "height", "width")})
             return img, is_unsafe(img)
@@ -1513,25 +1659,30 @@ def locked_generate(mode, on_step=None, **job):
 
 
 def generate_steps(mode, **job):
-    """Generator: ("step", number, latents) while the image forms, then ("done", image, nsfw, all latents).
-    klein gives decoded images in the place of the latents, and None for its last step."""
+    """Generator: ("wait",) each second before the start, ("step", number, latents) while the image forms, then
+    ("done", image, nsfw, all latents). klein gives decoded images in the place of the latents, and None for its last step."""
     events, stop, closed, latents = queue.Queue(), threading.Event(), APP_CLOSED, []
+    stopped = lambda: stop.is_set() or closed.is_set()
 
     def on_step(i, x):
         latents.append(x.detach().clone() if torch.is_tensor(x) else x)      # klein: images
         events.put(("step", i, latents[-1]))
-        return not (stop.is_set() or closed.is_set())      # False: stop this image
+        return not stopped()                               # False: stop this image
 
     def work():
         try:
-            events.put(("done", *locked_generate(mode, on_step=on_step, **job), latents))
+            events.put(("done", *locked_generate(mode, on_step=on_step, stopped=stopped, **job), latents))
         except BaseException as e:
             events.put(("error", e))
 
     threading.Thread(target=work, daemon=True).start()
     try:
         while True:
-            event = events.get()
+            try:
+                event = events.get(timeout=None if latents else 1)
+            except queue.Empty:          # Gradio can close this generator only when it yields: a visitor can leave now
+                yield ("wait",)
+                continue
             while event[0] == "step" and not events.empty():     # a slow connection: show the newest step only
                 event = events.get()
             if event[0] == "error":
@@ -1547,21 +1698,26 @@ def app_generate(user_prompt, category_label, model_label, strength, steps, guid
                  mode=DEFAULT_MODE):
     steps = KLEIN_STEPS if KLEIN else min(max(int(steps), 1), MAX_STEPS)
     yield {out_status: "Reading your prompt.", step_in: gr.update(interactive=False), out_frames: []}
-    (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
+    try:
+        (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
+    except gr.Error as e:
+        yield {out_status: e.message}             # the message stays after the error box closes
+        raise
     w, h = SIZES[size]
-    wait = KLEIN and GPU_LOCK.locked()            # load_nllb holds the lock for about 20 seconds
-    yield {out_status: "The Nepali translator is loading. Your image starts after that." if wait else "Starting from noise.",
-           out_prompt: note + prompt_en, out_seed: seed}
+    wait = SOURCE_LANG and not nllb_ready.is_set() and GPU_LOCK.locked()      # klein: for about 20 seconds
+    status = note + ("The Nepali translator is loading. Your image starts after that." if wait else "Starting from noise.")
+    yield {out_status: status, out_prompt: prompt_en, out_seed: seed}
     checked = 0.0
     for event in generate_steps(mode, prompt=prompt_en, seed=seed, adapter=MODEL_CHOICES[model_label],
                                 scale=float(strength), steps=steps, guidance=guidance, negative_prompt=negative,
                                 height=h, width=w):
-        if event[0] == "step":
-            # the first quarter of the steps is almost only noise: no check necessary
+        if event[0] == "wait":
+            yield {out_status: status}
+        elif event[0] == "step":
             preview = None
             if event[2] is None:                         # the last step of klein: the result comes next
                 pass
-            elif event[1] < steps / 4:
+            elif event[1] == 0:                          # pure noise: no check necessary
                 preview = rough_preview(event[2])
             elif time.time() - checked > 0.4:            # the check shares the GPU with the image: not at every step
                 checked, preview = time.time(), safe_preview(event[2])
@@ -1572,10 +1728,12 @@ def app_generate(user_prompt, category_label, model_label, strength, steps, guid
         gr.Warning("The safety checker blocked this image. Try another seed.")
         yield {out_img: None, out_status: "The safety checker blocked this image. Try another seed."}
         return
-    yield {out_img: img, out_status: "Image ready. Move the slider to go back to the noise."}
-    frames = step_frames(latents, img)
+    ready = f"Image ready. {note}Move the slider to go back to the noise."
+    yield {out_img: img, out_status: ready}
+    frames, hidden = step_frames(latents, img)
     last = len(frames) - 1
-    yield {out_frames: frames, step_in: gr.update(maximum=last, value=last, interactive=True)}
+    yield {out_frames: frames, step_in: gr.update(maximum=last, value=last, interactive=True),
+           out_status: ready + (" The safety checker hid some of the steps." if hidden else "")}
 
 
 def show_step(frames, step):
@@ -1588,16 +1746,20 @@ def app_compare(user_prompt, category_label, model_label, strength, steps, guida
                 mode=DEFAULT_MODE):
     steps, gallery = min(max(int(steps), 1), MAX_STEPS), []
     yield {out_status: "Reading your prompt.", out_gallery: gr.update(value=[], visible=True)}
-    (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
+    try:
+        (prompt_en, negative, note), seed = build_prompt(user_prompt, category_label, negative), pick_seed(seed)
+    except gr.Error as e:
+        yield {out_status: e.message}
+        raise
     w, h = SIZES[size]
-    yield {out_prompt: note + prompt_en, out_seed: seed}
+    yield {out_prompt: prompt_en, out_seed: seed}
     for n, (label, adapter) in enumerate(MODEL_CHOICES.items(), 1):
         yield {out_status: f"Making image {n} of {len(MODEL_CHOICES)}: {label}."}
         img, nsfw = locked_generate(mode, prompt=prompt_en, seed=seed, adapter=adapter, scale=float(strength),
                                     steps=steps, guidance=guidance, negative_prompt=negative, height=h, width=w)
         gallery.append((img, label + (" (blocked by the safety checker)" if nsfw else "")))
         yield {out_gallery: gallery}
-    yield {out_status: "Comparison ready. All images have the same prompt and seed."}
+    yield {out_status: f"Comparison ready. {note}All images have the same prompt and seed."}
 
 
 # ---- look: black cotton, a red border and a small woven pattern
@@ -1722,12 +1884,9 @@ try:
                 state_session_capacity=40)
 finally:
     # Gradio returns normally when you stop this cell. Release the GPU, then stop the notebook.
-    APP_CLOSED.set()
-    demo.close()
-    with GPU_LOCK:
-        free_gpu("app_pipe", "tiny_vae", "nllb", "SCHEDULERS", "safety_checker")
-if not RUN_FULL_PIPELINE:
-    raise StopNotebook("The app is stopped. Run this cell again to start it. The training stages below did not run.")
+    release_app()
+# Always stop here, also with RUN_FULL_PIPELINE = True: "Run all" must never go on to hours of training.
+raise StopNotebook("The app is stopped. Run this cell again to start it. The training stages below did not run.")
 
 # %% [markdown]
 # ---
@@ -2986,7 +3145,7 @@ else:
 #   model knows. v2 adds a new text-encoder adapter (it starts as a no-op).
 # - **Lineage:** the v2 UNet adapter starts from the learned weights of v1 (all 256 tensors are
 #   checked). v2 is saved to new folders; `original_lora/` and `finetuned_lora/` are not changed.
-#   If you have no v1 of your own, Stage 7 starts from the released v1 (Quick start cell).
+#   If you have no v1 of your own, Stage 7 starts from the released v1 (Quick start cell with `APP_ENGINE = "sd15"`).
 #
 # Long stages can also run as a background job on Colab:
 # `python tools/run_cells.py nepali_dress_lora.py "# v2 helpers" "# Stage 7a" "# Stage 7b" "# Stage 7c" "# Stage 7d"`.
@@ -3107,7 +3266,8 @@ for d in (V2_DIR, CKPT_V2_DIR):
 
 STAGE7_V1_DIR = first_complete_lora(FINETUNED_DIR, RELEASED_V1_DIR)     # your v1, else the released v1
 if STAGE7_V1_DIR is None:
-    raise RuntimeError("No complete v1 LoRA. Run Stage 5 first, or run the Quick start cell to use the released v1.")
+    raise RuntimeError('No complete v1 LoRA. Run Stage 5 first. To use the released v1, set APP_ENGINE = "sd15" in Setup 2, '
+                       'then run Setup 2 and the Quick start cell.')
 V1_FILE = STAGE7_V1_DIR / "pytorch_lora_weights.safetensors"
 V1_SHA = sha256_file(V1_FILE)
 STAGE7_SETTINGS = {k: globals()[k] for k in (

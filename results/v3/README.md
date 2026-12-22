@@ -4,7 +4,7 @@
 
 Klein with a dress description averaged **4.52 out of 5** for how correctly it drew the dresses. That was **1.78 points higher than the present app**, which averaged 2.74, and **1.31 points higher than the app with LoRA version 3**, which averaged 3.21.
 
-Klein becomes the default. It passed rules 1 and 2 and beat the version 3 app under rule 5. The version 3 app also passed the rules. Because of the faces it generated, we have yet to decide whether to publish its LoRA.
+Klein becomes the default. It passed rules 1 and 2 and beat the version 3 app under rule 5. The version 3 app also passed the score rules, but it failed a separate check of the faces it drew: only 12 of 73 looked normal and 21 were clearly deformed. Its LoRA is not published and is not used in the app. The present app with LoRA version 2 stays as the lighter option.
 
 Klein still made [mistakes on all three dresses](#what-klein-still-gets-wrong), including drawing Haku Patasi as a sewn skirt. The [limits of the test](#limits) matter here. Part of Klein's lead comes from following our own dress description, and a Nepali reviewer has yet to judge the images.
 
@@ -13,7 +13,7 @@ The table gives average dress authenticity scores, followed by the gain over the
 | Dress | Present app | App with LoRA version 3 | Klein with a dress description |
 |---|---:|---:|---:|
 | **All dresses** | **2.74** | **3.21** (+0.47 [0.35, 0.60]) | **4.52** (+1.78 [1.62, 1.94]) |
-| Haku Patasi | 3.06 | 3.62 (+0.56 [0.40, 0.71]) | 4.46 (+1.40 [1.21, 1.58]) |
+| Haku Patasi | 3.06 | 3.63 (+0.56 [0.40, 0.71]) | 4.46 (+1.40 [1.21, 1.58]) |
 | Gunyu Cholo | 3.00 | 3.50 (+0.50 [0.23, 0.79]) | 4.75 (+1.75 [1.48, 2.02]) |
 | Bakkhu | 2.17 | 2.52 (+0.35 [0.17, 0.54]) | 4.35 (+2.19 [1.92, 2.44]) |
 

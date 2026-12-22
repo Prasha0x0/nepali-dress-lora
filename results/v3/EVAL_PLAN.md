@@ -22,8 +22,8 @@ A setup that needs reference photos can be added as a report-only row. It does n
 - 11:22 UTC: a rating batch has one dress and one reference sheet.
 - 12:00 UTC: the present app is commit 02732d5.
 - 12:35 UTC: the description text and the translation step of the klein setups are named, after two tests on the development prompts (`dev/`).
-- 12:35 UTC: an independent age check flagged 6 of the 24 reference photos, because a person can be under 18. The frozen test uses new reference photos from set 4. The candidates of the test are trained again on set 4 without flagged photos.
-- 12:45 UTC: set 4 has only 10 test photos (Haku Patasi 4, Gunyu Cholo 1, Bakkhu 5). Each reference sheet has 8 photos: the test photos first, then training photos. This can help `klein_lora` and `sd15_v3`, because they saw some of these photos. So, if one of them wins by the rule, the Bakkhu and Haku Patasi images are rated again with sheets of test photos only, and the win must stay (lower end of the interval above 0). For Gunyu Cholo this check is not possible.
+- 12:35 UTC: an independent age check flagged 6 of the 24 reference photos, because a person can be under 18. The reference photos and the training photos were checked again and changed (see the next line).
+- 12:55 UTC: the photo set changed again (set 5; the age rule is now: a photo stays out if a person in it is clearly a child or a young teenager). The reference sheets have held-out photos only (Haku Patasi 4, Gunyu Cholo 7, Bakkhu 7), so no trained setup has seen them. The trained candidates give the faces in the photos zero weight in the loss.
 
 ## Prompts and seeds
 

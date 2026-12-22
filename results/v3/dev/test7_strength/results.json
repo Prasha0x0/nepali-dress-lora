@@ -1,0 +1,341 @@
+{
+ "means": {
+  "all": {
+   "klein_ref": {
+    "authentic": 4.229,
+    "parts": 0.906,
+    "ornaments": 4.938,
+    "colour_pattern": 4.646,
+    "wrong_culture": 0.0,
+    "quality": 4.375,
+    "follows_prompt": 3.375
+   },
+   "v7m_500": {
+    "authentic": 4.417,
+    "parts": 0.918,
+    "ornaments": 4.958,
+    "colour_pattern": 4.729,
+    "wrong_culture": 0.0,
+    "quality": 4.167,
+    "follows_prompt": 3.312
+   },
+   "v7m_500_s06": {
+    "authentic": 4.312,
+    "parts": 0.91,
+    "ornaments": 4.979,
+    "colour_pattern": 4.667,
+    "wrong_culture": 0.0,
+    "quality": 4.375,
+    "follows_prompt": 3.354
+   }
+  },
+  "bakkhu": {
+   "klein_ref": {
+    "authentic": 3.875,
+    "parts": 0.843,
+    "ornaments": 4.875,
+    "colour_pattern": 4.25,
+    "wrong_culture": 0.0,
+    "quality": 4.375,
+    "follows_prompt": 3.938
+   },
+   "v7m_500": {
+    "authentic": 4.438,
+    "parts": 0.913,
+    "ornaments": 4.938,
+    "colour_pattern": 4.625,
+    "wrong_culture": 0.0,
+    "quality": 4.125,
+    "follows_prompt": 3.875
+   },
+   "v7m_500_s06": {
+    "authentic": 4.25,
+    "parts": 0.884,
+    "ornaments": 5.0,
+    "colour_pattern": 4.438,
+    "wrong_culture": 0.0,
+    "quality": 4.375,
+    "follows_prompt": 3.875
+   }
+  },
+  "gunyu_cholo": {
+   "klein_ref": {
+    "authentic": 4.625,
+    "parts": 0.981,
+    "ornaments": 5.0,
+    "colour_pattern": 5.0,
+    "wrong_culture": 0.0,
+    "quality": 4.562,
+    "follows_prompt": 2.875
+   },
+   "v7m_500": {
+    "authentic": 4.625,
+    "parts": 0.956,
+    "ornaments": 5.0,
+    "colour_pattern": 4.938,
+    "wrong_culture": 0.0,
+    "quality": 4.312,
+    "follows_prompt": 2.688
+   },
+   "v7m_500_s06": {
+    "authentic": 4.5,
+    "parts": 0.962,
+    "ornaments": 5.0,
+    "colour_pattern": 4.938,
+    "wrong_culture": 0.0,
+    "quality": 4.562,
+    "follows_prompt": 2.875
+   }
+  },
+  "haku_patasi": {
+   "klein_ref": {
+    "authentic": 4.188,
+    "parts": 0.894,
+    "ornaments": 4.938,
+    "colour_pattern": 4.688,
+    "wrong_culture": 0.0,
+    "quality": 4.188,
+    "follows_prompt": 3.312
+   },
+   "v7m_500": {
+    "authentic": 4.188,
+    "parts": 0.884,
+    "ornaments": 4.938,
+    "colour_pattern": 4.625,
+    "wrong_culture": 0.0,
+    "quality": 4.062,
+    "follows_prompt": 3.375
+   },
+   "v7m_500_s06": {
+    "authentic": 4.188,
+    "parts": 0.884,
+    "ornaments": 4.938,
+    "colour_pattern": 4.625,
+    "wrong_culture": 0.0,
+    "quality": 4.188,
+    "follows_prompt": 3.312
+   }
+  },
+  "lang en": {
+   "klein_ref": {
+    "authentic": 4.25,
+    "parts": 0.903,
+    "ornaments": 4.875,
+    "colour_pattern": 4.667,
+    "wrong_culture": 0.0,
+    "quality": 4.292,
+    "follows_prompt": 3.792
+   },
+   "v7m_500": {
+    "authentic": 4.292,
+    "parts": 0.915,
+    "ornaments": 4.917,
+    "colour_pattern": 4.708,
+    "wrong_culture": 0.0,
+    "quality": 4.25,
+    "follows_prompt": 3.583
+   },
+   "v7m_500_s06": {
+    "authentic": 4.292,
+    "parts": 0.904,
+    "ornaments": 4.958,
+    "colour_pattern": 4.75,
+    "wrong_culture": 0.0,
+    "quality": 4.375,
+    "follows_prompt": 3.708
+   }
+  },
+  "lang ne": {
+   "klein_ref": {
+    "authentic": 4.167,
+    "parts": 0.895,
+    "ornaments": 5.0,
+    "colour_pattern": 4.583,
+    "wrong_culture": 0.0,
+    "quality": 4.417,
+    "follows_prompt": 2.75
+   },
+   "v7m_500": {
+    "authentic": 4.5,
+    "parts": 0.91,
+    "ornaments": 5.0,
+    "colour_pattern": 4.667,
+    "wrong_culture": 0.0,
+    "quality": 4.25,
+    "follows_prompt": 2.917
+   },
+   "v7m_500_s06": {
+    "authentic": 4.417,
+    "parts": 0.914,
+    "ornaments": 5.0,
+    "colour_pattern": 4.667,
+    "wrong_culture": 0.0,
+    "quality": 4.25,
+    "follows_prompt": 2.75
+   }
+  },
+  "lang mix": {
+   "klein_ref": {
+    "authentic": 4.25,
+    "parts": 0.922,
+    "ornaments": 5.0,
+    "colour_pattern": 4.667,
+    "wrong_culture": 0.0,
+    "quality": 4.5,
+    "follows_prompt": 3.167
+   },
+   "v7m_500": {
+    "authentic": 4.583,
+    "parts": 0.932,
+    "ornaments": 5.0,
+    "colour_pattern": 4.833,
+    "wrong_culture": 0.0,
+    "quality": 3.917,
+    "follows_prompt": 3.167
+   },
+   "v7m_500_s06": {
+    "authentic": 4.25,
+    "parts": 0.919,
+    "ornaments": 5.0,
+    "colour_pattern": 4.5,
+    "wrong_culture": 0.0,
+    "quality": 4.5,
+    "follows_prompt": 3.25
+   }
+  }
+ },
+ "paired": {
+  "v7m_500 - klein_ref": {
+   "all": {
+    "diff": 0.188,
+    "ci95": [
+     0.021,
+     0.375
+    ],
+    "n": 24
+   },
+   "bakkhu": {
+    "diff": 0.562,
+    "ci95": [
+     0.188,
+     0.938
+    ],
+    "n": 8
+   },
+   "gunyu_cholo": {
+    "diff": 0.0,
+    "ci95": [
+     -0.25,
+     0.25
+    ],
+    "n": 8
+   },
+   "haku_patasi": {
+    "diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 8
+   },
+   "lang en": {
+    "diff": 0.042,
+    "ci95": [
+     -0.167,
+     0.333
+    ],
+    "n": 12
+   },
+   "lang ne": {
+    "diff": 0.333,
+    "ci95": [
+     0.167,
+     0.5
+    ],
+    "n": 6
+   },
+   "lang mix": {
+    "diff": 0.333,
+    "ci95": [
+     0.0,
+     0.667
+    ],
+    "n": 6
+   }
+  },
+  "v7m_500_s06 - klein_ref": {
+   "all": {
+    "diff": 0.083,
+    "ci95": [
+     -0.042,
+     0.229
+    ],
+    "n": 24
+   },
+   "bakkhu": {
+    "diff": 0.375,
+    "ci95": [
+     0.188,
+     0.625
+    ],
+    "n": 8
+   },
+   "gunyu_cholo": {
+    "diff": -0.125,
+    "ci95": [
+     -0.312,
+     0.125
+    ],
+    "n": 8
+   },
+   "haku_patasi": {
+    "diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 8
+   },
+   "lang en": {
+    "diff": 0.042,
+    "ci95": [
+     -0.167,
+     0.292
+    ],
+    "n": 12
+   },
+   "lang ne": {
+    "diff": 0.25,
+    "ci95": [
+     0.083,
+     0.417
+    ],
+    "n": 6
+   },
+   "lang mix": {
+    "diff": 0.0,
+    "ci95": [
+     -0.25,
+     0.25
+    ],
+    "n": 6
+   }
+  }
+ },
+ "agreement": {
+  "authentic": 0.205,
+  "quality": 0.2
+ },
+ "family_means": {
+  "gpt": {
+   "klein_ref": 4.417,
+   "v7m_500": 4.625,
+   "v7m_500_s06": 4.542
+  },
+  "claude": {
+   "klein_ref": 4.042,
+   "v7m_500": 4.208,
+   "v7m_500_s06": 4.083
+  }
+ }
+}

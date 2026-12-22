@@ -1,8 +1,10 @@
-# Round 1 results for Haku Patasi, Gunyu Cholo and Bakkhu
+# Results for Haku Patasi, Gunyu Cholo and Bakkhu
 
-## Klein with a dress description won on all three dresses
+## Klein with a dress description won on all three dresses in round 1
 
 Klein with a dress description averaged **4.52 out of 5** for how correctly it drew the dresses. That was **1.78 points higher than the present app**, which averaged 2.74, and **1.31 points higher than the app with LoRA version 3**, which averaged 3.21.
+
+Round 2 tested a trained Klein LoRA against Klein with the dress description alone, and the LoRA did not win.
 
 Klein becomes the default. It passed rules 1 and 2 and beat the version 3 app under rule 5. The version 3 app also passed the score rules, but it failed a separate check of the faces it drew: only 12 of 73 looked normal and 21 were clearly deformed. Its LoRA is not published and is not used in the app. The present app with LoRA version 2 stays as the lighter option.
 
@@ -55,9 +57,25 @@ A fixed rule chose the best, middle and worst examples for each picture sheet.
 
 ![Bakkhu examples from the test](test1/typical_bakkhu.jpg)
 
+## Round 2
+
+**A trained LoRA was not clearly better than the written description.** The rule set before round 1 required the whole 95% interval for the overall gain to be above zero. The interval included zero, so Klein with the dress description stays the default. The Klein LoRA is not being released.
+
+| Dress | Klein with a dress description | Same setup with the LoRA | Difference with 95% interval |
+|---|---:|---:|---:|
+| **All dresses** | **4.30** | **4.34** | **+0.04 [-0.01, 0.10]** |
+| Bakkhu | 3.98 | 4.10 | +0.12 [-0.04, 0.31] |
+| Haku Patasi and Gunyu Cholo | Same images | Same images | 0 |
+
+On 24 development prompts, all six versions of the LoRA scored higher for Bakkhu, lower for Gunyu Cholo and about the same for Haku Patasi. A second blind comparison chose the strength for each dress, leaving the LoRA on only for Bakkhu. Those settings were fixed before the test images were made. The Bakkhu gain fell from 0.56 points on the development prompts to 0.12 on the test prompts. When several versions are tried, the best can look especially good on the prompts used to choose it. Testing it on other prompts gave a separate check.
+
+The clearest change was in the Bakkhu apron. A Claude rater saw the striped apron as a separate piece in 20 of 24 images with the LoRA and 15 of 24 without it. The pointed shirt collar appeared in 10 of 24 images in both setups.
+
+Round 2 was run after the round 1 results were known, and it used the same 72 test prompts. Both setups generated fresh images on one machine. Only the 24 Bakkhu images differed, so each rater scored the identical images for the other dresses once. Compare scores within each round. Klein with the description alone averaged 4.30 in round 2 and 4.52 in round 1, but round 2 had new images, new raters and no weaker setups alongside Klein.
+
 ## How the test was made
 
-The test compared three setups. Their short keys match the raw files.
+Round 1 compared three setups. Their short keys match the raw files.
 
 - **Present app** (`app_fast`) used commit `02732d5`, with SD 1.5, LoRA version 2 and Hyper-SD at 8 steps and 512x768.
 - **App with LoRA version 3** (`sd15_v3`) used the same app path with a LoRA trained further on 115 checked photos.
@@ -81,8 +99,10 @@ A GPT rater and a Claude rater each scored every image once. Random IDs hid the 
 
 ## What comes next
 
-Round 1 included no Klein LoRA. All GPU machines were lost during training. The rules for round 2 were fixed before the raters scored round 1. A comparison can take place now that the round 1 results are known, if a Klein LoRA finishes training and passes a check on the development prompts. It would then be tested against Klein with the fixed dress description.
+A Nepali reviewer still needs to judge the images. No further training is currently planned.
 
 ## Where the raw files are
 
 The [test folder](test1/) contains the ratings in [gpt.jsonl](test1/gpt.jsonl) and [claude.jsonl](test1/claude.jsonl), the [setup key](test1/KEY.csv), the [main results](test1/results.json) and the [additional scores](test1/extra.json). The [garment checklist results](test1/garment_check.json) and individual `garment_*.jsonl` files are in the same folder. The [development tests](dev/) are separate.
+
+The [round 2 test folder](test2/) contains the ratings in [gpt.jsonl](test2/gpt.jsonl) and [claude.jsonl](test2/claude.jsonl), the [setup key](test2/KEY.csv), the [main results](test2/results.json) and the [garment checklist](test2/garment_claude.jsonl). The development tests cover the [six LoRA checkpoints](dev/test6_checkpoints/) and the [choice of strength for each dress](dev/test7_strength/).

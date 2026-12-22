@@ -1,0 +1,218 @@
+{
+ "means": {
+  "all": {
+   "klein_detail": {
+    "authentic": 4.299,
+    "parts": 0.955,
+    "ornaments": 4.576,
+    "colour_pattern": 4.507,
+    "wrong_culture": 0.0,
+    "quality": 4.542,
+    "follows_prompt": 3.819
+   },
+   "klein_lora": {
+    "authentic": 4.34,
+    "parts": 0.963,
+    "ornaments": 4.583,
+    "colour_pattern": 4.542,
+    "wrong_culture": 0.0,
+    "quality": 4.486,
+    "follows_prompt": 3.833
+   }
+  },
+  "bakkhu": {
+   "klein_detail": {
+    "authentic": 3.979,
+    "parts": 0.915,
+    "ornaments": 4.667,
+    "colour_pattern": 4.125,
+    "wrong_culture": 0.0,
+    "quality": 4.667,
+    "follows_prompt": 3.771
+   },
+   "klein_lora": {
+    "authentic": 4.104,
+    "parts": 0.938,
+    "ornaments": 4.688,
+    "colour_pattern": 4.229,
+    "wrong_culture": 0.0,
+    "quality": 4.5,
+    "follows_prompt": 3.812
+   }
+  },
+  "gunyu_cholo": {
+   "klein_detail": {
+    "authentic": 4.396,
+    "parts": 0.972,
+    "ornaments": 4.521,
+    "colour_pattern": 4.396,
+    "wrong_culture": 0.0,
+    "quality": 4.354,
+    "follows_prompt": 3.646
+   },
+   "klein_lora": {
+    "authentic": 4.396,
+    "parts": 0.972,
+    "ornaments": 4.521,
+    "colour_pattern": 4.396,
+    "wrong_culture": 0.0,
+    "quality": 4.354,
+    "follows_prompt": 3.646
+   }
+  },
+  "haku_patasi": {
+   "klein_detail": {
+    "authentic": 4.521,
+    "parts": 0.979,
+    "ornaments": 4.542,
+    "colour_pattern": 5.0,
+    "wrong_culture": 0.0,
+    "quality": 4.604,
+    "follows_prompt": 4.042
+   },
+   "klein_lora": {
+    "authentic": 4.521,
+    "parts": 0.979,
+    "ornaments": 4.542,
+    "colour_pattern": 5.0,
+    "wrong_culture": 0.0,
+    "quality": 4.604,
+    "follows_prompt": 4.042
+   }
+  },
+  "lang en": {
+   "klein_detail": {
+    "authentic": 4.396,
+    "parts": 0.964,
+    "ornaments": 4.729,
+    "colour_pattern": 4.542,
+    "wrong_culture": 0.0,
+    "quality": 4.646,
+    "follows_prompt": 4.5
+   },
+   "klein_lora": {
+    "authentic": 4.438,
+    "parts": 0.963,
+    "ornaments": 4.75,
+    "colour_pattern": 4.604,
+    "wrong_culture": 0.0,
+    "quality": 4.625,
+    "follows_prompt": 4.521
+   }
+  },
+  "lang ne": {
+   "klein_detail": {
+    "authentic": 4.229,
+    "parts": 0.945,
+    "ornaments": 4.5,
+    "colour_pattern": 4.458,
+    "wrong_culture": 0.0,
+    "quality": 4.375,
+    "follows_prompt": 3.354
+   },
+   "klein_lora": {
+    "authentic": 4.25,
+    "parts": 0.957,
+    "ornaments": 4.458,
+    "colour_pattern": 4.479,
+    "wrong_culture": 0.0,
+    "quality": 4.25,
+    "follows_prompt": 3.354
+   }
+  },
+  "lang mix": {
+   "klein_detail": {
+    "authentic": 4.271,
+    "parts": 0.958,
+    "ornaments": 4.5,
+    "colour_pattern": 4.521,
+    "wrong_culture": 0.0,
+    "quality": 4.604,
+    "follows_prompt": 3.604
+   },
+   "klein_lora": {
+    "authentic": 4.333,
+    "parts": 0.969,
+    "ornaments": 4.542,
+    "colour_pattern": 4.542,
+    "wrong_culture": 0.0,
+    "quality": 4.583,
+    "follows_prompt": 3.625
+   }
+  }
+ },
+ "paired": {
+  "klein_lora - klein_detail": {
+   "all": {
+    "diff": 0.042,
+    "ci95": [
+     -0.014,
+     0.104
+    ],
+    "n": 72
+   },
+   "bakkhu": {
+    "diff": 0.125,
+    "ci95": [
+     -0.042,
+     0.312
+    ],
+    "n": 24
+   },
+   "gunyu_cholo": {
+    "diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 24
+   },
+   "haku_patasi": {
+    "diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 24
+   },
+   "lang en": {
+    "diff": 0.042,
+    "ci95": [
+     0.0,
+     0.125
+    ],
+    "n": 24
+   },
+   "lang ne": {
+    "diff": 0.021,
+    "ci95": [
+     -0.062,
+     0.104
+    ],
+    "n": 24
+   },
+   "lang mix": {
+    "diff": 0.062,
+    "ci95": [
+     -0.042,
+     0.208
+    ],
+    "n": 24
+   }
+  }
+ },
+ "agreement": {
+  "authentic": 0.44,
+  "quality": 0.512
+ },
+ "family_means": {
+  "gpt": {
+   "klein_detail": 4.625,
+   "klein_lora": 4.694
+  },
+  "claude": {
+   "klein_detail": 3.972,
+   "klein_lora": 3.986
+  }
+ }
+}

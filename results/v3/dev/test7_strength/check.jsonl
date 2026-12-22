@@ -1,0 +1,72 @@
+{"id":"r0001","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"pointed collar"}
+{"id":"r0002","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":1,"face_ok":1,"note":"shirt collars"}
+{"id":"r0003","shirt_collar":0,"crossed_collar":1,"apron_separate":0,"ankle_length":0,"face_ok":1,"note":"stripes sewn across robe"}
+{"id":"r0004","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"shirt collar"}
+{"id":"r0005","shirt_collar":0,"crossed_collar":1,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"flat crossed collar"}
+{"id":"r0006","shirt_collar":1,"crossed_collar":0,"apron_separate":0,"ankle_length":null,"face_ok":1,"note":"stripes on lap band"}
+{"id":"r0007","shirt_collar":0,"crossed_collar":1,"apron_separate":0,"ankle_length":1,"face_ok":1,"note":"striped pocket patches"}
+{"id":"r0008","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":1,"face_ok":1,"note":"shirt collars"}
+{"id":"r0009","shirt_collar":1,"crossed_collar":0,"apron_separate":0,"ankle_length":0,"face_ok":1,"note":"pocket-like stripes"}
+{"id":"r0010","shirt_collar":null,"crossed_collar":null,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"side view"}
+{"id":"r0011","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"shirt collar"}
+{"id":"r0012","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"shirt collar"}
+{"id":"r0013","shirt_collar":1,"crossed_collar":0,"apron_separate":0,"ankle_length":1,"face_ok":1,"note":"stripe bands in skirt"}
+{"id":"r0014","shirt_collar":0,"crossed_collar":1,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"clean wrap"}
+{"id":"r0015","shirt_collar":1,"crossed_collar":0,"apron_separate":0,"ankle_length":null,"face_ok":1,"note":"stripe bands in skirt"}
+{"id":"r0016","shirt_collar":0,"crossed_collar":1,"apron_separate":0,"ankle_length":0,"face_ok":1,"note":"stripe band across robe"}
+{"id":"r0017","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"yellow patuka"}
+{"id":"r0018","crossover_front":0,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"weak crossover"}
+{"id":"r0019","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"sash draped at hip"}
+{"id":"r0020","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"ties both sides"}
+{"id":"r0021","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"side ties"}
+{"id":"r0022","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"clear crossover"}
+{"id":"r0023","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"clear crossover"}
+{"id":"r0024","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"crossover with ties"}
+{"id":"r0025","red_hem":1,"sari_drape":0,"hem_ok":0,"diagonal_edge":0,"face_ok":1,"note":"flared skirt"}
+{"id":"r0026","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"pleated wrap"}
+{"id":"r0027","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"seated"}
+{"id":"r0028","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"pleated wrap"}
+{"id":"r0029","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":1,"face_ok":1,"note":"diagonal drape on chest"}
+{"id":"r0030","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":1,"face_ok":1,"note":"wrap folds visible"}
+{"id":"r0031","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"sewn skirt look"}
+{"id":"r0032","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"box-pleated skirt"}
+{"id":"r0033","crossover_front":0,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"buttoned front with ties"}
+{"id":"r0034","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"clear crossover"}
+{"id":"r0035","crossover_front":0,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"V neck, extra overlayer"}
+{"id":"r0036","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"diagonal front"}
+{"id":"r0037","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"diagonal piping and ties"}
+{"id":"r0038","crossover_front":0,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"weak crossover"}
+{"id":"r0039","crossover_front":0,"wound_sash":0,"beads_at_neck":1,"face_ok":1,"note":"sash like tunic panel"}
+{"id":"r0040","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"clear crossover"}
+{"id":"r0041","crossover_front":0,"wound_sash":0,"beads_at_neck":1,"face_ok":1,"note":"sash like tunic panel"}
+{"id":"r0042","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"flat wide sash"}
+{"id":"r0043","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"clear crossover"}
+{"id":"r0044","crossover_front":0,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"centre ties only"}
+{"id":"r0045","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"diagonal piping"}
+{"id":"r0046","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"draped hip sash"}
+{"id":"r0047","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"crossover with ties"}
+{"id":"r0048","crossover_front":1,"wound_sash":1,"beads_at_neck":1,"face_ok":1,"note":"side tie"}
+{"id":"r0049","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":1,"face_ok":1,"note":"shirt collars"}
+{"id":"r0050","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":1,"face_ok":1,"note":"apron with pockets"}
+{"id":"r0051","shirt_collar":null,"crossed_collar":null,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"side view"}
+{"id":"r0052","shirt_collar":1,"crossed_collar":0,"apron_separate":1,"ankle_length":1,"face_ok":1,"note":"shirt collar"}
+{"id":"r0053","shirt_collar":0,"crossed_collar":1,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"seated"}
+{"id":"r0054","shirt_collar":0,"crossed_collar":1,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"seated"}
+{"id":"r0055","shirt_collar":0,"crossed_collar":1,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"seated"}
+{"id":"r0056","shirt_collar":null,"crossed_collar":null,"apron_separate":1,"ankle_length":null,"face_ok":1,"note":"pocket-like apron"}
+{"id":"r0057","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"seated"}
+{"id":"r0058","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"pleated wrap"}
+{"id":"r0059","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"box pleats, grey band"}
+{"id":"r0060","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":0,"face_ok":null,"note":"back view"}
+{"id":"r0061","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"wrap pleats"}
+{"id":"r0062","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":1,"face_ok":1,"note":"white diagonal band"}
+{"id":"r0063","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"seated"}
+{"id":"r0064","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"sewn skirt look"}
+{"id":"r0065","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"extra foot"}
+{"id":"r0066","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"deep front pleats"}
+{"id":"r0067","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":0,"face_ok":null,"note":"back view"}
+{"id":"r0068","red_hem":1,"sari_drape":0,"hem_ok":0,"diagonal_edge":0,"face_ok":1,"note":"flared skirt"}
+{"id":"r0069","red_hem":1,"sari_drape":0,"hem_ok":0,"diagonal_edge":0,"face_ok":1,"note":"flared skirt"}
+{"id":"r0070","red_hem":1,"sari_drape":0,"hem_ok":1,"diagonal_edge":0,"face_ok":null,"note":"back view"}
+{"id":"r0071","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":1,"face_ok":1,"note":"wrap folds"}
+{"id":"r0072","red_hem":1,"sari_drape":1,"hem_ok":1,"diagonal_edge":0,"face_ok":1,"note":"wrap folds"}

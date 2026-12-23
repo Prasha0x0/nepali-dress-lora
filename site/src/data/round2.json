@@ -2,7 +2,7 @@
   "title": "Round 2: a dress adapter for klein",
   "home": [
     "I tested the trained adapter on Bakkhu, the only dress it helped on the development prompts. Across all 72 test prompts, two AI raters gave klein an average dress score of 4.30 out of 5 with the description alone and 4.34 with the adapter switched on for Bakkhu.",
-    "For Bakkhu, klein drew the striped apron as a separate piece in 20 of 24 pictures with the adapter and 15 of 24 without it. With or without the adapter, klein drew an incorrect pointed shirt collar in 10 of 24 pictures.",
+    "One of the two AI raters saw a separate apron in 20 of 24 Bakkhu pictures with the adapter and 15 of 24 without it. It saw an incorrect pointed shirt collar in 10 of 24 in each set.",
     "The overall gain was 0.04 points, with a 95% interval from -0.01 to 0.10. That interval includes zero, so the adapter fell short of the rule I set before the test. I did not release it. The app still uses klein with the written description alone."
   ],
   "caption": "Average dress scores out of 5 in round 2. Both setups used the same written description for each dress. The differences are in points, with 95% intervals.",

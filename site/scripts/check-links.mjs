@@ -1,9 +1,11 @@
-import { readFile, realpath } from 'node:fs/promises';
+import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { parse } from 'parse5';
 import { attribute, elements, filesBelow, readHtml } from './build-headers.mjs';
 import { resolveRoute } from './serve.mjs';
 
+const { values } = parseArgs({ options: { 'external-list': { type: 'boolean' } } });
 const root = await realpath('dist');
 const site = new URL('https://dress.prashansa.com.np');
 const external = new Set();
@@ -53,8 +55,9 @@ for await (const filename of filesBelow(root)) {
   const base = baseNode ? new URL(attribute(baseNode, 'href'), page) : page;
   for (const node of nodes) {
     for (const { name, value } of node.attrs) {
-      if (!['href', 'src', 'poster', 'srcset'].includes(name)) continue;
-      for (const reference of name === 'srcset' ? candidates(value) : [value]) {
+      if (!['href', 'src', 'poster', 'srcset', 'imagesrcset', 'srcset', 'action', 'formaction', 'cite'].includes(name) &&
+          !(node.tagName === 'object' && name === 'data')) continue;
+      for (const reference of ['srcset', 'imagesrcset'].includes(name) ? candidates(value) : [value]) {
         references.push({ page, base: node === baseNode ? page : base, reference });
       }
     }
@@ -87,7 +90,14 @@ for (const { page, base, reference } of references) {
     problems.add(`${page.pathname} -> ${reference} (${error.message})`);
   }
 }
-for (const link of [...external].sort()) console.log(`External ${link}`);
+const sorted = [...external].sort();
+for (const link of sorted) console.log(`External ${link}`);
 if (!anchors.size) throw new Error('No HTML in dist');
 if (problems.size) throw new Error([...problems].sort().join('\n'));
+if (values['external-list']) {
+  const urls = sorted.filter(link => /^https?:\/\//.test(link));
+  if (!urls.length) throw new Error('No external HTTP links found');
+  await mkdir('reports', { recursive: true });
+  await writeFile('reports/external-urls.txt', urls.join('\n') + '\n', 'utf8');
+}
 console.log(`Checked ${references.length} references`);

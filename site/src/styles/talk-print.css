@@ -1,0 +1,38 @@
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  html:has(.talk), body:has(.talk) {
+    color-scheme: light;
+    width: 1280px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.talk) :is(.site-head, .site-foot, .skip, .sr, .talk-bar, .talk-dialog, .reading-tools, .static-download) {
+    display: none !important;
+  }
+  body:has(.talk) :is(main, .talk, .talk-stage) {
+    display: block;
+    position: static;
+    width: 1280px;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  body .talk .talk-slide, body .talk .talk-slide[hidden], .talk .slide-frame {
+    display: block !important;
+    width: 1280px;
+    height: 720px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .talk-slide + .talk-slide { break-before: page; }
+  .talk :focus { outline: none; }
+  .talk-dialog::backdrop { display: none; }
+}

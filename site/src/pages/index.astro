@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Border from '../components/Border.astro';
+import Film from '../components/Film.astro';
 import Gallery from '../components/Gallery.astro';
 import Noise from '../components/Noise.astro';
 import PaperTeaser from '../components/PaperTeaser.astro';
@@ -12,6 +13,7 @@ import Stage from '../components/Stage.astro';
 import '../styles/journey.css';
 
 const stops = [
+  { id: 'film', label: 'The film' },
   { id: 'start', label: 'The courtyard' },
   { id: 'haku-patasi', label: 'Haku Patasi' },
   { id: 'gunyu-cholo', label: 'Gunyu Cholo' },
@@ -31,11 +33,13 @@ const stops = [
   <PathRule stops={stops} />
 
   <div class="journey">
-    <section class="act act-opening" id="start" data-act="opening" aria-labelledby="site-title">
+    <Film />
+
+    <section class="act act-opening" id="start" data-act="opening" aria-labelledby="start-title">
       <div class="pin" data-pin>
-        <Poster place="courtyard" eager />
+        <Poster place="courtyard" />
         <div class="opening-text" data-opening-text>
-          <h1 id="site-title">A closer look at Nepali dress</h1>
+          <h2 id="start-title">Walk the dress path</h2>
           <p>Follow the path to explore three dresses in 3D. Then watch a portrait take shape and see how closely the clothes match the prompt.</p>
           <p class="opening-note">The 3D dresses are separate models made in Blender. The image model did not make them.</p>
           <div class="opening-links">

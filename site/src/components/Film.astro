@@ -1,0 +1,110 @@
+---
+// The opening film: poster, words, player and transcript. Without scripts, the poster, the title and the transcript stay.
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import text from '../data/film-text.json';
+import { final, two } from '../data/final';
+import { put } from '../data/text';
+import { chapters, DURATION } from '../scene/film-timeline';
+import '../styles/film.css';
+
+const files = import.meta.glob<ImageMetadata>('../assets/film/poster-*.jpg', { eager: true, import: 'default' });
+const old = import.meta.glob<ImageMetadata>('../assets/posters/courtyard-*.jpg', { eager: true, import: 'default' });
+const wide = files['../assets/film/poster-wide.jpg'] ?? old['../assets/posters/courtyard-wide.jpg']!;
+const tall = files['../assets/film/poster-tall.jpg'] ?? old['../assets/posters/courtyard-tall.jpg']!;
+const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
+  (await Promise.all(widths.filter((w) => w <= src.width).map(async (w) => `${(await getImage({ src, width: w, format, quality: format === 'avif' ? 50 : 72 })).src} ${w}w`))).join(', ');
+const W = [960, 1440, 1920], T = [480, 780, 1080];
+const [wa, ww, ta, tw] = await Promise.all([set(wide, W, 'avif'), set(wide, W, 'webp'), set(tall, T, 'avif'), set(tall, T, 'webp')]);
+const base = await getImage({ src: wide, width: 1440, format: 'webp', quality: 72 });
+
+const { player, score, transcript } = text;
+if (!final) throw new Error('The film needs the scores of final.json');
+const from = final.scores.app.all, to = final.scores[final.chosen].all;
+const numbers = { prompts: final.prompts, from: two(from), to: two(to) };
+const names = Object.fromEntries(chapters.map((c) => [`data-name-${c.id}`, player.chapters[c.id]]));
+/** Where a score stands on the thread from 1 to 5. */
+const at = (v: number) => (((v - 1) / 4) * 200).toFixed(1);
+const plates = [
+  { id: 'haku', ...text.haku, side: 'left' }, { id: 'gunyu', ...text.gunyu, side: 'right' }, { id: 'bakkhu', ...text.bakkhu, side: 'left' },
+];
+const parts = [
+  { id: 'haku_edge', name: text.haku.part1, side: 'left' }, { id: 'haku_sash', name: text.haku.part2, side: 'left' },
+  { id: 'gunyu_part', name: text.gunyu.part, side: 'right' }, { id: 'bakkhu_part', name: text.bakkhu.part, side: 'left' },
+];
+---
+<section class="film" id="film" tabindex="0" aria-label={player.label} data-film data-state="poster" data-failed={player.failed} data-late={player.late}>
+  <picture class="poster film-poster">
+    <source media="(max-aspect-ratio: 9/10)" type="image/avif" srcset={ta} sizes="100vw" />
+    <source media="(max-aspect-ratio: 9/10)" type="image/webp" srcset={tw} sizes="100vw" />
+    <source type="image/avif" srcset={wa} sizes="100vw" />
+    <source type="image/webp" srcset={ww} sizes="100vw" />
+    <img src={base.src} alt="" width={wide.width} height={wide.height} fetchpriority="high" decoding="async" />
+  </picture>
+  <div class="film-stage" data-film-stage aria-hidden="true"></div>
+
+  <div class="film-copy">
+    <div class="film-cue film-title" data-cue="title" data-side="left" data-on>
+      <h1 id="site-title">{text.title}</h1>
+      <p class="film-premise">{text.premise}</p>
+    </div>
+    {plates.map((p) => (
+      <div class="film-cue film-name" data-cue={p.id} data-side={p.side}>
+        <div class="film-plate">
+          <p class="film-en">{p.name}</p>
+          <p class="film-ne" lang="ne">{p.ne}</p>
+          <p class="film-line">{p.line}</p>
+        </div>
+      </div>
+    ))}
+    {parts.map((p) => (
+      <div class="film-cue film-part" data-cue={p.id} data-side={p.side}><p class="film-plate">{p.name}</p></div>
+    ))}
+    <div class="film-cue film-say" data-cue="question" data-side="left"><p class="film-big">{text.question}</p></div>
+    <div class="film-cue film-say" data-cue="steps" data-side="left"><p class="film-big film-steps">{text.steps_note.replace('one run', 'one\u00a0run')}</p></div>
+    <div class="film-cue film-score" data-cue="score" data-side="left">
+      <p class="film-number"><span data-film-score data-from={numbers.from} data-to={numbers.to}>{numbers.from}</span></p>
+      <p class="film-setup" data-film-setup data-from={score.from_label} data-to={score.to_label}>{score.from_label}</p>
+      <svg class="film-gauge" viewBox="-6 0 212 24" aria-hidden="true">
+        <path class="film-gauge-all" d="M0 7H200" />
+        {[1, 2, 3, 4, 5].map((n) => <><path class="film-gauge-tick" d={`M${(n - 1) * 50} 3v8`} /><text x={(n - 1) * 50} y="22">{n}</text></>)}
+        <path class="film-gauge-run" d={`M${at(from)} 7H${at(from)}`} data-film-way />
+        <circle class="film-gauge-start" cx={at(from)} cy="7" r="3" />
+        <circle class="film-gauge-end" cx={at(from)} cy="7" r="4" data-film-marker data-from={at(from)} data-to={at(to)} />
+      </svg>
+      <p class="film-label">{score.label}</p>
+      <p class="film-small">{put(score.note, numbers)}</p>
+    </div>
+    <div class="film-cue film-say" data-cue="finale" data-side="left">
+      <p class="film-big">{text.finale.line}</p>
+      <a class="btn film-go" href="#start">{text.finale.action}</a>
+    </div>
+  </div>
+
+  <svg class="film-leader" data-film-leader aria-hidden="true"><line /><circle r="5" /></svg>
+  <div class="film-tags" aria-hidden="true">
+    {plates.map((p) => <p class="film-tag" data-film-tag>{p.name}</p>)}
+  </div>
+
+  <div class="film-bar" data-film-bar>
+    <button class="btn film-toggle" type="button" data-film-toggle data-play={player.play} data-pause={player.pause} hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" /><path class="i-play" d="M4 2l10 6-10 6z" /></svg>
+      <span data-film-action>{player.play}</span><span class="sr">{player.film}</span>
+    </button>
+    <div class="film-transport" data-film-transport hidden>
+      <span class="film-chapter" data-film-chapter aria-hidden="true">{player.chapters.threads}</span>
+      <svg class="film-ticks" viewBox={`0 0 ${DURATION} 10`} preserveAspectRatio="none" aria-hidden="true">
+        {chapters.slice(1).map((c) => <path d={`M${c.at} 0v10`} vector-effect="non-scaling-stroke" />)}
+      </svg>
+      <input type="range" min="0" max={DURATION} step="0.1" value="0" aria-label={player.range} data-film-range data-time={player.seconds} {...names} />
+    </div>
+    <p class="film-note" data-film-note hidden></p>
+    <details class="film-reading">
+      <summary>{player.read}</summary>
+      <div class="film-transcript" tabindex="0" role="region" aria-label={player.transcript}>
+        {transcript.map((p) => <><h2>{p.heading}</h2><p>{put(p.text, numbers)}</p></>)}
+      </div>
+    </details>
+    <a class="film-skip" href="#start">{player.skip}</a>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+---
+import Border from '../Border.astro';
+interface Props {
+  n: number;
+  slug: string;
+  title: string;
+  lead: string;
+  tryThis: string;
+  tone?: 'paper' | 'linen' | 'night';
+  band: 'haku' | 'gunyu' | 'bakkhu' | 'dhaka';
+}
+const { n, slug, title, lead, tryThis, tone = 'paper', band } = Astro.props;
+---
+<section class="lab-piece" id={slug} data-lab={slug} data-tone={tone} aria-labelledby={`${slug}-title`}>
+  <div class="wrap">
+    <header class="lab-piece-head">
+      <h2 id={`${slug}-title`}><span class="lab-number" aria-hidden="true">{n}</span>{title}</h2>
+      <div>
+        <p class="lead">{lead}</p>
+        <p class="lab-note js-only">{tryThis}</p>
+      </div>
+    </header>
+    <slot />
+  </div>
+  <Border pattern={band} />
+</section>

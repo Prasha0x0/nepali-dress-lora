@@ -177,15 +177,16 @@ export class WeaveTransition {
     this.mesh.visible = false;
   }
 
-  /** edge is the middle of the band: 0 is the bottom of the screen, 1 is the top. */
-  set(edge: number, a: Color, b: Color, c: Color, aspect: number, time: number): void {
+  /** edge is the middle of the band: 0 is the bottom of the screen, 1 is the top. half is half its height. */
+  set(edge: number, a: Color, b: Color, c: Color, aspect: number, time: number, half = WEAVE_HALF): void {
+    this.uniforms.uHalf.value = half;
     this.uniforms.uEdge.value = edge;
     this.uniforms.uWarp.value.copy(a);
     this.uniforms.uWeft.value.copy(b);
     this.uniforms.uAccent.value.copy(c);
     this.uniforms.uAspect.value = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
     this.uniforms.uTime.value = Number.isFinite(time) ? time : 0;
-    this.mesh.visible = edge > -WEAVE_HALF && edge < 1 + WEAVE_HALF;
+    this.mesh.visible = edge > -half && edge < 1 + half;
   }
 
   dispose(): void {

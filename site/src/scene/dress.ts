@@ -1,5 +1,5 @@
 // A dress model: parts, thread-by-thread appearance, highlight, isolation, layers pulled apart.
-import { Box3, Color, Group, Mesh, MeshStandardMaterial, Raycaster, Texture, Vector3, type Camera, type Material, type Object3D, type Vector2 } from 'three';
+import { Box3, Color, DoubleSide, Group, Mesh, MeshStandardMaterial, Raycaster, ShaderMaterial, Texture, Vector3, type Camera, type Material, type Object3D, type Vector2 } from 'three';
 import type { Model, Part } from './types';
 
 interface Slot {
@@ -22,6 +22,13 @@ float dNoise(vec3 x) {
              mix(mix(dHash(i + vec3(0,0,1)), dHash(i + vec3(1,0,1)), f.x), mix(dHash(i + vec3(0,1,1)), dHash(i + vec3(1,1,1)), f.x), f.y), f.z);
 }`;
 
+/** Writes only the depth, a little behind the cloth. Then the light is computed only for the threads that show, not for
+ *  the blouse under the shawl and the figure under the blouse. This halves the work for a near view. */
+const DEPTH = new ShaderMaterial({
+  vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'void main() { gl_FragColor = vec4(0.0); }',
+  colorWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+});
+
 export class Dress {
   readonly object = new Group();
   readonly turntable = new Group();
@@ -29,10 +36,13 @@ export class Dress {
   readonly height: number;
   private readonly reveal = { value: 0 };
   private readonly litColor = { value: new Color('#ffd9a0') };
+  /** The model is new: the graphics card has not seen it yet. */
+  warm = false;
   private selected: string | null = null;
   private isolated = false;
   private spread = 0;
   private spreadTarget = 0;
+  private readonly shells: { shell: Mesh; slot: Slot }[] = [];
   private readonly ray = new Raycaster();
   private readonly tmp = new Vector3();
 
@@ -59,6 +69,13 @@ export class Dress {
         });
         o.material = Array.isArray(o.material) ? own : own[0]!;
       });
+      for (const m of slot.meshes) {
+        const shell = new Mesh(m.geometry, DEPTH);
+        shell.renderOrder = -1;
+        shell.raycast = () => {};
+        m.add(shell);
+        this.shells.push({ shell, slot });
+      }
       this.slots.push(slot);
     }
   }
@@ -76,8 +93,12 @@ export class Dress {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>\n${DISSOLVE_HEAD}`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-          float dn = dNoise(vDressPos * 46.0) * 0.55 + dNoise(vDressPos * vec3(210.0, 34.0, 210.0)) * 0.45;
-          if (dn > uReveal * 1.08) discard;
+          // A finished dress needs no noise.
+          float dn = 0.0;
+          if (uReveal < 0.999) {
+            dn = dNoise(vDressPos * 46.0) * 0.55 + dNoise(vDressPos * vec3(210.0, 34.0, 210.0)) * 0.45;
+            if (dn > uReveal * 1.08) discard;
+          }
           if (uGhost > 0.01) {
             vec2 c = mod(gl_FragCoord.xy, 4.0);
             float b = fract(dot(floor(c), vec2(0.5, 0.3125)) + floor(c.y) * 0.1875);
@@ -96,7 +117,19 @@ export class Dress {
   setReveal(v: number): void {
     this.reveal.value = v;
     this.object.visible = v > 0.003;
+    // Cloth with holes has no use for it.
+    for (const { shell, slot } of this.shells) shell.visible = v > 0.999 && slot.ghost.value < 0.01;
   }
+
+  /** All pictures of the materials. */
+  maps(): Set<Texture> {
+    const all = new Set<Texture>();
+    for (const s of this.slots) for (const m of s.meshes) for (const k of [m.material].flat() as Material[]) for (const t of Object.values(k)) if (t instanceof Texture) all.add(t);
+    return all;
+  }
+
+  /** Shadows on or off, until the next update. */
+  shade(on: boolean): void { for (const s of this.slots) for (const m of s.meshes) m.castShadow = on; }
 
   select(id: string | null): void { this.selected = id; }
   isolate(on: boolean): void { this.isolated = on; }

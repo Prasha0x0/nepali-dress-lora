@@ -1,0 +1,11 @@
+max_retries = 4
+retry_wait_time = 8
+timeout = 40
+# A slow site is not a broken link.
+accept_timeouts = true
+max_concurrency = 3
+max_redirects = 10
+method = "get"
+# 429 is a busy site, not a broken link.
+accept = ["200..=299", "429"]
+include_mail = false

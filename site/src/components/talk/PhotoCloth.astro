@@ -1,0 +1,36 @@
+---
+// One stitch for each photo of the training split, in the order of the labels.
+import { trainingSet } from '../../data/results';
+
+const order = ['Newar', 'Tharu', 'Dhaka topi', 'Chaubandi Cholo', 'Daura Suruwal', 'Gunyu Cholo'];
+const rows = 12;
+const cols = trainingSet.total / rows;
+let next = 0;
+const groups = order.map((dress) => {
+  const photos: number = trainingSet.rows.find((row) => row.dress === dress)!.photos;
+  const start = next;
+  next += photos;
+  const paths = ['', ''];
+  for (let i = start; i < next; i++) {
+    const x = Math.floor(i / rows) * 20, y = (i % rows) * 22;
+    const over = (Math.floor(i / rows) + (i % rows)) % 2;
+    paths[over] += over ? `M${x + 1.5} ${y + 11}h17` : `M${x + 10} ${y + 1.5}v19`;
+  }
+  return { dress, photos, paths, slug: dress.toLowerCase().replaceAll(' ', '-') };
+});
+if (next !== trainingSet.total) throw new Error('The stitches do not add up to the training split');
+const by = (dress: string) => groups.find((g) => g.dress === dress)!;
+const rest = ['Dhaka topi', 'Chaubandi Cholo', 'Daura Suruwal'].map(by);
+const none = trainingSet.rows.find((row) => row.dress === 'Sherpa')!;
+---
+<div class="photo-cloth">
+  <svg viewBox={`0 0 ${cols * 20} ${rows * 22}`} aria-hidden="true" focusable="false">
+    {groups.map((g) => <g class={`stitch stitch-${g.slug}`}><path class="weft" d={g.paths[1]} /><path class="warp" d={g.paths[0]} /></g>)}
+  </svg>
+  <ul>
+    {[by('Newar'), by('Tharu')].map((g) => <li class={`count count-${g.slug}`}><strong>{g.photos}</strong> {g.dress}</li>)}
+    <li class="count count-rest">{rest.map((g) => <span><strong>{g.photos}</strong> {g.dress}</span>)}</li>
+    <li class="count count-gunyu-cholo"><strong>{by('Gunyu Cholo').photos}</strong> Gunyu Cholo</li>
+    <li class="count count-none"><strong>{none.photos}</strong> {none.dress}</li>
+  </ul>
+</div>

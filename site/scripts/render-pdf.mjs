@@ -1,23 +1,34 @@
+import assert from 'node:assert/strict';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { PDFDocument } from 'pdf-lib';
 import { serve } from './serve.mjs';
 
-const output = 'dist/paper/nepali-dress-paper.pdf';
-const temporary = `${output}.${process.pid}.tmp`;
-const server = await serve('dist');
-let browser;
-try {
-  browser = await chromium.launch();
-  const page = await browser.newPage({ colorScheme: 'light', viewport: { width: 794, height: 1123 } });
+async function publish(output, pdf) {
+  const temporary = `${output}.${process.pid}.tmp`;
+  try {
+    await writeFile(temporary, await pdf.save());
+    await rename(temporary, output);
+  } finally {
+    await rm(temporary, { force: true });
+  }
+  console.log(`${output} (${pdf.getPageCount()} pages)`);
+}
+
+async function loadPrintPage(page, origin, section) {
   await page.emulateMedia({ media: 'print', colorScheme: 'light' });
-  const response = await page.goto(`${server.origin}/paper/`);
-  if (!response?.ok()) throw new Error('Could not load /paper/');
+  const response = await page.goto(`${origin}/${section}/`);
+  if (!response?.ok()) throw new Error(`Could not load /${section}/`);
   await page.evaluate(async () => {
     document.documentElement.dataset.theme = 'light';
     for (const img of document.images) img.loading = 'eager';
     await Promise.all([document.fonts.ready, ...Array.from(document.images, img => img.decode())]);
   });
+}
+
+async function paper(browser, origin) {
+  const page = await browser.newPage({ colorScheme: 'light', viewport: { width: 794, height: 1123 } });
+  await loadPrintPage(page, origin, 'paper');
 
   // Measure in CSS pixels at the printable width. Chromium uses 96 CSS px/in.
   const margins = await page.evaluate(() => {
@@ -85,14 +96,64 @@ try {
   pdf.setKeywords(['Nepali traditional dress', 'diffusion models', 'LoRA', 'Haku Patasi', 'Gunyu Cholo', 'Bakkhu']);
   pdf.setCreator('');
   pdf.setProducer('Prashansa Tuladhar');
-  await writeFile(temporary, await pdf.save());
-  await rename(temporary, output);
-  console.log(`${output} (${count} pages)`);
-} finally {
-  try {
-    await browser?.close();
-  } finally {
-    await server.close();
-    await rm(temporary, { force: true });
+  await publish('dist/paper/nepali-dress-paper.pdf', pdf);
+  await page.close();
+}
+
+async function talk(browser, origin) {
+  const page = await browser.newPage({
+    javaScriptEnabled: false, colorScheme: 'light', viewport: { width: 1280, height: 720 },
+  });
+  await loadPrintPage(page, origin, 'talk');
+  const slides = page.locator('[data-slide]');
+  const count = await slides.count();
+  assert.equal(count, 16, 'Incomplete slide deck');
+  for (const slide of await slides.all()) {
+    assert.ok(await slide.isVisible(), 'Hidden print slide');
+    assert.ok((await slide.innerText()).trim(), 'Empty print slide');
   }
+  // A PDF keeps a JPEG as it is, but it stores WebP pixels without compression loss: 17 MB instead of 3.
+  await page.evaluate(async () => {
+    for (const img of document.querySelectorAll('.talk img:not([src^="/cloth/"])')) {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      img.removeAttribute('srcset');
+      img.src = canvas.toDataURL('image/jpeg', .86);
+      await img.decode();
+    }
+  });
+  await page.evaluate(canonical => {
+    for (const link of document.querySelectorAll('a[href]')) {
+      const url = new URL(link.href);
+      if (url.origin === location.origin && !(url.pathname === location.pathname && url.hash)) {
+        link.href = canonical + url.pathname + url.search + url.hash;
+      }
+    }
+  }, 'https://dress.prashansa.com.np');
+  const pdf = await PDFDocument.load(await page.pdf({
+    width: '1280px', height: '720px', preferCSSPageSize: true,
+    printBackground: true, tagged: true, outline: true, displayHeaderFooter: false,
+  }), { updateMetadata: false });
+  assert.equal(pdf.getPageCount(), count, 'Talk PDF must have one page per slide');
+  for (const sheet of pdf.getPages()) {
+    const { width, height } = sheet.getSize();
+    assert.ok(Math.abs(width - height * 16 / 9) < 2, `Unexpected talk page size ${width} x ${height} pt`);
+  }
+  pdf.setTitle((await page.title()).trim(), { showInWindowTitleBar: true });
+  pdf.setAuthor('Prashansa Tuladhar');
+  pdf.setCreator('Prashansa Tuladhar');
+  await publish('dist/talk/nepali-dress-talk.pdf', pdf);
+  await page.close();
+}
+
+const server = await serve('dist');
+let browser;
+try {
+  browser = await chromium.launch();
+  await paper(browser, server.origin);
+  await talk(browser, server.origin);
+} finally {
+  try { await browser?.close(); } finally { await server.close(); }
 }

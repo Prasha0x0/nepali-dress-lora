@@ -1,0 +1,87 @@
+---
+import LabFrame from './LabFrame.astro';
+import { dresses } from '../../data/dresses';
+import finalText from '../../data/final-text.json';
+import words from '../../data/talk-lab-text.json';
+import prompts from '../../data/lab/prompts.json';
+import { threadPlot } from '../../scripts/lab/thread-plot';
+
+const setups = ['app', 'sd15', 'klein_text'] as const;
+const languages = { en: 'English', ne: 'Nepali', mix: 'Mixed' } as const;
+const symbols = { app: '●', sd15: '◆', klein_text: '■' };
+const rows = prompts.map((p, i) => ({
+  ...p, number: i + 1, dressName: dresses[p.dress as keyof typeof dresses].en,
+  language: languages[p.lang as keyof typeof languages],
+}));
+const plot = threadPlot(rows.map(row => ({
+  number: row.number, dress: row.dress, app: row.scores.app.dress, sd15: row.scores.sd15.dress, klein: row.scores.klein_text.dress,
+})), 1120, 380);
+---
+<LabFrame n={3} slug="every-prompt" title={`${rows.length} prompts, one by one`} band="dhaka"
+  lead={words.lab.prompts_lead} tryThis={words.lab.prompts_try}>
+  <div class="prompt-card js-only" data-detail>
+    <div>
+      <p class="lab-counter" data-card-name></p>
+      <p class="prompt-words" data-card-prompt></p>
+      <p class="prompt-meaning" data-card-meaning></p>
+    </div>
+    <table><caption>Mean scores from the two AI raters</caption>
+      <thead><tr><th scope="col">Setup</th><th scope="col">Dress</th><th scope="col">Quality</th><th scope="col">Follows prompt</th></tr></thead>
+      <tbody data-card-scores></tbody>
+    </table>
+  </div>
+  <div class="plot-walk js-only">
+    <button type="button" class="btn quiet" data-step="-1">Previous prompt</button>
+    <label class="sr" for="plot-prompt">Prompt</label>
+    <input type="range" id="plot-prompt" data-choose min="1" max={rows.length} step="1" value="1" />
+    <button type="button" class="btn quiet" data-step="1">Next prompt</button>
+  </div>
+  <div class="lab-filters js-only" data-exercise>
+    <label>Dress
+      <select data-filter="dress">
+        <option value="">All dresses</option>
+        {Object.entries(dresses).map(([id, d]) => <option value={id}>{d.en}</option>)}
+      </select>
+    </label>
+    <label>Prompt language
+      <select data-filter="lang">
+        <option value="">All languages</option>
+        {Object.entries(languages).map(([id, name]) => <option value={id}>{name}</option>)}
+      </select>
+    </label>
+    <label>Order
+      <select data-order>
+        <option value="source">Prompt order</option>
+        <option value="gain">Largest gain first</option>
+      </select>
+    </label>
+    <p class="lab-counter" role="status" data-total></p>
+    <p class="small lab-mixed">{words.lab.prompts_mixed}</p>
+  </div>
+  <ul class="plot-key">
+    {setups.map(key => <li><b aria-hidden="true">{symbols[key]}</b> {finalText.setups[key].name}</li>)}
+    {Object.entries(dresses).map(([id, d]) => <li><i class={`plot-${id}`} aria-hidden="true"></i> {d.en}</li>)}
+  </ul>
+  <svg class="thread-plot" data-plot viewBox="0 0 1120 380" role="img" aria-label="Mean dress score from 1 to 5 for each prompt and setup. The table below holds the numbers." set:html={plot} />
+  <details class="lab-prompt-table">
+    <summary>Read the prompts and scores in a table</summary>
+    <table>
+      <caption>Mean scores from the two AI raters</caption>
+      {rows.map(row => (
+        <tbody data-record={row.number} data-dress={row.dress} data-lang={row.lang}
+          data-app={row.scores.app.dress} data-sd15={row.scores.sd15.dress} data-klein={row.scores.klein_text.dress}>
+          <tr><th scope="rowgroup" colspan="4" class="lab-record">
+            <small>Prompt {row.number} · {row.dressName} · {row.language}</small>
+            <span data-words lang={row.lang === 'ne' ? 'ne' : undefined}>{row.prompt}</span>
+            {row.meaning !== row.prompt && <span class="lab-meaning">Meaning in English: {row.meaning}</span>}
+          </th></tr>
+          <tr><th scope="col">Setup</th><th scope="col">Dress</th><th scope="col">Quality</th><th scope="col">Follows prompt</th></tr>
+          {setups.map(key => (
+            <tr data-scores><th scope="row">{finalText.setups[key].name}</th>
+              <td>{row.scores[key].dress}</td><td>{row.scores[key].quality}</td><td>{row.scores[key].follows}</td></tr>
+          ))}
+        </tbody>
+      ))}
+    </table>
+  </details>
+</LabFrame>

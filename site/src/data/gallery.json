@@ -106,7 +106,7 @@
           "image": "gunyu_en_08_klein",
           "score": 5.0,
           "alt": "A woman tips a small metal pot, with red blouse ties visible above a wide yellow sash and a floral wrap.",
-          "verdict": "The yellow patuka wraps in layers over the floral gunyu, though the blouse ties meet near the centre of her chest."
+          "verdict": "The yellow patuka wraps in layers over the floral gunyu, though the blouse ties meet near the center of her chest."
         }
       },
       {
@@ -129,6 +129,6 @@
   },
   "older": {
     "summary": "Older pictures from Stable Diffusion 1.5",
-    "note": "I’ve kept five pictures from the old README gallery, one app example and one v1/v2 pair here. A Nepali reader recognized Haku Patasi in the older pictures and said the Gunyu Cholo and Chaubandi Cholo pictures showed the wrong clothes. No Nepali reviewer has judged the klein pictures yet."
+    "note": "I’ve kept five pictures from the old README gallery, one app example and one v1/v2 pair here. A Nepali reader recognized Haku Patasi in the older pictures and said the Gunyu Cholo and Chaubandi Cholo pictures showed the wrong clothes. No Nepali reader has judged the klein pictures yet."
   }
 }

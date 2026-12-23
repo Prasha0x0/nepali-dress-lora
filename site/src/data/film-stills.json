@@ -1,0 +1,16 @@
+{
+  "note": "Areas of each dress in metres: left, bottom, width, height. px is the number of pixels for one metre.",
+  "haku-patasi": [
+    { "id": "whole", "box": [-0.45, -0.06, 0.9, 1.78], "px": 500 },
+    { "id": "edge", "box": [-0.36, -0.04, 0.72, 0.86], "px": 900 },
+    { "id": "sash", "box": [-0.38, 0.6, 0.76, 0.84], "px": 900 }
+  ],
+  "gunyu-cholo": [
+    { "id": "whole", "box": [-0.45, -0.06, 0.9, 1.78], "px": 500 },
+    { "id": "beads", "box": [-0.38, 0.56, 0.76, 0.92], "px": 900 }
+  ],
+  "bakkhu": [
+    { "id": "whole", "box": [-0.45, -0.06, 0.9, 1.78], "px": 500 },
+    { "id": "collar", "box": [-0.4, 0.8, 0.8, 0.9], "px": 900 }
+  ]
+}

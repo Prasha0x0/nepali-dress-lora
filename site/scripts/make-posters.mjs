@@ -21,9 +21,10 @@ async function open(width, height, scale) {
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, bypassCSP: true });
   const page = await context.newPage();
   await page.goto(`${server.origin}/?gl=software&tier=${tier}`);
-  await page.evaluate(() => scrollTo(0, innerHeight * 0.3)); // The other dresses load when the visitor starts to walk.
+  // The film stands before the path. The full models load when the visitor starts to walk.
+  await page.evaluate(() => { const start = document.querySelector('[data-act="opening"]'); scrollTo(0, start.getBoundingClientRect().top + scrollY + innerHeight * 0.3); });
   await page.waitForFunction(() => document.documentElement.dataset.world === 'ready'
-    && document.querySelectorAll('.stage[data-ready]').length === 3, null, { timeout: 300_000 });
+    && document.querySelectorAll('.stage[data-ready]').length === 3 && [...window.__world.slots.values()].every((s) => s.dress && !s.lite && s.cloud), null, { timeout: 300_000 });
   return page;
 }
 

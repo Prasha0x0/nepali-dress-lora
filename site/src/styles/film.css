@@ -99,6 +99,7 @@ html:not(.js) .film-transcript { position: static; width: auto; max-height: none
 @media (min-aspect-ratio: 9/10) and (max-height: 520px) {
   .film { --film-bar: 52px; }
   .film-cue { width: 36vw; }
+  .film-score { width: 31vw; }
   .film-title { width: 56vw; }
   .film-title h1 { font-size: clamp(2rem, 13svh, 3.2rem); }
   .film-big { font-size: clamp(1.5rem, 9svh, 2.3rem); }

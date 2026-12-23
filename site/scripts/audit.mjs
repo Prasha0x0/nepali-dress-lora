@@ -299,11 +299,11 @@ async function filmChecks(page, origin) {
     document.documentElement.hasAttribute('data-still') === value, expected);
   await still(true);
   const header = page.locator('header');
-  await header.getByRole('button', { name: /motion/i }).click();
+  await header.getByRole('button', { name: /animation/i }).click();
   await still(false);
   await page.reload();
   await still(false);
-  await header.getByRole('button', { name: /motion/i }).click();
+  await header.getByRole('button', { name: /animation/i }).click();
   await still(true);
 }
 
@@ -456,7 +456,7 @@ async function scores(origin, route, preset) {
   for (let i = 0; i < 3; i++) {
     const chrome = await launch({
       chromePath: chromium.executablePath(), chromeFlags: ['--headless', '--disable-dev-shm-usage',
-        ...softwareFlags, ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
+        ...softwareFlags, ...(process.getuid?.() === 0 || process.env.CI ? ['--no-sandbox'] : [])],
     });
     try {
       const result = await lighthouse(origin + route, {

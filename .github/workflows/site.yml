@@ -42,12 +42,15 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci --no-audit --no-fund
       - name: Install Chromium
+        # The runner has the system libraries of its own Chrome. The package manager is only the last way,
+        # because a stopped attempt can keep its lock.
         run: |
           for attempt in 1 2 3; do
-            if timeout --kill-after=10s 180s npx --no-install playwright install --with-deps chromium; then exit 0; fi
-            echo "Chromium installation attempt $attempt failed."
+            if timeout --kill-after=10s 120s npx --no-install playwright install chromium; then break; fi
+            echo "Chromium download attempt $attempt failed."
           done
-          exit 1
+          node -e "import('playwright').then(async ({ chromium }) => (await chromium.launch()).close())" ||
+            timeout --kill-after=10s 600s npx --no-install playwright install --with-deps chromium
       - run: npm test
       - run: npm run verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -81,12 +84,15 @@ jobs:
           path: site/dist
       - run: npm ci --no-audit --no-fund
       - name: Install Chromium
+        # The runner has the system libraries of its own Chrome. The package manager is only the last way,
+        # because a stopped attempt can keep its lock.
         run: |
           for attempt in 1 2 3; do
-            if timeout --kill-after=10s 180s npx --no-install playwright install --with-deps chromium; then exit 0; fi
-            echo "Chromium installation attempt $attempt failed."
+            if timeout --kill-after=10s 120s npx --no-install playwright install chromium; then break; fi
+            echo "Chromium download attempt $attempt failed."
           done
-          exit 1
+          node -e "import('playwright').then(async ({ chromium }) => (await chromium.launch()).close())" ||
+            timeout --kill-after=10s 600s npx --no-install playwright install --with-deps chromium
       - name: Check the built page
         env:
           PAGE: ${{ matrix.page }}

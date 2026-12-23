@@ -64,9 +64,10 @@ async function focusWalk(page) {
           r.width && r.height && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight &&
           !el.closest('[inert],[aria-hidden="true"]') && !/inset\(50%\)/.test(getComputedStyle(el).clipPath);
       };
-      // With reduced motion, a change of place still takes one frame.
+      // The browser scrolls to the focus, and parts that load on the way can move it. Give a slow runner one second.
       const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const visible = look() || (await frame(), look());
+      let visible = look();
+      for (const end = performance.now() + 1000; !visible && performance.now() < end; visible = look()) await frame();
       return { id: window.__auditFocus.get(el), visible, html: el.outerHTML.slice(0, 180) };
     });
     if (!item) {

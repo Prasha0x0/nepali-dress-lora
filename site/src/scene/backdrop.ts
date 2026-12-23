@@ -26,7 +26,7 @@ void main() {
 
 const frag = /* glsl */ `
 uniform sampler2D uMap;
-uniform float uTime, uMix, uMist, uLamps, uVeil, uGrain, uDim;
+uniform float uTime, uMix, uMist, uLamps, uVeil, uGrain, uDim, uBlur;
 uniform vec3 uMistColor, uVeilColor;
 varying vec2 vUv;
 varying float vD;
@@ -37,7 +37,13 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
 void main() {
-  vec3 col = texture2D(uMap, vUv).rgb;
+  // For a near view of the cloth, the painting goes out of focus: four soft samples from its smaller copies.
+  vec3 col;
+  if (uBlur > 0.01) {
+    vec2 e = uBlur * vec2(0.0032, 0.0048);
+    float b = uBlur * 2.6;
+    col = 0.25 * (texture2D(uMap, vUv + e, b).rgb + texture2D(uMap, vUv - e, b).rgb + texture2D(uMap, vUv + vec2(e.x, -e.y), b).rgb + texture2D(uMap, vUv + vec2(-e.x, e.y), b).rgb);
+  } else col = texture2D(uMap, vUv).rgb;
   // Lamps breathe: only warm and bright paint reacts.
   float warm = smoothstep(0.16, 0.5, col.r - col.b) * smoothstep(0.5, 0.95, col.r);
   float fl = noise(vec2(uTime * 2.1, floor(vUv.x * 14.0) + floor(vUv.y * 9.0) * 7.0)) - 0.4;
@@ -90,7 +96,7 @@ class Layer {
       vertexShader: vert, fragmentShader: frag, transparent: true, toneMapped: false,
       uniforms: {
         uMap: { value: blank }, uDepth: { value: blank }, uTan: { value: TAN }, uAspect: { value: 16 / 9 }, uTime: { value: 0 },
-        uMix: { value: 1 }, uMist: { value: 0 }, uLamps: { value: 0 }, uVeil: { value: 0 }, uGrain: { value: 0.035 }, uDim: { value: 1 },
+        uMix: { value: 1 }, uMist: { value: 0 }, uLamps: { value: 0 }, uVeil: { value: 0 }, uGrain: { value: 0.035 }, uDim: { value: 1 }, uBlur: { value: 0 },
         uMistColor: { value: new Color() }, uVeilColor: { value: new Color() },
       },
     });
@@ -127,7 +133,7 @@ export class Backdrop {
     this.camera.updateProjectionMatrix();
   }
 
-  private apply(layer: Layer, place: Place, plate: Plate, time: number, mix: number, veil: number, veilColor: Color, dim: number): void {
+  private apply(layer: Layer, place: Place, plate: Plate, time: number, mix: number, veil: number, veilColor: Color, dim: number, blur: number): void {
     const u = layer.material.uniforms;
     u.uMap!.value = plate.map;
     u.uDepth!.value = plate.depth;
@@ -140,14 +146,15 @@ export class Backdrop {
     u.uVeil!.value = veil;
     (u.uVeilColor!.value as Color).copy(veilColor).convertLinearToSRGB();
     u.uDim!.value = dim;
+    u.uBlur!.value = blur;
   }
 
-  render(r: WebGLRenderer, time: number, from: [Place, Plate], to: [Place, Plate] | null, mix: number, veil: number, veilColor: Color, dim: number): void {
-    this.apply(this.a, from[0], from[1], time, 1, veil, veilColor, dim);
+  render(r: WebGLRenderer, time: number, from: [Place, Plate], to: [Place, Plate] | null, mix: number, veil: number, veilColor: Color, dim: number, blur = 0): void {
+    this.apply(this.a, from[0], from[1], time, 1, veil, veilColor, dim, blur);
     r.render(this.a.scene, this.camera);
     r.clearDepth();
     if (to && mix > 0) {
-      this.apply(this.b, to[0], to[1], time, mix, veil, veilColor, dim);
+      this.apply(this.b, to[0], to[1], time, mix, veil, veilColor, dim, blur);
       r.render(this.b.scene, this.camera);
       r.clearDepth();
     }

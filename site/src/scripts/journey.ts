@@ -1,6 +1,7 @@
 // Loads the 3D world after the page is idle, if the device can run it. Until then, and without it, the posters stay.
 import type { World as WorldType } from '../scene/world';
 import type { DressId, Tier } from '../scene/types';
+import { mountFilm } from './film';
 
 const root = document.documentElement;
 const query = new URLSearchParams(location.search);
@@ -60,18 +61,48 @@ function flat(): void {
 }
 
 let stop: (() => void) | undefined;
+const filmRoot = document.querySelector<HTMLElement>('[data-film]');
+const film = filmRoot ? mountFilm(filmRoot) : undefined;
 
-async function start(): Promise<void> {
+/** The film without a graphics card: a small picture that the processor draws. */
+async function liteFilm(): Promise<void> {
+  const slot = document.querySelector<HTMLElement>('[data-film-stage]');
+  if (!film || !slot) return;
+  try {
+    const { startLite } = await import('../scene/film-lite');
+    startLite(slot, film);
+  } catch (e) {
+    film.fail();
+    if (import.meta.env.DEV || query.has('debug')) console.warn(e);
+  }
+}
+
+/** Some browsers give a software renderer without a word. It is much too slow for the world. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software rasterizer/i;
+
+async function start(asked = false): Promise<void> {
   const host = document.getElementById('world');
-  if (!host || query.get('gl') === 'off' || (navigator as Nav).connection?.saveData) return flat();
+  const saving = !!(navigator as Nav).connection?.saveData;
+  if (saving && !asked) {
+    flat();
+    film?.gate(() => { void start(true).catch(broken); });
+    return;
+  }
+  if (!host || query.get('gl') === 'off' || query.get('film') === 'lite') { flat(); await idle(); return liteFilm(); }
   await idle();
   const canvas = document.createElement('canvas');
   const software = query.get('gl') === 'software';
   // Smooth edges must be asked for before the context exists. The low tier does without them.
   const antialias = !(forced ? forced === 'low' : small || known() === 'low');
   const gl = canvas.getContext('webgl2', { alpha: false, antialias, depth: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !software });
-  if (!gl) return flat();
-  const tier = startTier(gl);
+  const info = gl?.getExtension('WEBGL_debug_renderer_info');
+  if (!gl || (!software && SOFTWARE.test(String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))))) {
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    flat();
+    return liteFilm();
+  }
+  delete root.dataset.flat;
+  const tier = saving ? { ...TIERS.low } : startTier(gl);
   const [{ World }, { connectStages }] = await Promise.all([import('../scene/world'), import('./stage')]);
   root.dataset.tier = tier.id;
   root.dataset.world = 'loading';
@@ -84,7 +115,6 @@ async function start(): Promise<void> {
   const range = document.getElementById('former-range') as HTMLInputElement | null;
   const former = document.querySelector<HTMLElement>('[data-former]');
   const text = document.querySelector<HTMLElement>('[data-opening-text]');
-  const opening = document.querySelector<HTMLElement>('[data-act="opening"]');
   const replay = document.getElementById('former-replay') as HTMLButtonElement | null;
   let lastForm = -1, lastOut = -1;
 
@@ -92,6 +122,7 @@ async function start(): Promise<void> {
   stop = () => {
     if (signal.aborted) return;
     end.abort();
+    film?.detach();
     ui?.disconnect();
     canvas.remove();
     world?.dispose();
@@ -101,19 +132,19 @@ async function start(): Promise<void> {
     if (text) { text.style.removeProperty('--text-out'); text.inert = false; }
     if (former) former.hidden = true;
     flat();
+    void liteFilm();
   };
   canvas.addEventListener('webglcontextlost', () => stop?.(), { signal });
 
   world = new World(host, canvas, gl, tier, {
-    frame(dress, spots, form, live, q) {
+    frame(dress, spots, form, live, q, opening) {
       ui?.frame(dress, spots, form, live, q);
       if (dress !== 'haku-patasi') return;
       const v = Math.round(form * 100);
       if (range && v !== lastForm && document.activeElement !== range) range.value = String(v);
       lastForm = v;
       // The title leaves as the points gather.
-      const gone = opening ? Math.min(1, scrollY / Math.max(1, opening.offsetHeight - innerHeight)) : 0;
-      const out = Math.round(Math.max(0, Math.min(1, 1 - (gone - 0.1) / 0.16)) * 50) / 50;
+      const out = Math.round(Math.max(0, Math.min(1, 1 - (opening - 0.1) / 0.16)) * 50) / 50;
       if (out !== lastOut && text) { text.style.setProperty('--text-out', String(out)); text.inert = out < 0.05; lastOut = out; }
     },
     slower,
@@ -136,6 +167,15 @@ async function start(): Promise<void> {
   addEventListener('scroll', () => { if (document.activeElement !== range) return; range?.blur(); scene.form('haku-patasi', null); }, { passive: true, signal });
   replay?.addEventListener('click', () => scene.replay('haku-patasi'), { signal });
   (window as unknown as { __world?: WorldType }).__world = scene;
+  if (film) {
+    scene.play(film);
+    film.attach({
+      has: (part) => scene.has(part),
+      want: (part) => scene.want(part),
+      wake: () => { scene.wake(); scene.nudge(); },
+      setClock: (seconds) => scene.setClock(seconds),
+    });
+  }
   await scene.begin();
   requestAnimationFrame(() => requestAnimationFrame(() => { if (!signal.aborted) root.dataset.world = 'ready'; }));
 }
@@ -156,4 +196,8 @@ const track = () => {
 };
 addEventListener('scroll', track, { passive: true });
 track();
-start().catch((e: unknown) => { if (stop) stop(); else flat(); if (import.meta.env.DEV || query.has('debug')) console.warn(e); });
+function broken(e: unknown): void {
+  if (stop) stop(); else { flat(); void liteFilm(); }
+  if (import.meta.env.DEV || query.has('debug')) console.warn(e);
+}
+start().catch(broken);

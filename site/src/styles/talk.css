@@ -32,6 +32,7 @@
 .aside { max-width: 44em; font-size: 1.85cqw; line-height: 1.42; color: var(--body); }
 .look { padding-inline-start: 1.4cqw; border-inline-start: .3cqw solid var(--mark); }
 .folio { position: absolute; z-index: 3; right: 1.6cqw; bottom: 2.7cqw; min-width: 2.2em; padding: .1em .4em; text-align: center; font: 600 1.35cqw/1.5 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--ground); }
+[data-topic='reader'] .folio { right: auto; left: 1.6cqw; }
 .slide-frame img { display: block; }
 
 /* What a picture is: small, always at the same corner of the picture. */
@@ -386,3 +387,9 @@
 }
 .unnamed a:hover { background: #fffdf7; text-decoration: underline; }
 .unnamed a::after { content: ''; position: absolute; inset: -10px 0; }
+/* Until the script of the talk runs, only the first slide takes space. If the script never comes, all slides return. */
+@media screen {
+  html.js .talk:not(.talk-ready) .reading-tools { display: none; }
+  html.js .talk:not(.talk-ready) .talk-slide + .talk-slide { max-height: 0; overflow: hidden; content-visibility: hidden; animation: talk-late 1ms 5s forwards; }
+}
+@keyframes talk-late { to { max-height: none; overflow: visible; content-visibility: visible; } }

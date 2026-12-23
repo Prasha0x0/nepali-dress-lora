@@ -65,8 +65,8 @@ html:not([data-past]) .site-head[data-glass] :is(.brand, .icon-btn), html:not([d
 #gallery { --about: 5080px; }
 @media (min-width: 720px) { #noise { --about: 2840px; } #paper { --about: 1530px; } #results { --about: 7800px; } #gallery { --about: 4600px; } }
 @media (min-width: 1000px) { #noise { --about: 1910px; } #paper { --about: 1400px; } #results { --about: 7900px; } #gallery { --about: 5200px; } }
-.stage > .plate { content-visibility: auto; }
-@media print { .sheet > section:not(#sources), .stage > .plate { content-visibility: visible; } }
+html.js .stage > .plate { content-visibility: auto; }
+@media print { .sheet > section:not(#sources), html.js .stage > .plate { content-visibility: visible; } }
 
 @media (max-width: 899px) {
   .former { right: var(--gutter); bottom: 16px; }

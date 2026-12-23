@@ -1,0 +1,85 @@
+{
+  "title": "A closer look at Nepali dress",
+  "haku": {
+    "name": "Haku Patasi",
+    "ne": "हाकु पटासी",
+    "line": "Black sari pleats fall to the shin.",
+    "part1": "The red sari edge",
+    "part2": "The white waist sash"
+  },
+  "gunyu": {
+    "name": "Gunyu Cholo",
+    "ne": "गुन्यु चोलो",
+    "line": "A velvet blouse ties above a floral wrap.",
+    "part": "Yellow patuka and glass beads"
+  },
+  "bakkhu": {
+    "name": "Bakkhu",
+    "ne": "बख्खु",
+    "line": "The sleeveless robe crosses at the front.",
+    "part": "Crossed blouse collar and ghau amulet box"
+  },
+  "question": "Can an image model draw them?",
+  "steps_note": "Real saved steps",
+  "score": {
+    "label": "Average dress score out of 5",
+    "from_label": "Fast mode with v2",
+    "to_label": "klein with a written description",
+    "note": "{prompts} prompts, scored by two AI models."
+  },
+  "finale": {
+    "line": "The stitches loosen into threads.",
+    "action": "Walk the dress path"
+  },
+  "transcript": [
+    {
+      "heading": "Threads in the courtyard",
+      "text": "At dusk, loose threads drift past in a Kathmandu Valley courtyard. As the lamps brighten, the threads gather into the first figure. The three 3D dresses were made in Blender. The image model did not make them."
+    },
+    {
+      "heading": "Haku Patasi · हाकु पटासी",
+      "text": "The camera follows the red edge of a handwoven black sari. The wearer folds the sari into pleats down the front. A white sash wraps around this figure’s waist."
+    },
+    {
+      "heading": "Gunyu Cholo · गुन्यु चोलो",
+      "text": "A woven band crosses the view. Mist opens onto terraced hills. The cholo is a fitted blouse, here in red velvet, and the gunyu is a floral wrap skirt. The camera moves in on the wide yellow sash, called a patuka, and the strands of glass beads."
+    },
+    {
+      "heading": "Bakkhu · बख्खु",
+      "text": "Beyond the pass, a figure forms in a snowy valley. The sleeveless robe crosses in front and ties at the waist. The sleeves belong to the blouse underneath. Its collar crosses left over right. The box worn on the chest is a ghau."
+    },
+    {
+      "heading": "From noise to a portrait",
+      "text": "Can an image model draw these dresses? Hanging cloth shows saved steps from FLUX.2 klein 4B, one run for each dress. Noise gives way to a portrait. The painted landscapes also come from an image model."
+    },
+    {
+      "heading": "Reading the scores",
+      "text": "For the same {prompts} prompts, the average dress score was {from} out of 5 for Fast mode with v2 and {to} for klein with a written dress description. Two AI models rated the pictures without knowing which setup drew them. No Nepali reader has judged the klein pictures yet."
+    },
+    {
+      "heading": "Walk the dress path",
+      "text": "The three dresses stand together. Their stitches come loose and drift back into the courtyard. Follow the path to look at the folds, sashes and collars up close."
+    }
+  ],
+  "player": {
+    "label": "Opening film",
+    "play": "Play",
+    "pause": "Pause",
+    "film": "film",
+    "range": "Film time",
+    "seconds": "{s} seconds",
+    "skip": "Skip to the path",
+    "read": "Read the film",
+    "transcript": "What the film shows",
+    "failed": "The film cannot play on this device. You can read it here.",
+    "chapters": {
+      "threads": "Loose threads",
+      "haku": "Haku Patasi",
+      "gunyu": "Gunyu Cholo",
+      "bakkhu": "Bakkhu",
+      "steps": "From noise to a portrait",
+      "score": "The scores",
+      "together": "Three dresses"
+    }
+  }
+}

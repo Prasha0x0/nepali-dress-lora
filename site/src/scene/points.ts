@@ -8,10 +8,10 @@ const HEADER = 32;
 const vert = /* glsl */ `
 attribute vec4 s0, s1, s2, s3, s4, s5, s6, s7;
 attribute float aSeed;
-uniform float uT, uTime, uSize, uScale, uSpread, uWind, uShow;
+uniform float uT, uTime, uSize, uScale, uSpread, uWind, uShow, uStitch, uFill;
 uniform vec3 uMin, uRange;
 varying vec3 vCol;
-varying float vA, vAng, vLong;
+varying float vA, vAng, vLong, vSew;
 vec3 col565(float v) {
   float n = floor(v * 65535.0 + 0.5);
   float r = floor(n / 2048.0), g = floor(mod(n, 2048.0) / 32.0), b = mod(n, 32.0);
@@ -41,9 +41,13 @@ void main() {
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   float sz = uSize * mix(1.0, 2.6 + 2.4 * fract(aSeed * 91.7), loose);
-  gl_PointSize = clamp(sz * uScale / -mv.z, 1.0, 22.0);
+  // A dress of stitches: large enough that the stitches close the cloth.
+  sz *= mix(1.0, uFill, uStitch * (1.0 - loose));
+  gl_PointSize = clamp(sz * uScale / -mv.z, 1.0, 22.0 + 26.0 * uStitch);
   vAng = s * 4.0 + uTime * 0.25 * loose * (fract(aSeed * 13.0) - 0.5);
   vLong = loose;
+  vSew = uStitch * (1.0 - loose);
+  if (vSew > 0.5) vAng = (fract(aSeed * 57.0) < 0.5 ? 0.62 : -0.62) + 0.3 * (fract(aSeed * 23.0) - 0.5);
   // Threads far from the figure stay thin and quiet.
   float away = smoothstep(0.35, 1.5, length(p.xz)) * loose;
   gl_PointSize = max(1.0, gl_PointSize * (1.0 - 0.45 * away));
@@ -52,7 +56,7 @@ void main() {
 
 const frag = /* glsl */ `
 varying vec3 vCol;
-varying float vA, vAng, vLong;
+varying float vA, vAng, vLong, vSew;
 uniform float uLift;
 void main() {
   vec2 q = gl_PointCoord - 0.5;
@@ -60,12 +64,15 @@ void main() {
   q = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
   q.y += vLong * 0.35 * q.x * q.x;
   // A short thread while it is loose, a round stitch when it arrives.
-  float half_ = 0.36 * vLong;
-  float r = mix(0.46, 0.085, vLong);
+  float half_ = max(0.36 * vLong, 0.24 * vSew);
+  float r = mix(mix(0.46, 0.21, vSew), 0.085, vLong);
   float d = length(vec2(max(abs(q.x) - half_, 0.0), q.y)) - r;
   float a = 1.0 - smoothstep(-0.05, 0.03, d);
   if (a < 0.02) discard;
-  gl_FragColor = vec4(vCol * (1.0 + uLift * vLong) + uLift * 0.12 * vLong, a * vA);
+  if (vSew > 0.5 && a < 0.5) discard;
+  // The crown of a stitch catches the light, its edge is dark.
+  float crown = mix(1.0, 0.72 + 0.5 * smoothstep(0.0, -r, d) + 0.16 * q.y / r, vSew);
+  gl_FragColor = vec4(vCol * crown * (1.0 + uLift * vLong) + uLift * 0.12 * vLong + 0.02 * vSew, a * vA);
 }`;
 
 export class ThreadCloud {
@@ -94,7 +101,7 @@ export class ThreadCloud {
       vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: NormalBlending, toneMapped: false,
       uniforms: {
         uT: { value: 0 }, uTime: { value: 0 }, uSize: { value: 0.0105 }, uScale: { value: 800 }, uSpread: { value: 0.9 }, uWind: { value: 0 },
-        uShow: { value: 0 }, uMin: { value: min }, uRange: { value: range }, uLift: { value: 0.4 },
+        uShow: { value: 0 }, uMin: { value: min }, uRange: { value: range }, uLift: { value: 0.4 }, uStitch: { value: 0 }, uFill: { value: 1 },
       },
     });
     this.object = new Points(this.geometry, this.material);
@@ -105,7 +112,8 @@ export class ThreadCloud {
   /** Draw fewer points. The first points of the file are a fair sample of all. */
   limit(points: number): void { this.geometry.setDrawRange(0, Math.min(points, this.count)); }
 
-  set(t: number, show: number, time: number, scale: number, spread: number, wind: number): void {
+  /** stitch: 1 makes a dress of stitches from the points that have arrived. */
+  set(t: number, show: number, time: number, scale: number, spread: number, wind: number, stitch = 0): void {
     const u = this.material.uniforms;
     u.uT!.value = t;
     u.uShow!.value = show;
@@ -113,6 +121,9 @@ export class ThreadCloud {
     u.uScale!.value = scale;
     u.uSpread!.value = spread;
     u.uWind!.value = wind;
+    u.uStitch!.value = stitch;
+    u.uFill!.value = 1.95 * Math.sqrt(20000 / Math.min(this.count, this.geometry.drawRange.count));
+    this.material.depthWrite = stitch > 0.5 && t > 0.8;
     this.object.visible = show > 0.004;
   }
 

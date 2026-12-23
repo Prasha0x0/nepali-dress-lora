@@ -1,0 +1,36 @@
+---
+import Border from '../Border.astro';
+import type { TalkSlide } from '../../data/slides';
+import { dresses } from '../../data/dresses';
+
+interface Props {
+  slide: TalkSlide;
+  number: number;
+  total: number;
+}
+const { slide, number, total } = Astro.props;
+---
+<section id={String(number)} class="talk-slide" data-slide={number} aria-labelledby={`heading-${number}`}>
+  <div class="slide-frame" data-topic={slide.topic} data-tone={slide.tone} data-side={slide.side}>
+    <div class="slide-sheet">
+      <header class="slide-title">
+        <p class="slide-section">{slide.section}</p>
+        <h2 id={`heading-${number}`} tabindex="-1">{slide.title}</h2>
+        {slide.dress && <p class="dress-name" lang="ne">{dresses[slide.dress].ne}</p>}
+      </header>
+      <slot />
+    </div>
+    <span class="folio" aria-label={`Slide ${number} of ${total}`} role="img">{number}</span>
+    <Border pattern={slide.band} />
+  </div>
+  <div class="reading-tools">
+    <details>
+      <summary>Speaker notes for slide {number}</summary>
+      <p data-note>{slide.notes}</p>
+    </details>
+    <nav aria-label={`Neighbours of slide ${number}`}>
+      {number > 1 && <a href={`#${number - 1}`}>Previous slide</a>}
+      {number < total && <a href={`#${number + 1}`}>Next slide</a>}
+    </nav>
+  </div>
+</section>

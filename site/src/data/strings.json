@@ -1,16 +1,20 @@
 {
   "nav": {
     "dresses": "Dresses",
-    "noise": "Noise to cloth",
+    "talk": "Talk",
     "paper": "Paper",
-    "results": "Results",
-    "sources": "Sources"
+    "lab": "Lab",
+    "about": "About",
+    "github": "GitHub",
+    "colab": "Colab"
   },
   "chrome": {
     "use_light": "Use light theme",
     "use_dark": "Use dark theme",
+    "use_system": "Use the system theme",
     "light_on": "Light theme selected",
     "dark_on": "Dark theme selected",
+    "system_on": "Theme follows the system",
     "play_motion": "Resume animation",
     "pause_motion": "Pause animation",
     "motion_paused": "Animation paused",

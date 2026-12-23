@@ -1,4 +1,4 @@
-import { readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse } from 'parse5';
 
@@ -24,7 +24,8 @@ export function attribute(node, name) {
   return node.attrs.find(attr => attr.name === name)?.value;
 }
 
-const headers = `/*
+export function renderHeaders() {
+  return `/*
   Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   X-Content-Type-Options: nosniff
@@ -37,18 +38,18 @@ const headers = `/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 `;
+}
 
-async function build() {
+export function inspectHtml(source, filename = 'document') {
   const failures = new Set();
-  let pages = 0;
-  function inspect(source, filename, scriptingEnabled, depth = 0) {
-    const doc = parse(source, { sourceCodeLocationInfo: true, scriptingEnabled });
+  function inspect(html, label, scriptingEnabled, depth) {
+    const doc = parse(html, { sourceCodeLocationInfo: true, scriptingEnabled });
     for (const node of elements(doc)) {
-      const location = `${filename}:${node.sourceCodeLocation?.startLine ?? 1}`;
+      const location = `${label}:${node.sourceCodeLocation?.startLine ?? 1}`;
       const fail = reason => failures.add(`${location} <${node.tagName}> ${reason}`);
       if (node.tagName === 'style') fail('inline stylesheet');
       for (const attr of node.attrs) {
-        if (/^on/i.test(attr.name) || attr.name === 'style') fail(attr.name);
+        if (/^on/i.test(attr.name) || attr.name === 'style') fail(`forbidden attribute ${attr.name}`);
         if (attr.name === 'srcdoc') {
           if (depth >= 12) fail('srcdoc nesting exceeds inspection limit');
           else inspect(attr.value, `${location}[srcdoc]`, scriptingEnabled, depth + 1);
@@ -69,19 +70,30 @@ async function build() {
       }
     }
   }
-  for await (const filename of filesBelow('dist')) {
-    if (!/\.html$/i.test(filename)) continue;
-    pages++;
-    const source = await readFile(filename, 'utf8');
-    inspect(source, filename, true);
-    inspect(source, filename, false);
-  }
-  if (!pages) throw new Error('No HTML in dist');
-  if (failures.size) throw new Error([...failures].join('\n'));
-  const temp = `dist/_headers.${process.pid}.tmp`;
-  await writeFile(temp, headers, 'utf8');
-  await rename(temp, 'dist/_headers');
-  console.log(`Checked ${pages} HTML files and wrote dist/_headers`);
+  inspect(source, filename, true, 0);
+  inspect(source, filename, false, 0);
+  return [...failures];
 }
 
-if (import.meta.main) await build();
+export async function buildHeaders(dist = 'dist') {
+  const failures = [];
+  let pages = 0;
+  for await (const filename of filesBelow(dist)) {
+    if (!/\.html$/i.test(filename)) continue;
+    pages++;
+    failures.push(...inspectHtml(await readFile(filename, 'utf8'), filename));
+  }
+  if (!pages) throw new Error(`No HTML in ${dist}`);
+  if (failures.length) throw new Error(failures.join('\n'));
+  const output = path.join(dist, '_headers');
+  const temp = `${output}.${process.pid}.tmp`;
+  try {
+    await writeFile(temp, renderHeaders(), 'utf8');
+    await rename(temp, output);
+  } finally {
+    await rm(temp, { force: true });
+  }
+  return pages;
+}
+
+if (import.meta.main) console.log(`Checked ${await buildHeaders()} HTML files and wrote dist/_headers`);

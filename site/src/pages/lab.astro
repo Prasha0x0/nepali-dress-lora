@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Border from '../components/Border.astro';
+import ReadCloth from '../components/lab/ReadCloth.astro';
+import Judge from '../components/lab/Judge.astro';
+import EveryPrompt from '../components/lab/EveryPrompt.astro';
+import ClothToNoise from '../components/lab/ClothToNoise.astro';
+import FewerThreads from '../components/lab/FewerThreads.astro';
+import SayIt from '../components/lab/SayIt.astro';
+import prompts from '../data/lab/prompts.json';
+import translator from '../data/translator.json';
+import words from '../data/talk-lab-text.json';
+import { threadPlot } from '../scripts/lab/thread-plot';
+import hem from '../assets/studio/haku-patasi/patasi.webp';
+import portrait from '../assets/gallery/haku_en_03_klein.jpg';
+import '../styles/lab.css';
+
+const lead = words.lab.lead;
+const sample = prompts.filter((_, i) => i % 6 === 1).map((p, i) => ({
+  number: i + 1, dress: p.dress, app: p.scores.app.dress, sd15: p.scores.sd15.dress, klein: p.scores.klein_text.dress,
+}));
+const plot = threadPlot(sample, 240, 380);
+const verb = translator.examples[0]!.prompt.split(' ').at(-1)!;
+---
+<Base title="The cloth lab" description={lead} route="/lab/">
+  <div class="cloth-lab">
+    <header class="lab-opening">
+      <div class="wrap">
+        <h1>The cloth lab</h1>
+        <p class="lead">{lead}</p>
+        <p class="lab-hint">{words.lab.index_hint}</p>
+        <nav aria-label="Cloth lab activities">
+          <ol class="samples">
+            <li><a href="#read-the-cloth"><span class="sample"><Image src={hem} alt="" widths={[240, 480]} sizes="(max-width: 760px) 44vw, 190px" loading="eager" /></span><b>Read the cloth</b></a></li>
+            <li><a href="#be-the-judge"><span class="sample"><Image src={portrait} alt="" widths={[240, 480]} sizes="(max-width: 760px) 44vw, 190px" loading="eager" /></span><b>You be the judge</b></a></li>
+            <li><a href="#every-prompt"><span class="sample sample-plot"><svg viewBox="22 0 214 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" set:html={plot} /></span><b>Every prompt</b></a></li>
+            <li><a href="#cloth-to-noise"><span class="sample"><img src="/cloth/mix-50.webp" width="240" height="360" alt="" /></span><b>Turn cloth into noise</b></a></li>
+            <li><a href="#fewer-threads"><span class="sample sample-weave"><img src="/cloth/original.webp" width="768" height="768" alt="" /></span><b>Weave with fewer threads</b></a></li>
+            <li><a href="#say-it-in-nepali"><span class="sample sample-word" aria-hidden="true"><span lang="ne">{verb}</span></span><b>Say it in Nepali</b></a></li>
+          </ol>
+        </nav>
+      </div>
+      <Border pattern="dhaka" />
+    </header>
+    <ReadCloth />
+    <Judge />
+    <EveryPrompt />
+    <ClothToNoise />
+    <FewerThreads />
+    <SayIt />
+  </div>
+  <script src="../scripts/lab/index.ts"></script>
+</Base>

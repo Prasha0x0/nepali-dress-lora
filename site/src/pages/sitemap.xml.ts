@@ -1,10 +1,10 @@
 import type { APIRoute } from 'astro';
-import { SITE } from '../data/links';
+import { pages, SITE } from '../data/links';
 
 export const prerender = true;
 
 export const GET: APIRoute = () => {
-  const entries = ['/', '/paper/'].map(path =>
+  const entries = pages.map(path =>
     `  <url><loc>${new URL(path, SITE).href}</loc></url>`
   );
 

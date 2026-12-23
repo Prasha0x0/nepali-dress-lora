@@ -1,0 +1,39 @@
+---
+// A ruler from 1 to 5. One stitch is the mean of the two raters for one prompt: klein above, the earlier app below.
+import { final, text, two } from '../../data/final';
+import prompts from '../../data/lab/prompts.json';
+
+if (!final) throw new Error('The ruler needs the results of round 1');
+const x = (score: number) => 90 + (score - 1) * 275;
+const base = 252;
+function stitches(id: 'app' | 'klein_text', side: 1 | -1) {
+  const bins = new Map<number, number>();
+  let d = '';
+  for (const p of prompts) {
+    const score = p.scores[id].dress;
+    const n = bins.get(score) ?? 0;
+    bins.set(score, n + 1);
+    d += `M${x(score) - 54 + (n % 4) * 29} ${base - side * (34 + Math.floor(n / 4) * 13)}h17`;
+  }
+  return d;
+}
+const app = final.scores.app.all, middle = final.scores.sd15.all, klein = final.scores.klein_text.all;
+---
+<div class="score-ruler">
+  <svg viewBox="0 14 1280 494" aria-hidden="true" focusable="false">
+    <path class="ruler-klein" d={stitches('klein_text', 1)} />
+    <path class="ruler-app" d={stitches('app', -1)} />
+    <rect class="ruler-tape" x="40" y={base - 20} width="1200" height="40" />
+    <path class="ruler-ticks" d={[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((s) => `M${x(s)} ${base - 20}v${s % 1 ? 12 : 40}`).join('')} />
+    {[1, 2, 3, 4, 5].map((s) => <text class="ruler-digit" x={x(s) + 10} y={base + 13}>{s}</text>)}
+    <path class="ruler-mark-klein" d={`M${x(klein)} ${base + 20}V70`} />
+    <path class="ruler-mark-app" d={`M${x(app)} ${base - 20}V450`} />
+    <path class="ruler-mark-middle" d={`M${x(middle)} ${base + 20}V172`} />
+    <text class="ruler-name" x={x(middle) - 14} y="198" text-anchor="end">{text.setups.sd15.name} <tspan class="ruler-small">{two(middle)}</tspan></text>
+    <text class="ruler-number ruler-number-klein" x={x(klein) - 170} y="104" text-anchor="end">{two(klein)}</text>
+    <text class="ruler-name" x={x(klein) - 170} y="146" text-anchor="end">{text.setups.klein_text.name}</text>
+    <text class="ruler-number ruler-number-app" x={x(app) + 30} y="462">{two(app)}</text>
+    <text class="ruler-name" x={x(app) + 30} y="502">{text.setups.app.name}</text>
+  </svg>
+  <p class="sr">{text.setups.sd15.name}: {two(middle)}. {text.setups.app.name}: {two(app)}. {text.setups.klein_text.name}: {two(klein)}.</p>
+</div>

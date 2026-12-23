@@ -1,0 +1,19 @@
+---
+// The gain of round 2 and its interval, drawn as a thread across the zero line.
+import round2 from '../../data/round2.json';
+const [gain, low, high] = round2.rows[0]!.difference as [number, number, number];
+const x = (v: number) => 190 + (v + .05) * 5400;
+const label = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}`;
+---
+<svg class="gain-thread" viewBox="0 0 1280 330" aria-hidden="true" focusable="false">
+  <path class="gain-axis" d="M60 230H1220" />
+  <path class="gain-ticks" d={[-.05, .05, .1].map((v) => `M${x(v)} 218v24`).join('')} />
+  <path class="gain-zero" d={`M${x(0)} 20V280`} />
+  <text x={x(0)} y="322" text-anchor="middle">No gain</text>
+  <path class="gain-rope" d={`M${x(low)} 130H${x(high)}`} />
+  <path class="gain-twist" d={Array.from({ length: Math.round((x(high) - x(low)) / 13) }, (_, i) => `M${x(low) + i * 13} 148l13 -36`).join('')} />
+  <path class="gain-mark" d={`M${x(gain)} 88v84`} />
+  <text class="gain-big" x={x(gain)} y="68" text-anchor="middle">{label(gain)}</text>
+  <text x={x(low) - 24} y="144" text-anchor="end">{label(low)}</text>
+  <text x={x(high) + 24} y="144">{label(high)}</text>
+</svg>

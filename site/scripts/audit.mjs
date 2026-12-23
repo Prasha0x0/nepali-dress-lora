@@ -412,6 +412,8 @@ async function runPage(browser, origin, part, route, preset, width, theme, mode,
       if (part === 'scripts') {
         if (route === '/') await filmChecks(page, origin);
         await openPage(page, origin, route, query);
+        // All pieces open by themselves, without a scroll.
+        if (route === '/lab/') await page.waitForFunction(() => !document.querySelector('[data-lab]:not([data-ready])'), null, { timeout: 20_000 });
         await focusWalk(page);
       }
     }

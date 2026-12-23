@@ -10,7 +10,7 @@
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  body:has(.talk) :is(.site-head, .site-foot, .skip, .sr, .talk-tools, .talk-rail, .talk-dialog, .reading-tools, .static-download) {
+  body:has(.talk) :is(.site-head, .site-foot, .skip, .sr, .talk-bar, .talk-dialog, .reading-tools, .static-download) {
     display: none !important;
   }
   body:has(.talk) :is(main, .talk, .talk-stage) {

@@ -2,6 +2,7 @@
 import LabFrame from './LabFrame.astro';
 import { dresses } from '../../data/dresses';
 import finalText from '../../data/final-text.json';
+import words from '../../data/talk-lab-text.json';
 import pictures from '../../data/lab/judge.json';
 
 const assets = import.meta.glob<string>('../../assets/final/*.webp', {
@@ -18,27 +19,27 @@ const cards = pictures.map(picture => {
     setupName: finalText.setups[picture.setup as keyof typeof finalText.setups].name,
   };
 });
-const example = cards[0]!;
+const example = cards.find(card => card.id === 'gunyu_cholo-klein_text-best') ?? cards[0]!;
 ---
-<LabFrame n={2} slug="be-the-judge" title="You be the judge"
-  lead="Look at a test portrait and decide how closely the clothes match the dress in the prompt."
-  tryThis="Give the dress your own score before you uncover the setup and the two AI raters’ notes.">
-  <figure class="lab-example" data-fallback>
-    <img src={example.src} width="512" height="768" loading="lazy" alt={`Test portrait for ${example.dressName}`} />
-    <figcaption>
-      <strong>{example.dressName} · {example.setupName}</strong>
-      <p>{example.meaning}</p>
+<LabFrame n={2} slug="be-the-judge" title="You be the judge" tone="night" band="gunyu"
+  lead="Look at a test portrait and decide how closely the clothes match the dress in the prompt." tryThis={words.lab.judge_try}>
+  <figure class="judge" data-fallback>
+    <img class="judge-print" src={example.src} width="512" height="768" loading="lazy" alt={`Test portrait for ${example.dressName}`} />
+    <figcaption class="judge-panel">
+      <p class="judge-prompt">{example.meaning}</p>
+      <h3>{example.dressName} · {example.setupName}</h3>
       {example.raters.map(r => <p><b>{r.name} · {r.dress}/{scale.length}.</b> {r.note}</p>)}
     </figcaption>
   </figure>
-  <div class="lab-bench js-only" data-exercise>
-    <div class="lab-mat" data-portrait></div>
-    <div class="lab-work">
+  <div class="judge js-only" data-exercise data-same={words.lab.judge_same} data-near={words.lab.judge_near} data-far={words.lab.judge_far}>
+    <div class="judge-print" data-portrait></div>
+    <div class="judge-panel">
+      <ol class="stitches" data-stitches aria-hidden="true"></ol>
       <p class="lab-counter" data-count></p>
       <h3 tabindex="-1" data-dress></h3>
-      <p data-prompt></p>
+      <p class="judge-prompt" data-prompt></p>
       <form data-rating>
-        <fieldset class="lab-choice">
+        <fieldset class="marks">
           <legend>Your score for the dress</legend>
           {scale.map(value => (
             <label><input type="radio" name="visitor-dress-score" value={value} required /><span>{value}</span></label>
@@ -47,7 +48,7 @@ const example = cards[0]!;
         <p class="small">{scale[0]} is the lowest match. {scale[scale.length - 1]} is the closest.</p>
         <button class="btn" type="submit">Compare scores</button>
       </form>
-      <div class="lab-out" data-result tabindex="-1" hidden></div>
+      <div class="judge-result" data-result tabindex="-1" hidden></div>
       <div class="lab-out" data-summary hidden></div>
       <button class="btn" type="button" data-next hidden>Next picture</button>
     </div>

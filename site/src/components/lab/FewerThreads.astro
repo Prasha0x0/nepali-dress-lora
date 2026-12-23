@@ -1,53 +1,51 @@
 ---
 import LabFrame from './LabFrame.astro';
 import { training } from '../../data/results';
-import { clothSize, maxRank, numberCounts, patternNames } from '../../scripts/lab/svd';
+import words from '../../data/talk-lab-text.json';
+import { put } from '../../data/text';
+import { clothSize, numberCounts, patternNames, stripLimit } from '../../scripts/lab/svd';
 import '../../styles/lab-b.css';
 
 const rank = training.unetRank;
-const counts = numberCounts(rank);
 const format = (n: number) => n.toLocaleString('en');
+const { kept, full } = numberCounts(rank);
+const samples = [
+  { name: 'Rank 1', file: 'rank-1' }, { name: 'Rank 4', file: 'rank-4' },
+  { name: `Rank ${rank}`, file: `rank-${rank}` }, { name: 'Original', file: 'original' },
+];
 ---
-<LabFrame n={5} slug="fewer-threads" title="Weave with fewer threads"
-  lead="A row of numbers running down the cloth can meet another running across it. Multiply them at each crossing and a pattern begins to appear."
-  tryThis="Choose the Dhaka-like weave. Start at rank one and add a product at a time. Watch for the diagonals.">
-  <div class="lb-stack">
-    <p>This is an illustration of low rank. The project’s LoRA adapter used rank {rank} for
-      its U-Net. The adapter learns changes to model weights. Here you rebuild a square of colour.</p>
-    <p data-worked>Take a {clothSize} × {clothSize} pattern. For each colour, keep a vertical strip,
-      a horizontal strip and a strength for each product. At rank {rank}, that takes
-      {format(counts.kept)} numbers across the three colours. The full pattern takes {format(counts.full)}.</p>
-    <div class="lb-stack js-only" data-cloth-controls hidden>
-      <div class="lb-fields">
-        <label class="lb-field">Cloth pattern
-          <select data-pattern>
-            {Object.entries(patternNames).map(([id, name]) => <option value={id}>{name}</option>)}
-          </select>
-        </label>
-        <div class="lb-field">
-          <label for="cloth-rank">Products per colour · rank <span data-rank-label>{rank}</span></label>
-          <input id="cloth-rank" data-rank type="range" min="1" max={maxRank} value={rank} step="1" />
-        </div>
-      </div>
-      <div class="lb-swatches" data-swatches hidden>
-        <figure class="lb-plate">
-          <canvas width={clothSize} height={clothSize} data-original role="img" aria-label="Original cloth pattern"></canvas>
-          <figcaption>Original pattern</figcaption>
-        </figure>
-        <figure class="lb-plate">
-          <canvas width={clothSize} height={clothSize} data-rebuild role="img" aria-label="Pattern rebuilt from the selected products"></canvas>
-          <figcaption data-sum-caption></figcaption>
-        </figure>
-        <figure class="lb-plate">
-          <canvas width={clothSize} height={clothSize} data-product role="img" aria-label="Contribution from one warp by weft product per colour"></canvas>
-          <figcaption data-term-caption></figcaption>
-        </figure>
-      </div>
-      <p>The rebuild adds the strongest products first, using a singular value decomposition
-        for each colour. In the single product view, grey means zero. Lighter and darker
-        values in each colour channel show what that product adds or takes away.</p>
-      <p class="lab-out" data-count></p>
+<LabFrame n={5} slug="fewer-threads" title="Weave with fewer threads" tone="night" band="gunyu"
+  lead={words.lab.threads_lead} tryThis={words.lab.threads_try}>
+  <figure class="rank-row" data-fallback>
+    <div>{samples.map(({ name, file }) => <p><img src={`/cloth/${file}.webp`} width="768" height="768" loading="lazy" alt="" /><span>{name}</span></p>)}</div>
+    <figcaption>{words.lab.threads_static}</figcaption>
+  </figure>
+  <div class="weaver js-only" data-cloth-controls data-count-text={words.lab.threads_count} hidden>
+    <div class="weaver-loom" data-loom>
+      <canvas class="weaver-across" data-across width={clothSize * 8} height={stripLimit * 8} role="img" aria-label="The strips that run across"></canvas>
+      <canvas class="weaver-down" data-down width={stripLimit * 8} height={clothSize * 8} role="img" aria-label="The strips that run down"></canvas>
+      <canvas class="weaver-cloth" data-cloth width={clothSize * 8} height={clothSize * 8} role="img" aria-label="Woven cloth"></canvas>
+      <p class="weaver-rank" aria-hidden="true"><b data-rank-large>1</b><span data-rank-word>thread each way</span></p>
     </div>
-    <p class="lb-status" role="status" data-cloth-status></p>
+    <div class="weaver-side">
+      <div class="weaver-add">
+        <button type="button" class="btn" data-more>Add a thread</button>
+        <button type="button" class="btn quiet" data-less>Take one away</button>
+      </div>
+      <div class="lb-field">
+        <label for="cloth-rank">Threads each way · rank <span data-rank-label>1</span></label>
+        <input id="cloth-rank" data-rank type="range" min="1" max={stripLimit} value="1" step="1" />
+      </div>
+      <label class="lb-field">Cloth pattern
+        <select data-pattern>
+          {(['weave', 'apron', 'hem'] as const).map(id => <option value={id}>{patternNames[id]}</option>)}
+        </select>
+      </label>
+      <button type="button" class="btn quiet" data-hold aria-pressed="false">{words.lab.threads_hold}</button>
+      <div class="tally" aria-hidden="true"><span data-kept></span></div>
+      <p data-count>{put(words.lab.threads_count, { r: rank, kept: format(kept), full: format(full) })}</p>
+      <p class="lb-status" role="status" data-cloth-status></p>
+    </div>
   </div>
+  <p class="weaver-note">{put(words.lab.threads_lora, { rank })}</p>
 </LabFrame>

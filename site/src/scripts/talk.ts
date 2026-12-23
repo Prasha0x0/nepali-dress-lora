@@ -8,7 +8,6 @@ function startTalk(root: HTMLElement): void {
   const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
   const stage = required('.talk-stage');
   const tools = required('[data-controls]');
-  const rail = required('[data-rail]');
   const progress = required<HTMLInputElement>('#talk-progress');
   const previous = required<HTMLButtonElement>('[data-action="prev"]');
   const next = required<HTMLButtonElement>('[data-action="next"]');
@@ -22,6 +21,8 @@ function startTalk(root: HTMLElement): void {
   const status = required('[data-status]');
   const interactive = 'a,button,input,select,textarea,summary,[contenteditable]:not([contenteditable="false"]),[role="slider"]';
   let index = -1;
+  let later = 0;
+  let loaded = false;
 
   function hashIndex(): number {
     return Math.max(0, slides.findIndex(slide => `#${slide.id}` === location.hash));
@@ -46,12 +47,20 @@ function startTalk(root: HTMLElement): void {
     position.textContent = count;
     status.textContent = `Slide ${count}. ${heading?.textContent ?? ''}`;
     stage.scrollTop = 0;
+    const ready = (near?: HTMLElement) => near?.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')
+      .forEach(image => { image.loading = 'eager'; });
+    ready(slide);
+    // The neighbours load a little later, so that the next slide shows complete.
+    clearTimeout(later);
+    later = window.setTimeout(() => { ready(slides[value + 1]); ready(slides[value - 1]); }, loaded ? 60 : 2500);
     if (focus) heading?.focus({ preventScroll: true });
   }
 
   function go(value: number, focus = true): void {
     const slide = slides[value];
     if (!slide) return;
+    loaded = true;
+    root.classList.add('talk-turn');
     if (value !== index) history.pushState(null, '', `#${slide.id}`);
     display(value, focus);
   }
@@ -64,8 +73,30 @@ function startTalk(root: HTMLElement): void {
     panelTitle.textContent = name === 'overview' ? 'Slide overview'
       : name === 'help' ? 'Using the talk' : `Notes · ${slide.querySelector('h2')?.textContent ?? ''}`;
     if (name === 'notes') notes.textContent = slide.querySelector('[data-note]')?.textContent ?? '';
+    if (name === 'overview') drawOverview();
     dialog.showModal();
     if (name === 'overview') jumps[index]?.focus();
+  }
+
+  /** Each frame is sized by its own width, so a copy of it is its thumbnail. */
+  function drawOverview(): void {
+    if (!matchMedia('(min-width: 761px) and (min-height: 431px)').matches) return;
+    for (const [i, link] of jumps.entries()) {
+      const thumb = link.querySelector<HTMLElement>('[data-thumb]');
+      const frame = slides[i]?.querySelector('.slide-frame');
+      if (!thumb || !frame || thumb.childElementCount) continue;
+      const copy = frame.cloneNode(true) as HTMLElement;
+      copy.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+      copy.querySelectorAll('[tabindex]').forEach(element => element.removeAttribute('tabindex'));
+      copy.querySelectorAll('a').forEach(element => {
+        const text = document.createElement('span');
+        text.className = element.className;
+        text.textContent = element.textContent;
+        element.replaceWith(text);
+      });
+      thumb.inert = true;
+      thumb.append(copy);
+    }
   }
 
   async function fullscreen(): Promise<void> {
@@ -85,6 +116,14 @@ function startTalk(root: HTMLElement): void {
     full.textContent = active ? 'Exit full screen' : 'Full screen';
   });
 
+  // In full screen the bar leaves when the pointer rests.
+  let rest = 0;
+  root.addEventListener('pointermove', () => {
+    root.dataset.awake = '';
+    clearTimeout(rest);
+    rest = window.setTimeout(() => { delete root.dataset.awake; }, 2200);
+  });
+
   root.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return;
     const jump = event.target.closest<HTMLAnchorElement>('[data-jump]');
@@ -102,6 +141,7 @@ function startTalk(root: HTMLElement): void {
       case 'next': go(index + 1); break;
       case 'full': void fullscreen(); break;
       case 'print': window.print(); break;
+      case 'more': button.setAttribute('aria-expanded', String(tools.toggleAttribute('data-more'))); break;
     }
   });
 
@@ -154,7 +194,6 @@ function startTalk(root: HTMLElement): void {
   window.addEventListener('hashchange', sync);
   root.classList.add('talk-ready');
   tools.hidden = false;
-  rail.hidden = false;
   display(hashIndex(), /^#\d+$/.test(location.hash));
 }
 

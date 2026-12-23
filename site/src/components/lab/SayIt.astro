@@ -1,47 +1,45 @@
 ---
 import LabFrame from './LabFrame.astro';
 import translator from '../../data/translator.json';
+import text from '../../data/talk-lab-text.json';
 import words from '../../data/lab/words.json';
+import { links } from '../../data/links';
+import { put } from '../../data/text';
 import { buildWordIndex, matchWords } from '../../scripts/lab/word-match';
 import '../../styles/lab-b.css';
 
-const example = translator.examples[0]!;
+const index = buildWordIndex(words);
+// The request with the most known words opens the piece.
+const example = [...translator.examples].sort((a, b) => matchWords(b.prompt, index).length - matchWords(a.prompt, index).length)[0]!;
 const prompt = example.prompt;
-const matches = matchWords(prompt, buildWordIndex(words));
 const pieces: { text: string; meaning?: string }[] = [];
 let end = 0;
-for (const match of matches) {
+for (const match of matchWords(prompt, index)) {
   pieces.push({ text: prompt.slice(end, match.start) });
   pieces.push({ text: prompt.slice(match.start, match.end), meaning: match.english.join(', ') });
   end = match.end;
 }
 pieces.push({ text: prompt.slice(end) });
+const count = (Math.floor(words.length / 10) * 10).toLocaleString('en');
 ---
-<LabFrame n={6} slug="say-it-in-nepali" title="Say it in Nepali"
-  lead="Look up the words in a request. Write in Devanagari, use Latin letters or mix the two."
-  tryThis="Choose a request. Change one word and see which parts still have an English match.">
-  <div class="lb-stack">
-    <p>This is only the translator’s word list. Each highlight shows a known spelling.
-      Translating a whole request takes more than looking up its words.
-      <a class="lb-model" href="https://huggingface.co/HFprasha/nepali-prompt-translator">Visit the Nepali Prompt Translator model page</a>.</p>
-    <div class="lb-stack js-only" data-word-controls hidden>
+<LabFrame n={6} slug="say-it-in-nepali" title="Say it in Nepali" band="haku"
+  lead={text.lab.say_lead} tryThis="Choose a request. Change one word and see which parts still have an English match.">
+  <div class="speaker">
+    <div class="speaker-ask js-only" data-word-controls hidden>
       <label class="lb-field" for="nepali-request">Your request</label>
-      <textarea id="nepali-request" data-request rows="3" spellcheck="false" dir="auto">{prompt}</textarea>
+      <textarea id="nepali-request" data-request rows="2" spellcheck="false" dir="auto">{prompt}</textarea>
       <fieldset class="lb-examples">
         <legend>Try a request</legend>
         {translator.examples.map(item => (
-          <button class="btn quiet" type="button" data-example={item.prompt} lang={item.lang}>{item.prompt}</button>
+          <button type="button" data-example={item.prompt} lang={item.lang}>{item.prompt}</button>
         ))}
       </fieldset>
     </div>
-    <div class="lb-plate lb-reading">
-      <h3>Words in the request</h3>
-      <p data-marked dir="auto" lang={example.lang}>{pieces.map(piece => piece.meaning ? <mark title={piece.meaning}>{piece.text}</mark> : piece.text)}</p>
-      <h3>English meanings</h3>
-      <ul data-meanings>
-        {matches.map(match => <li><span lang={example.lang}>{prompt.slice(match.start, match.end)}</span> · {match.english.join(', ')}</li>)}
-      </ul>
-      <p data-word-status role="status">{matches.length ? '' : 'No words from this request appear in the list.'}</p>
+    <div class="speaker-read">
+      <h3 class="sr">Words in the request</h3>
+      <p class="gloss" data-marked dir="auto" lang={example.lang}>{pieces.map(piece => piece.meaning ? <span class="known"><b>{piece.text}</b><small lang="en">{piece.meaning}</small></span> : piece.text.split(/\s+/).filter(Boolean).map(word => <span class="unknown">{word}</span>))}</p>
+      <p data-word-status role="status"></p>
     </div>
+    <p class="speaker-note">{put(text.lab.say_only, { count })} <a href={links.translator}>Visit the Nepali Prompt Translator model page</a></p>
   </div>
 </LabFrame>

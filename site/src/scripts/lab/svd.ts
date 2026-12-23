@@ -1,6 +1,8 @@
 export const clothSize = 96;
 export const motifSize = 32;
 export const maxRank = motifSize;
+/** The strips that the loom of the page has room for. Each pattern is complete at this rank. */
+export const stripLimit = 16;
 export const patternNames = {
   hem: 'Haku Patasi hem',
   weave: 'Dhaka-like weave',

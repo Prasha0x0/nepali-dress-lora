@@ -180,3 +180,4 @@
 @media (max-width: 899px) { html:not(.js) .cloth-lab { padding-top: 0; } }
 @media (min-width: 58rem) { .prompt-card { margin-top: var(--s-5); } }
 .prompt-card + .plot-walk { margin-top: var(--s-4); }
+.lab-mixed { flex-basis: 100%; }

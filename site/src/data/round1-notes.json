@@ -1,9 +1,9 @@
 {
   "limits_title": "What klein still gets wrong",
   "limits": [
-    "In 13 of 24 Bakkhu pictures, klein drew a pointed Western shirt collar. Only 12 of 24 showed a separate striped apron.",
-    "The Haku Patasi looked like a wrapped sari in 11 of 24 klein pictures. In the others, it looked like a sewn skirt with a band.",
-    "The Gunyu Cholo sash wrapped around the waist in 16 of 24 klein pictures. In the others, it can hang like an apron.",
+    "One of the two AI raters saw a pointed Western shirt collar in 13 of 24 klein Bakkhu pictures and a separate striped apron in 12 of 24.",
+    "One of the two AI raters saw a wrapped sari in 11 of 24 klein pictures of Haku Patasi. In the others, it looked like a sewn skirt with a band.",
+    "One of the two AI raters saw the Gunyu Cholo sash wrapped around the waist in 16 of 24 klein pictures. In the others, it can hang like an apron.",
     "My descriptions give klein much the same outfit each time, such as a red velvet blouse and floral skirt for Gunyu Cholo. Real dress has far more variety.",
     "I used the older translator in the round 1 dress test. klein followed Nepali and mixed prompts less closely than English prompts. One prompt in Nepali written in Latin letters asked for a Sherpa grandmother in the sun. klein drew a man in a desert.",
     "One AI rater counted no clearly deformed faces with klein, 9 with Stable Diffusion 1.5 using v2 and 21 with v3. When I asked for a woman, both Stable Diffusion setups sometimes drew a fully dressed person who could look under 16, and klein never did in this test.",

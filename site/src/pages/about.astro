@@ -7,7 +7,8 @@ import hem from '../assets/studio/haku-patasi/patasi.webp';
 import drawn from '../assets/gallery/haku_en_03_klein.jpg';
 import trail from '../assets/posters/trail-wide.jpg';
 import { dresses } from '../data/dresses';
-import { links, SITE } from '../data/links';
+import { links } from '../data/links';
+import { bibtex } from '../data/cite';
 import { benchmark, paper, v2 } from '../data/results';
 import words from '../data/talk-lab-text.json';
 import rights from '../data/rights.json';
@@ -15,12 +16,6 @@ import '../styles/about.css';
 
 const hills = dresses['gunyu-cholo'];
 const repoFile = (file: string) => `${links.repo}/blob/main/${file}`;
-const citation = `@misc{tuladhar_nepali_dress,
-  author = {Tuladhar, Prashansa},
-  title = {{${paper.title}}},
-  year = {${paper.month.slice(0, 4)}},
-  url = {${new URL('/paper/', SITE).href}}
-}`;
 ---
 
 <Base
@@ -49,7 +44,7 @@ const citation = `@misc{tuladhar_nepali_dress,
       <h2>What you can see</h2>
       <div class="about-copy">
         <p>
-          On the dress path you can follow a sari edge, look under a sash and
+          On the Dresses page, you can follow a sari edge, look under a sash and
           see which layer a sleeve belongs to. I used Blender scripts to cut
           the garments on a digital figure, simulate the fall of the cloth
           and build the ornaments. The figures are 3D models.
@@ -68,7 +63,7 @@ const citation = `@misc{tuladhar_nepali_dress,
           methods, results and limits.
         </p>
         <nav class="about-links" aria-label="Explore the project">
-          <a href="/">Walk the dress path</a>
+          <a href="/">Explore the 3D dresses</a>
           <a href="/talk/">View the talk</a>
           <a href="/lab/">Try the cloth lab</a>
           <a href="/paper/">Read the paper</a>
@@ -99,7 +94,7 @@ const citation = `@misc{tuladhar_nepali_dress,
           <p>
             Early training crops often cut off the red hem. For v2, I grouped
             photos by shape before cropping, named the garments in the captions
-            and trained the part of the model that reads those names.
+            and trained an adapter in the part of the model that reads those names.
           </p>
         </li>
         <li>
@@ -145,12 +140,12 @@ const citation = `@misc{tuladhar_nepali_dress,
       <h2>How to cite the work</h2>
       <div class="about-copy">
         <p>Use this BibTeX entry for the paper. The repository also has a citation file for the project.</p>
-        <pre><code>{citation}</code></pre>
+        <pre><code>{bibtex}</code></pre>
         <a href={repoFile('CITATION.cff')}>Open CITATION.cff on GitHub</a>
       </div>
     </section>
 
-    <section class="about-section">
+    <section class="about-section" id="credits">
       <h2>Credits and licences</h2>
       <div class="about-copy">
         <p>

@@ -8,7 +8,7 @@ import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 import { PDFDocument } from 'pdf-lib';
 import {
-  deviceOptions, openPage, presets, routeName, routes, selected, softwareFlags,
+  deviceOptions, openPage, presets, routeName, routes, selected,
   themes, withBrowser, withPreview,
 } from './shoot.mjs';
 
@@ -464,7 +464,8 @@ async function scores(origin, route, preset) {
   for (let i = 0; i < 3; i++) {
     const chrome = await launch({
       chromePath: chromium.executablePath(), chromeFlags: ['--headless', '--disable-dev-shm-usage',
-        ...softwareFlags, ...(process.getuid?.() === 0 || process.env.CI ? ['--no-sandbox'] : [])],
+        // No flags for software graphics here: they slow down each paint, and no visitor has them.
+        ...(process.getuid?.() === 0 || process.env.CI ? ['--no-sandbox'] : [])],
     });
     try {
       const result = await lighthouse(origin + route, {

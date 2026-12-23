@@ -172,9 +172,11 @@
   .plot-walk { grid-template-columns: 1fr 1fr; }
   .plot-walk input { grid-column: 1 / -1; grid-row: 1; }
   .plot-walk .btn { padding-inline: .4rem; }
-  .prompt-card { padding: var(--s-4); margin-inline: calc(-1 * var(--s-3)); }
-  .lab-piece table { font-size: .85rem; }
+  .prompt-card { min-height: 31rem; align-content: space-between; padding: var(--s-4); margin-inline: calc(-1 * var(--s-3)); }
+  .lab-piece table { font-size: .82rem; overflow-wrap: normal; }
   .lab-piece :is(th, td) { padding-inline: .2rem; }
 }
 /* Without scripts the header of a small screen stands in the page, not over it. */
 @media (max-width: 899px) { html:not(.js) .cloth-lab { padding-top: 0; } }
+@media (min-width: 58rem) { .prompt-card { margin-top: var(--s-5); } }
+.prompt-card + .plot-walk { margin-top: var(--s-4); }

@@ -34,6 +34,9 @@
 .folio { position: absolute; z-index: 3; right: 1.6cqw; bottom: 2.7cqw; min-width: 2.2em; padding: .1em .4em; text-align: center; font: 600 1.35cqw/1.5 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--ground); }
 .slide-frame img { display: block; }
 
+/* What a picture is: small, always at the same corner of the picture. */
+.source { position: absolute; z-index: 2; top: 1.4cqw; right: 1.4cqw; padding: .25cqw .8cqw; font: 600 1.25cqw/1.5 var(--font); color: #fff6e6; background: rgb(20 14 10 / .82); }
+[data-side='left'] .place .source { right: auto; left: 1.4cqw; }
 /* 1. Three figures out of the dark. */
 [data-topic='opening'] .slide-sheet { width: 47cqw; padding-inline-end: 0; }
 [data-topic='opening'] h2 { font-size: 6.4cqw; }
@@ -131,7 +134,7 @@
 .lane-foot { grid-template-columns: repeat(9, 1fr); font-size: 1.35cqw; color: var(--muted); }
 
 /* 10. The ruler. */
-[data-topic='first-result'] .slide-sheet { gap: .4cqw; padding-block: 3.4cqw 4cqw; }
+[data-topic='first-result'] .slide-sheet { gap: .2cqw; padding-block: 2.8cqw 3.2cqw; }
 .score-ruler { margin-inline: -5cqw; }
 .score-ruler svg { width: 100%; height: auto; }
 .ruler-klein, .ruler-app { fill: none; stroke-width: 9; stroke-linecap: round; }
@@ -140,11 +143,12 @@
 .ruler-tape { fill: #edc56b; stroke: #6d4a10; stroke-width: 1.5; }
 .ruler-ticks { fill: none; stroke: #46300b; stroke-width: 2.5; }
 .ruler-digit { font: 600 26px var(--font); fill: #33230a; }
-.ruler-mark-klein, .ruler-mark-app { fill: none; stroke: var(--ink); stroke-width: 4; }
-.ruler-number { font: 440 118px/1 var(--display); letter-spacing: -.03em; }
+.ruler-mark-klein, .ruler-mark-app, .ruler-mark-middle { fill: none; stroke: var(--ink); stroke-width: 4; }
+.ruler-number { font: 440 104px/1 var(--display); letter-spacing: -.03em; }
 .ruler-number-klein { fill: light-dark(#2c5148, #9ccbb9); }
 .ruler-number-app { fill: var(--brick); }
 .ruler-name { font: 560 27px var(--font); fill: var(--ink); }
+.ruler-small { font: 460 44px var(--display); }
 
 /* 11. A gain that lies across zero. */
 .gain-thread { width: calc(100% + 10cqw); max-width: none; margin-inline: -5cqw; height: auto; }
@@ -179,8 +183,12 @@
 [data-topic='limits'] .slide-sheet { width: 34cqw; padding-inline: 4cqw 0; }
 [data-topic='limits'] h2 { font-size: 4.9cqw; }
 [data-topic='limits'] .say { font-size: 2.3cqw; line-height: 1.32; }
-.pair { position: absolute; inset: 0 0 1.9cqw auto; width: 62.5cqw; display: grid; grid-template-columns: 1fr 1fr; gap: .5cqw; }
-.pair figure { position: relative; min-height: 0; }
+.pair { position: absolute; inset: 0 0 1.9cqw auto; width: 62.5cqw; display: grid; grid-template-columns: 1fr 40cqw; gap: .5cqw; }
+.pair figure { position: relative; min-height: 0; overflow: hidden; }
+.zoom > div { position: absolute; inset: 0 auto auto 0; width: 40cqw; aspect-ratio: 360 / 489; overflow: hidden; }
+.pair .zoom img { position: absolute; width: 177.78%; max-width: none; height: auto; left: -40.28%; top: -87.93%; }
+.zoom svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zoom path { fill: none; stroke: #ffe08a; stroke-width: 3.2; stroke-dasharray: 9 6; stroke-linecap: round; }
 .pair img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 80%; }
 .pair figcaption { position: absolute; left: 1.4cqw; bottom: 1.6cqw; }
 .slide-frame .plate-label { padding: .6cqw 1.8cqw; gap: .1cqw 1cqw; }
@@ -195,8 +203,8 @@
 [data-topic='next'] .say { grid-area: say; }
 [data-topic='next'] .aside { grid-area: aside; }
 .unnamed { grid-area: row; display: grid; grid-template-columns: repeat(6, 1fr); gap: .35cqw; margin-inline: -5cqw; }
-.unnamed img { width: 100%; height: 28.5cqw; object-fit: cover; }
-.unnamed span { display: block; width: 62%; height: 2.7cqw; margin: -1.35cqw auto 0; position: relative; border: 3px double #928267; background: #eee6d6; }
+.unnamed img { width: 100%; height: 26.5cqw; object-fit: cover; }
+.unnamed span { text-align: center; font: 500 1.7cqw/2.2cqw var(--display); color: #383629; display: block; width: 62%; height: 2.7cqw; margin: -1.35cqw auto 0; position: relative; border: 3px double #928267; background: #eee6d6; }
 
 /* 16. Back on the path. */
 .walk { position: absolute; z-index: -1; inset: 0; }
@@ -237,6 +245,7 @@
 .overview-list [aria-current] .thumb { outline: 3px solid var(--brick); }
 .key-list dt { margin-top: .75rem; font-weight: 700; }
 
+.talk .talk-bar .talk-more-btn { display: none; }
 @media screen {
   .talk-ready { position: fixed; inset: calc(var(--header) + 4px) 0 0; margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
   .talk-ready:fullscreen { inset: 0; width: 100%; height: 100%; background: #0c1118; }
@@ -261,9 +270,6 @@
   .talk-ready .talk-stage { display: block; overflow: auto; container-type: normal; }
   .talk-ready .talk-slide { width: 100%; }
   .talk-ready .talk-slide { min-height: 100%; display: grid; }
-  .talk-slide .ruler-name { font-size: 48px; }
-  .talk-slide .ruler-digit { font-size: 36px; }
-  .talk-slide .gain-thread text:not(.gain-big) { font-size: 52px; }
   .talk-slide .slide-frame { aspect-ratio: auto; }
   .talk-slide .slide-sheet.slide-sheet { margin: 0; display: flex; position: static; width: auto; height: auto; min-height: 20rem; padding: 1.5rem 1.1rem 3.4rem; justify-content: start; gap: 1.1rem; font-size: 1.05rem; line-height: 1.5; }
   .talk-slide .slide-title h2 { font-size: clamp(2.1rem, 9cqw, 3.2rem); line-height: 1.04; }
@@ -325,19 +331,25 @@
   .talk-slide .strip li:nth-child(n + 4) { grid-column: span 3; }
   .talk-slide .strip img { height: auto; aspect-ratio: 2 / 3; }
   .talk-slide .strip span { font-size: 1rem; padding: .3rem .6rem .7rem; }
-  .talk-slide .pair img { aspect-ratio: 1 / 2; height: auto; }
+  .talk-slide .source { top: .6rem; right: .6rem; padding: .1rem .5rem; font-size: .78rem; }
+  .talk-slide [data-side='left'] .place .source { left: .6rem; right: auto; }
+  .talk-slide .pair { grid-template-columns: 1fr 1.7fr; }
+  .talk-slide .pair figure:first-child img { height: 100%; min-height: 0; }
+  .talk-slide .zoom > div { position: relative; width: 100%; }
   .talk-slide .pair figcaption { position: static; }
   .talk-slide .slide-frame .plate-label { padding: .45rem 1.1rem; gap: .1rem .5rem; width: 100%; height: 100%; }
   .talk-slide .slide-frame .plate-label__index { font-size: 1.05rem; padding-inline-end: .5rem; }
   .talk-slide .slide-frame .plate-label__place { font-size: .95rem; }
   .talk-slide .slide-frame .plate-label__time { font-size: .75rem; }
-  .talk-slide .pair figure { display: grid; grid-template-rows: auto 1fr; }
+  .talk-slide .pair figure { display: grid; grid-template-rows: 1fr auto; }
   .talk-slide .unnamed { order: -1; grid-template-columns: repeat(3, 1fr); margin: -1.5rem -1.1rem 0; row-gap: .8rem; }
   .talk-slide .unnamed img { height: auto; aspect-ratio: 3 / 4; }
-  .talk-slide .unnamed span { height: 1.7rem; margin-top: -.85rem; }
+  .talk-slide .unnamed span { font-size: 1.05rem; line-height: 1.35rem; height: 1.7rem; margin-top: -.85rem; }
   .talk-slide .slide-links { font-size: 1rem; gap: .3rem 1.2rem; }
   .talk-bar { flex-wrap: wrap; justify-content: space-between; padding: 0 .4rem; gap: 0 .4rem; font-size: .86rem; }
   .talk-more { order: 3; width: 100%; justify-content: space-between; }
+  .talk-bar:not([data-more]) .talk-more { display: none; }
+  .talk .talk-bar .talk-more-btn { display: inline-flex; }
   .talk :is(.talk-more button, .talk-more a) { padding-inline: .3rem; }
   .thumb { display: none; }
   .overview-list { gap: 0; }
@@ -346,5 +358,20 @@
 }
 @media screen and (max-height: 430px) and (min-width: 600px) {
   .talk-bar { flex-wrap: nowrap; }
-  .talk-more { order: 0; width: auto; }
+  .talk-bar:not([data-more]) .talk-more, .talk-more { display: flex; order: 0; width: auto; }
+  .talk .talk-bar .talk-more-btn { display: none; }
+}
+@media screen and (max-width: 760px) {
+  .talk-slide .ruler-name { font-size: 42px; }
+  .talk-slide .ruler-digit { font-size: 36px; }
+  .talk-slide .gain-thread text:not(.gain-big) { font-size: 52px; }
+}
+/* A phone on its side: the dress stands beside its words. */
+@media screen and (max-height: 430px) and (min-width: 600px) {
+  .talk-slide [data-side] .slide-sheet.slide-sheet { display: grid; grid-template-columns: 38cqw minmax(0, 1fr); grid-auto-rows: auto; column-gap: 1.5rem; padding: 0 1.5rem 0 0; }
+  .talk-slide [data-side] .slide-sheet > * { grid-column: 2; }
+  .talk-slide [data-side] .slide-title { padding-top: 1.2rem; }
+  .talk-slide [data-side] .look { margin-bottom: 3rem; }
+  .talk-slide [data-side] .place { grid-column: 1; grid-row: 1 / span 5; height: 100%; margin: 0; }
+  .talk-slide .trio { height: 62svh; }
 }

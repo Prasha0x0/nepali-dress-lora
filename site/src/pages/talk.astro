@@ -10,8 +10,10 @@ import GainThread from '../components/talk/GainThread.astro';
 import PlateLabel from '../components/PlateLabel.astro';
 import { slides } from '../data/slides';
 import { dresses, type DressId } from '../data/dresses';
-import { training, paper } from '../data/results';
-import { text } from '../data/final';
+import { training, trainingSet, paper } from '../data/results';
+import { final, setupIds, text, two } from '../data/final';
+import { put } from '../data/text';
+import prompts from '../data/lab/prompts.json';
 import second from '../data/round2.json';
 import gallery from '../data/gallery.json';
 import translator from '../data/translator.json';
@@ -27,7 +29,7 @@ import bakkhu from '../assets/posters/bakkhu-wide.jpg';
 import wholeHaku from '../assets/studio/haku-patasi/whole.webp';
 import wholeGunyu from '../assets/studio/gunyu-cholo/whole.webp';
 import wholeBakkhu from '../assets/studio/bakkhu/whole.webp';
-import olderHaku from '../assets/photos/cmp_v2_haku_patasi.jpg';
+import olderHaku from '../assets/photos/v2_haku_patasi_studio.jpg';
 import olderGunyu from '../assets/photos/v2_gunyu_cholo.jpg';
 import olderChaubandi from '../assets/photos/v2_chaubandi_cholo.jpg';
 import before from '../assets/gallery/bakkhu_en_07_v2.jpg';
@@ -36,7 +38,21 @@ import trail from '../assets/art/trail.webp';
 import '../styles/talk.css';
 import '../styles/talk-print.css';
 
-const said = words.talk;
+const setupCount = setupIds.length;
+const beaten = prompts.filter((p) => p.scores.klein_text.dress > p.scores.app.dress).length;
+const tied = prompts.filter((p) => p.scores.klein_text.dress === p.scores.app.dress).length;
+if (!final || tied !== 1 || beaten + tied !== final.prompts) throw new Error('The text about round 1 no longer fits the scores');
+const [gain, low, high] = second.rows[0]!.difference as [number, number, number];
+const minus = (n: number) => two(n).replace('-', '−');
+const bakkhuPair = gallery.pairs.items.find((item) => item.dress === dresses.bakkhu.en)!;
+const said = {
+  ...words.talk,
+  cloth: put(words.talk.cloth, { total: trainingSet.total }),
+  grid: put(words.talk.grid, { prompts: final.prompts, setups: setupCount, pictures: final.prompts * setupCount }),
+  scale: put(words.talk.scale, { klein: two(final.scores.klein_text.all), app: two(final.scores.app.all), sd15: two(final.scores.sd15.all), wins: beaten }),
+  interval: put(words.talk.interval, { gain: two(gain), low: minus(low), high: two(high) }),
+  apron: put(words.talk.apron, { klein: bakkhuPair.klein.score.toFixed(1), v2: bakkhuPair.v2.score.toFixed(1) }),
+};
 const places = { 'haku-patasi': haku, 'gunyu-cholo': gunyu, bakkhu };
 const alts = { 'haku-patasi': plate.alt_haku, 'gunyu-cholo': plate.alt_gunyu, bakkhu: plate.alt_bakkhu };
 const short = { 'haku-patasi': lines.haku.line, 'gunyu-cholo': lines.gunyu.line, bakkhu: lines.bakkhu.line };
@@ -46,7 +62,7 @@ const details = {
   bakkhu: 'Look for the edge of the striped apron where it lies over the robe.',
 };
 const near: Record<DressId, readonly string[]> = {
-  'haku-patasi': ['patasi', 'jani', 'tayo'], 'gunyu-cholo': ['cholo', 'patuka', 'tilhari'], bakkhu: ['collar', 'kyetig', 'ghau'],
+  'haku-patasi': ['patasi', 'jani', 'tayo'], 'gunyu-cholo': ['cholo', 'patuka', 'tilhari'], bakkhu: ['pangden_corners', 'robe', 'ghau'],
 };
 const studio = import.meta.glob<ImageMetadata>('../assets/studio/*/*.webp', { eager: true, import: 'default' });
 const closeUps = (id: DressId) => near[id].map((part) => ({
@@ -65,11 +81,7 @@ const phrases = [
 ];
 const example = translator.examples[0]!;
 const [requestStart, requestVerb] = [example.prompt.slice(0, example.prompt.lastIndexOf(' ')), example.prompt.slice(example.prompt.lastIndexOf(' ') + 1)];
-const pair = gallery.pairs.items.find((item) => item.dress === dresses.bakkhu.en)!;
-const comparison = [
-  { image: before, label: text.setups.app.name, entry: pair.v2 },
-  { image: after, label: text.setups.klein_text.name, entry: pair.klein },
-];
+const pair = bakkhuPair;
 const run = sequences.find((s) => s.id === 's_haku_02_28')!;
 const frames = [0, 14, 18, 22, 28].map((step) => run.frames.find((f) => f.step === step)!);
 const galleryFiles = import.meta.glob<ImageMetadata>('../assets/gallery/*_klein.jpg', { eager: true, import: 'default' });
@@ -87,13 +99,14 @@ const half = '(max-width: 760px) 100vw, 60vw';
         {slide.topic === 'opening' && <>
           <div class="trio" role="img" aria-label={said.alt_cover}>
             {trio.map((image) => <Image src={image} alt="" widths={[360, 600, 900]} sizes="(max-width: 760px) 40vw, 32vw" loading="eager" fetchpriority="high" />)}
+            <p class="source">3D models</p>
           </div>
           <p class="say">I asked for a portrait. To judge it, I had to learn where the cloth folds, crosses and ties.</p>
           <p class="by">{paper.author}</p>
         </>}
 
         {slide.dress && <>
-          <div class="place"><Image src={places[slide.dress]} alt={alts[slide.dress]} widths={[640, 1100, 1600, 1930]} sizes={half} loading="lazy" /></div>
+          <div class="place"><Image src={places[slide.dress]} alt={alts[slide.dress]} widths={[640, 1100, 1600, 1930]} sizes={half} loading="lazy" /><p class="source">3D model in a painted place</p></div>
           <p class="say">{short[slide.dress]}</p>
           <ul class="near">{closeUps(slide.dress).map(({ image, name }) => <li><Image src={image} alt="" widths={[240, 480]} sizes="(max-width: 760px) 30vw, 14vw" loading="lazy" /><span>{name}</span></li>)}</ul>
           <p class="look">{details[slide.dress]}</p>
@@ -102,7 +115,7 @@ const half = '(max-width: 760px) 100vw, 60vw';
         {slide.topic === 'data' && <>
           <PhotoCloth />
           <p class="say">{said.cloth}</p>
-          <p class="aside">{said.cloth_note}</p>
+          <p class="aside">{said.cloth_labels}</p>
         </>}
 
         {slide.topic === 'training' && <>
@@ -118,7 +131,7 @@ const half = '(max-width: 760px) 100vw, 60vw';
         </>}
 
         {slide.topic === 'reader' && <>
-          <div class="hanging">{older.map(({ image, name, right, alt }) => <figure data-right={right ? '' : undefined}>
+          <div class="hanging"><p class="source">Pictures by Stable Diffusion 1.5</p>{older.map(({ image, name, right, alt }) => <figure data-right={right ? '' : undefined}>
             <Image src={image} alt={alt} widths={[400]} sizes="30vw" loading="lazy" />
             <figcaption><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d={right ? 'M7 21l9 9L33 10' : 'M9 9l22 22M31 9L9 31'} /></svg><span>{name}<b>{right ? 'Recognised' : 'Wrong clothes'}</b></span></figcaption>
           </figure>)}</div>
@@ -126,7 +139,7 @@ const half = '(max-width: 760px) 100vw, 60vw';
         </>}
 
         {slide.topic === 'description' && <>
-          <div class="model"><Image src={wholeBakkhu} alt={plate.alt_bakkhu} widths={[600, 1100]} sizes="(max-width: 760px) 90vw, 48vw" loading="lazy" /></div>
+          <div class="model"><Image src={wholeBakkhu} alt={plate.alt_bakkhu} widths={[600, 1100]} sizes="(max-width: 760px) 90vw, 48vw" loading="lazy" /><p class="source">3D model</p></div>
           <blockquote class="phrases">{phrases.map((phrase) => <p>{phrase}</p>)}</blockquote>
           <svg class="leads" viewBox="0 0 1280 720" aria-hidden="true" focusable="false">
             <path d="M596 262C690 262 790 290 872 332" /><path d="M596 354C680 354 740 376 812 396" />
@@ -171,17 +184,20 @@ const half = '(max-width: 760px) 100vw, 60vw';
         </>}
 
         {slide.topic === 'limits' && <>
-          <div class="pair">{comparison.map((item) => <figure>
-            <Image src={item.image} alt={item.entry.alt} widths={[512, 640]} sizes="(max-width: 760px) 50vw, 38vw" loading="lazy" />
-            <figcaption><PlateLabel index={item.entry.score.toFixed(1)} place={item.label} time="AI dress score" /></figcaption>
-          </figure>)}</div>
+          <div class="pair">
+            <figure><Image src={before} alt={pair.v2.alt} widths={[512]} sizes="(max-width: 760px) 40vw, 24vw" loading="lazy" />
+              <figcaption><PlateLabel index={pair.v2.score.toFixed(1)} place={text.setups.app.name} time="AI dress score" /></figcaption></figure>
+            <figure class="zoom"><div><Image src={after} alt={pair.klein.alt} widths={[640]} sizes="640px" loading="lazy" />
+              <svg viewBox="145 430 360 489" aria-hidden="true" focusable="false"><path d="M356 530C357 600 354 700 350 842" /></svg></div>
+              <figcaption><PlateLabel index={pair.klein.score.toFixed(1)} place={text.setups.klein_text.name} time="AI dress score" /></figcaption></figure>
+            <p class="source">Pictures by image models</p></div>
           <p class="say">{said.apron}</p>
         </>}
 
         {slide.topic === 'next' && <>
-          <ul class="unnamed">{row.map(({ image, alt }) => <li><Image src={image} alt={alt} widths={[320, 640]} sizes="(max-width: 760px) 34vw, 18vw" loading="lazy" /><span aria-hidden="true"></span></li>)}</ul>
+          <ul class="unnamed">{row.map(({ image, alt }, i) => <li><Image src={image} alt={alt} widths={[320, 640]} sizes="(max-width: 760px) 34vw, 18vw" loading="lazy" /><span>{i + 1}</span></li>)}</ul>
           <p class="say">Where would you tie this sash? Which versions have you worn or seen?</p>
-          <p class="aside">{said.blank}</p>
+          <p class="aside">{said.blank} <a href={links.issues}>{said.blank_link}</a></p>
         </>}
 
         {slide.topic === 'try' && <>

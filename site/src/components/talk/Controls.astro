@@ -9,7 +9,8 @@ import { slides } from '../../data/slides';
   </div>
   <label class="sr" for="talk-progress">Slide</label>
   <input id="talk-progress" type="range" min="1" max={slides.length} value="1" step="1" />
-  <div class="talk-more">
+  <button type="button" class="talk-more-btn" data-action="more" aria-expanded="false" aria-controls="talk-more">More</button>
+  <div class="talk-more" id="talk-more">
     <button type="button" data-open="overview" aria-haspopup="dialog">Overview</button>
     <button type="button" data-open="notes" aria-haspopup="dialog">Notes</button>
     <button type="button" data-action="full" aria-pressed="false">Full screen</button>

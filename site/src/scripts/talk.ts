@@ -141,6 +141,7 @@ function startTalk(root: HTMLElement): void {
       case 'next': go(index + 1); break;
       case 'full': void fullscreen(); break;
       case 'print': window.print(); break;
+      case 'more': button.setAttribute('aria-expanded', String(tools.toggleAttribute('data-more'))); break;
     }
   });
 

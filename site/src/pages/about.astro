@@ -1,8 +1,10 @@
 ---
-import { Picture } from 'astro:assets';
+import { Image, Picture } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Border from '../components/Border.astro';
 import PlateLabel from '../components/PlateLabel.astro';
+import hem from '../assets/studio/haku-patasi/patasi.webp';
+import drawn from '../assets/gallery/haku_en_03_klein.jpg';
 import trail from '../assets/posters/trail-wide.jpg';
 import { dresses } from '../data/dresses';
 import { links, SITE } from '../data/links';
@@ -27,6 +29,7 @@ const citation = `@misc{tuladhar_nepali_dress,
   route="/about/"
 >
   <article class="about wrap" aria-labelledby="about-title">
+    <div class="about-start">
     <header class="about-intro">
       <h1 id="about-title">About the project</h1>
       <p class="lead">
@@ -35,6 +38,11 @@ const citation = `@misc{tuladhar_nepali_dress,
         look to see whether the cloth above it wraps like a sari.
       </p>
     </header>
+    <div class="about-pair">
+      <figure><div><Image src={hem} alt="" widths={[480]} sizes="(min-width: 900px) 280px, 45vw" loading="eager" /></div><figcaption>{words.lab.about_real}</figcaption></figure>
+      <figure><div><Image src={drawn} alt={words.lab.about_drawn_alt} widths={[640]} sizes="(min-width: 900px) 420px, 70vw" loading="eager" /></div><figcaption>{words.lab.about_drawn}</figcaption></figure>
+    </div>
+    </div>
 
     <figure class="about-landscape">
       <Picture
@@ -43,8 +51,7 @@ const citation = `@misc{tuladhar_nepali_dress,
         widths={[360, 720, 1080, 1440]}
         sizes="(min-width: 1260px) 1180px, (min-width: 720px) calc(100vw - 80px), calc(100vw - 40px)"
         alt={words.lab.about_alt}
-        loading="eager"
-        fetchpriority="high"
+        loading="lazy"
       />
       <Border pattern={hills.pattern} />
       <figcaption>

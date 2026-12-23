@@ -112,6 +112,18 @@ async function talk(browser, origin) {
     assert.ok(await slide.isVisible(), 'Hidden print slide');
     assert.ok((await slide.innerText()).trim(), 'Empty print slide');
   }
+  // A PDF keeps a JPEG as it is, but it stores WebP pixels without compression loss: 17 MB instead of 3.
+  await page.evaluate(async () => {
+    for (const img of document.querySelectorAll('.talk img:not([src^="/cloth/"])')) {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      img.removeAttribute('srcset');
+      img.src = canvas.toDataURL('image/jpeg', .86);
+      await img.decode();
+    }
+  });
   await page.evaluate(canonical => {
     for (const link of document.querySelectorAll('a[href]')) {
       const url = new URL(link.href);

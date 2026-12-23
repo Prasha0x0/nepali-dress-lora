@@ -393,3 +393,12 @@
   html.js .talk:not(.talk-ready) .talk-slide + .talk-slide { max-height: 0; overflow: hidden; content-visibility: hidden; animation: talk-late 1ms 5s forwards; }
 }
 @keyframes talk-late { to { max-height: none; overflow: visible; content-visibility: visible; } }
+.near small { display: block; margin-top: .2cqw; font-size: 1.35cqw; line-height: 1.25; }
+[data-topic='design'] h2 { font-size: 3.7cqw; line-height: 1.06; }
+@media screen and (max-width: 760px), screen and (max-height: 430px) { .talk-slide .near small { font-size: .8rem; margin-top: .15rem; } }
+@media print, screen and (min-width: 761px) and (min-height: 431px) {
+  [data-topic='reader'] h2 { font-size: 4.6cqw; }
+  [data-topic='reader'] .say { font-size: 2.15cqw; line-height: 1.32; }
+  [data-topic='design'] .say { font-size: 2.4cqw; max-width: none; }
+  [data-topic='design'] .slide-sheet { gap: 1.5cqw; padding-block: 3.4cqw 4.6cqw; }
+}

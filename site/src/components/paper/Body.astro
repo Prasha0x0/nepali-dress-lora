@@ -7,6 +7,7 @@ import notes from "../../data/round1-notes.json";
 import FinalSection from "./FinalSection.astro";
 import rights from "../../data/rights.json";
 import { links } from "../../data/links";
+import { bibtex } from "../../data/cite";
 import Plate from "./Plate.astro";
 import FigData from "./FigData.astro";
 import FigMethod from "./FigMethod.astro";
@@ -64,13 +65,6 @@ const refs = [
   ["Google. Gemma 4 E4B instruction-tuned model card.", "https://huggingface.co/google/gemma-4-E4B-it"],
 ] as const;
 const ethics = rights.paper_ethics.replace("ISSUES", links.issues).replace("DATASET", `${links.dataset}/discussions`);
-const bibtex = `@misc{tuladhar${paper.month.slice(0, 4)}dress,
-  author = {Tuladhar, Prashansa},
-  title = {${paper.title}},
-  year = {${paper.month.slice(0, 4)}},
-  month = dec,
-  url = {${paper.repo}}
-}`;
 ---
 <div class="paper-layout">
   <nav class="paper-toc" aria-label="Article contents">

@@ -56,6 +56,7 @@ const plot = threadPlot(rows.map(row => ({
       </select>
     </label>
     <p class="lab-counter" role="status" data-total></p>
+    <p class="small lab-mixed">{words.lab.prompts_mixed}</p>
   </div>
   <ul class="plot-key">
     {setups.map(key => <li><b aria-hidden="true">{symbols[key]}</b> {finalText.setups[key].name}</li>)}

@@ -124,6 +124,7 @@ export class Backdrop {
    *  The paper grain comes in full size after it, so the picture does not look soft. */
   private readonly small = new WebGLRenderTarget(2, 2, { generateMipmaps: false });
   private readonly flat = new Scene();
+  private readonly sheet = new BufferGeometry();
   private readonly size = new Vector2();
   private readonly copy = new ShaderMaterial({
     depthTest: false, depthWrite: false, toneMapped: false,
@@ -139,9 +140,8 @@ export class Backdrop {
     this.geometry = grid(n, Math.round((n * 9) / 16));
     this.a = new Layer(this.geometry, this.blank, false);
     this.b = new Layer(this.geometry, this.blank, true);
-    const sheet = new BufferGeometry();
-    sheet.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
-    const mesh = new Mesh(sheet, this.copy);
+    this.sheet.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
+    const mesh = new Mesh(this.sheet, this.copy);
     mesh.frustumCulled = false;
     this.flat.add(mesh);
   }
@@ -172,6 +172,18 @@ export class Backdrop {
     (u.uVeilColor!.value as Color).copy(veilColor).convertLinearToSRGB();
     u.uDim!.value = dim;
     u.uBlur!.value = blur;
+  }
+
+  /** Prepares the shaders. The canvas and the smaller picture need their own ones. */
+  prepare(r: WebGLRenderer): Promise<unknown>[] {
+    const jobs: Promise<unknown>[] = [];
+    for (const target of [null, this.small]) {
+      r.setRenderTarget(target);
+      jobs.push(r.compileAsync(this.a.scene, this.camera), r.compileAsync(this.b.scene, this.camera));
+    }
+    r.setRenderTarget(null);
+    jobs.push(r.compileAsync(this.flat, this.camera));
+    return jobs;
   }
 
   /** Like render, with fewer pixels: scale is the part of the full width. */
@@ -208,7 +220,27 @@ export class Backdrop {
     this.b.material.dispose();
     this.blank.dispose();
     this.small.dispose();
+    this.sheet.dispose();
     this.copy.dispose();
+  }
+}
+
+/** Gives a picture back: from the graphics card, and its decoded copy. */
+export function release(t: Texture): void {
+  t.dispose();
+  (t.image as Partial<ImageBitmap> | null)?.close?.();
+}
+
+/** Loads a group of pictures. If one of them fails, or if the use of them fails, all of them are given back. */
+export async function acquire<T>(urls: readonly string[], get: (url: string) => Promise<Texture>, use: (all: Texture[]) => Promise<T>): Promise<T> {
+  const got = await Promise.allSettled(urls.map(get)), all = got.flatMap((g) => (g.status === 'fulfilled' ? [g.value] : []));
+  try {
+    const lost = got.find((g) => g.status === 'rejected');
+    if (lost) throw lost.reason;
+    return await use(all);
+  } catch (e) {
+    all.forEach(release);
+    throw e;
   }
 }
 

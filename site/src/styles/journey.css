@@ -48,11 +48,11 @@ html[data-still] .act-stage, html[data-still] .act-stage.act-form { height: 170s
 /* The header is dark glass while the journey is behind it. */
 html:not([data-past]) .site-head[data-glass] { background: rgb(20 15 26 / .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom-color: rgb(240 220 180 / .34); box-shadow: none; }
 html:not([data-past]) .site-head[data-glass] :is(.brand, .icon-btn), html:not([data-past]) .site-head[data-glass] .brand [lang='ne'] { color: #fbf4e6; }
-@media (min-width: 800px) {
+@media (min-width: 900px) {
   html:not([data-past]) .site-head[data-glass] nav a { color: #fbf4e6; }
   html:not([data-past]) .site-head[data-glass] nav a:hover { box-shadow: inset 0 -2px 0 #f0dcb4; }
 }
-@media (max-width: 799px) { html:not([data-past]) .site-head[data-glass]:has(nav[data-open]) { background: rgb(20 15 26); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (max-width: 899px) { html:not([data-past]) .site-head[data-glass]:has(nav[data-open]) { background: rgb(20 15 26); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 .sheet { position: relative; z-index: 2; background: var(--paper); }
 

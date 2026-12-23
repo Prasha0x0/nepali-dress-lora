@@ -48,10 +48,18 @@ export const cues = [
   { id: 'bakkhu_part', from: 35.2, to: 37.7 },
   { id: 'question', from: 39, to: 41.4 },
   { id: 'steps', from: 41.8, to: 44.9 },
-  { id: 'score', from: 45.3, to: 49.2 },
-  { id: 'finale', from: 49.9, to: 53 },
+  { id: 'score', from: 45.3, to: 49.1 },
+  { id: 'finale', from: 49.8, to: 53.1 },
 ] as const;
 const FADE = 0.4;
+
+/** A point on the dress that belongs to a line of words: from this moment, in metres. Between two moments it glides. */
+const MARKS: Partial<Record<(typeof cues)[number]['id'], { dress: number; points: readonly (readonly [number, number, number, number])[] }>> = {
+  haku_edge: { dress: 0, points: [[0, 0.02, 0.3, 0.17]] },
+  haku_sash: { dress: 0, points: [[0, 0.055, 0.99, 0.15]] },
+  gunyu_part: { dress: 1, points: [[0, 0, 1, 0.157], [24.5, 0, 1, 0.157], [25.1, 0.006, 1.19, 0.18]] },
+  bakkhu_part: { dress: 2, points: [[0, -0.035, 1.243, 0.135], [36.3, -0.035, 1.243, 0.135], [36.9, 0, 1.199, 0.168]] },
+};
 
 /** Wipes of the woven band: from the old scene (above) to the next scene (below). */
 export const WIPES = [[14.3, 15.9], [26.2, 27.8], [38, 39.4]] as const;
@@ -104,13 +112,15 @@ export interface FilmShot {
   steps: [number, number, number];
   fray: number;
   gap: number;
+  /** Moves the painting on the screen, as a part of its height, so that the dresses stand on its ground. */
+  lift: number;
   figures: [FilmFigure, FilmFigure, FilmFigure];
 }
 const figure = (): FilmFigure => ({ form: 0, show: 0, solid: false, x: 0, yaw: 0 });
 export const newFilmShot = (): FilmShot => ({
   scene: 0, dress: 'haku-patasi', from: 'courtyard', to: null, mix: 0, dim: 1, light: 1, blur: 0, size: 0.7, span: 0, room: 1,
   fx: 0, fy: 0.9, ax: 0, ay: 0, pitch: 0, bx: 0, bz: 0, props: 1, air: 1, spread: 1.1, strands: 0, gather: 0, gatherX: 0,
-  cloth: 0, steps: [0, 0, 0], fray: 0, gap: 1.12, figures: [figure(), figure(), figure()],
+  cloth: 0, steps: [0, 0, 0], fray: 0, gap: 1.12, lift: 0, figures: [figure(), figure(), figure()],
 });
 
 export interface FilmFrame {
@@ -119,14 +129,18 @@ export interface FilmFrame {
   /** The words that show now, or -1. */
   cue: number;
   opacity: number;
-  /** How far the score has counted, 0 to 1. */
+  /** 0 shows the score of the first setup, 1 the score of the last one. Between them only the marker moves. */
   count: number;
+  /** The part of the dress that the words name. dress is -1 when there is none. */
+  mark: { dress: number; x: number; y: number; z: number };
+  /** How much of the names under the cloths shows. */
+  tags: number;
   a: FilmShot;
   /** The next scene comes from below while the band goes up. 0 is no band. */
   b: FilmShot;
   weave: number;
 }
-export const newFilmFrame = (): FilmFrame => ({ time: 0, chapter: 0, cue: 0, opacity: 1, count: 0, a: newFilmShot(), b: newFilmShot(), weave: 0 });
+export const newFilmFrame = (): FilmFrame => ({ time: 0, chapter: 0, cue: 0, opacity: 1, count: 0, mark: { dress: -1, x: 0, y: 0, z: 0 }, tags: 0, a: newFilmShot(), b: newFilmShot(), weave: 0 });
 
 // ---------- the scenes. [wide, tall]
 type Pair = [Track, Track];
@@ -176,8 +190,9 @@ const bakkhu = {
 // The cloths hang where the three dresses will stand. At the end, all goes back to the first picture.
 const court = {
   size: [track([38, 0.8], [51.6, 0.84], [54, OPEN_SIZE]), track([38, 0.66], [44.2, 0.67], [46, 0.72], [51.6, 0.76], [54, OPEN_SIZE])] as Pair,
-  /** The width that must fit goes away with the three dresses. */
-  span: [track([38, 3.5], [45, 3.4], [51.4, 3.3], [54, 0.001]), track([44, 0.001], [46, 3.3], [48.8, 3.3], [50.8, 1.86], [51.8, 1.86], [54, 0.001])] as Pair,
+  /** The width that must fit gets smaller when the three dresses are loose. */
+  span: [track([38, 3.5], [45, 3.4], [52, 3.3], [54, 1.2]), track([44, 0.001], [46, 3.3], [48.8, 3.3], [50.8, 1.86], [52.4, 1.86], [54, 1])] as Pair,
+  lift: [track([48.8, 0], [50.8, -0.035], [52, -0.035], [54, 0]), track([48.8, 0], [50.8, -0.15], [52, -0.15], [54, 0])] as Pair,
   fx: [track([38, 0], [54, 0]), track([38, -1.12], [40.3, -1.12], [41.6, 0], [42.3, 0], [43.5, 1.12], [44.4, 1.12], [45.9, 0], [54, 0])] as Pair,
   fy: [track([38, 0.93], [48.8, 0.93], [50.6, 0.86], [51.6, 0.86], [54, 1]), track([38, 0.9], [48.8, 0.9], [50.6, 0.86], [51.6, 0.86], [54, 1])] as Pair,
   ax: [track([38, 0.17], [51.8, 0.17], [54, 0.1]), track([38, 0], [54, 0])] as Pair,
@@ -202,7 +217,7 @@ function solo(s: FilmShot, i: number, form: number, yaw: number): void {
     const f = s.figures[k]!;
     f.form = k === i ? form : 0; f.show = k === i ? 1 : 0; f.solid = k === i; f.x = 0; f.yaw = k === i ? yaw : 0;
   }
-  s.cloth = 0; s.fray = 0; s.gap = 1.12; s.span = 0; s.room = 1; s.fx = 0; s.gatherX = 0;
+  s.cloth = 0; s.fray = 0; s.gap = 1.12; s.span = 0; s.room = 1; s.lift = 0; s.fx = 0; s.gatherX = 0;
   s.steps[0] = s.steps[1] = s.steps[2] = 0;
 }
 
@@ -227,7 +242,7 @@ function sceneAt(s: FilmShot, scene: number, t: number, tall: boolean): void {
     s.size = c.size[k]!(t); s.span = c.span[k]!(t); s.room = tall ? 0.94 : 0.635;
     s.fx = c.fx[k]!(t); s.fy = c.fy[k]!(t); s.ax = c.ax[k]!(t); s.ay = c.ay[k]!(t);
     s.pitch = c.pitch(t); s.bx = c.bx(t); s.bz = c.bz(t);
-    s.props = 0; s.air = 1; s.spread = 1.5;
+    s.props = 0; s.air = 1; s.spread = 1.5; s.lift = c.lift[k]!(t);
     s.cloth = t < 51.4 ? 1 : 0; s.fray = c.fray(t); s.gap = c.gap[k]!(t);
     if (tall) {
       // The camera walks along the line. Each cloth finishes while it is in the middle.
@@ -291,6 +306,20 @@ export function filmAt(seconds: number, tall: boolean, out: FilmFrame = shared):
     out.cue = i;
     out.opacity = Math.min(ease((at - c.from) / FADE), ease((c.to - at) / FADE));
   }
-  out.count = ramp(45.7, 47.9, t);
+  out.count = ramp(46.9, 47.6, t);
+  out.tags = Math.min(ramp(39.6, 40.2, t), 1 - ramp(48.6, 49, t));
+  const mark = out.cue < 0 ? undefined : MARKS[cues[out.cue]!.id];
+  out.mark.dress = mark ? mark.dress : -1;
+  if (mark) {
+    let i = 0;
+    while (i + 1 < mark.points.length && t >= mark.points[i + 1]![0]) i++;
+    const p = mark.points[i]!, q = mark.points[i + 1] ?? p, k = q === p || p[0] === 0 ? 0 : ramp(p[0], q[0], t);
+    out.mark.x = p[1] + (q[1] - p[1]) * k; out.mark.y = p[2] + (q[2] - p[2]) * k; out.mark.z = p[3] + (q[3] - p[3]) * k;
+  }
   return out;
+}
+
+/** The height at the lower edge that belongs to the player, and on a short phone also to the words. */
+export function wordRoom(width: number, height: number, top: number, bar: number): number {
+  return width < height * 0.9 ? bar + Math.max(0, 650 - (height - top - bar)) * 0.45 : bar;
 }

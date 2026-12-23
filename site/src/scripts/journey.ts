@@ -95,7 +95,7 @@ async function start(asked = false): Promise<void> {
   const canvas = document.createElement('canvas');
   const software = query.get('gl') === 'software';
   // Smooth edges must be asked for before the context exists. The low tier does without them.
-  const antialias = !(forced ? forced === 'low' : small || known() === 'low');
+  const antialias = !saving && !(forced ? forced === 'low' : small || known() === 'low');
   const gl = canvas.getContext('webgl2', { alpha: false, antialias, depth: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !software });
   const info = gl?.getExtension('WEBGL_debug_renderer_info');
   if (!gl || (!software && SOFTWARE.test(String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))))) {
@@ -119,10 +119,14 @@ async function start(asked = false): Promise<void> {
   const text = document.querySelector<HTMLElement>('[data-opening-text]');
   const replay = document.getElementById('former-replay') as HTMLButtonElement | null;
   let lastForm = -1, lastOut = -1;
+  /** The visitor holds the form of the points with the slider, until the next scroll. */
+  let manual = false;
 
   /** Back to the page without the 3D view: after a lost context, or if the start fails. */
   stop = () => {
     if (signal.aborted) return;
+    // The old world must not stay in the memory because of this function.
+    stop = () => {};
     end.abort();
     film?.detach();
     ui?.disconnect();
@@ -143,14 +147,15 @@ async function start(asked = false): Promise<void> {
       ui?.frame(dress, spots, form, live, q);
       if (dress !== 'haku-patasi') return;
       const v = Math.round(form * 100);
-      if (range && v !== lastForm && document.activeElement !== range) range.value = String(v);
-      lastForm = v;
+      if (range && v !== lastForm && !manual) { range.value = String(v); lastForm = v; }
       // The title leaves as the points gather.
       const out = Math.round(Math.max(0, Math.min(1, 1 - (opening - 0.1) / 0.16)) * 50) / 50;
       if (out !== lastOut && text) { text.style.setProperty('--text-out', String(out)); text.inert = out < 0.05; lastOut = out; }
     },
     slower,
-    drawn(act) { requestAnimationFrame(() => { if (!signal.aborted) act.toggleAttribute('data-drawn', true); }); },
+    // The canvas shows itself only with a picture on it. Until then the poster stays.
+    first() { if (!signal.aborted) root.dataset.world = 'ready'; },
+    drawn(act) { if (!signal.aborted) act.toggleAttribute('data-drawn', true); },
     ready(dress: DressId) { ui?.ready(dress); },
     points(dress: DressId) { ui?.points(dress); if (dress === 'haku-patasi' && former) former.hidden = false; },
   });
@@ -165,9 +170,9 @@ async function start(asked = false): Promise<void> {
   };
   still();
   addEventListener('dress:still', () => { still(); requestAnimationFrame(() => scene.resize()); }, { signal });
-  range?.addEventListener('input', () => scene.form('haku-patasi', Number(range.value) / 100), { signal });
-  addEventListener('scroll', () => { if (document.activeElement !== range) return; range?.blur(); scene.form('haku-patasi', null); }, { passive: true, signal });
-  replay?.addEventListener('click', () => scene.replay('haku-patasi'), { signal });
+  range?.addEventListener('input', () => { manual = true; scene.form('haku-patasi', Number(range.value) / 100); }, { signal });
+  addEventListener('scroll', () => { if (!manual) return; manual = false; lastForm = -1; scene.form('haku-patasi', null); }, { passive: true, signal });
+  replay?.addEventListener('click', () => { manual = false; scene.replay('haku-patasi'); }, { signal });
   (window as unknown as { __world?: WorldType }).__world = scene;
   if (film) {
     scene.play(film);
@@ -179,7 +184,6 @@ async function start(asked = false): Promise<void> {
     });
   }
   await scene.begin();
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (!signal.aborted) root.dataset.world = 'ready'; }));
 }
 
 // The stop on the drawn path that is on the screen now.
@@ -188,16 +192,25 @@ const seen = new Map<string, HTMLElement>();
 for (const s of stops) { const el = document.getElementById(s.dataset.pathStop ?? ''); if (el) seen.set(el.id, el); }
 let mark = '';
 const sheet = document.getElementById('sheet');
+/** Their places on the page. They change only with the layout. */
+const tops = new Map<string, number>();
+let sheetTop = Infinity;
+const place = () => {
+  for (const [id, el] of seen) tops.set(id, el.getBoundingClientRect().top + scrollY);
+  sheetTop = sheet ? sheet.getBoundingClientRect().top + scrollY : Infinity;
+  track();
+};
 const track = () => {
-  root.toggleAttribute('data-past', !!sheet && sheet.getBoundingClientRect().top < 60);
+  root.toggleAttribute('data-past', sheetTop < scrollY + 60);
   let now = '';
-  for (const [id, el] of seen) if (el.getBoundingClientRect().top <= innerHeight * 0.45) now = id;
+  for (const [id, top] of tops) if (top <= scrollY + innerHeight * 0.45) now = id;
   if (now === mark) return;
   mark = now;
   for (const s of stops) if (s.dataset.pathStop === now) s.setAttribute('aria-current', 'true'); else s.removeAttribute('aria-current');
 };
 addEventListener('scroll', track, { passive: true });
-track();
+new ResizeObserver(place).observe(document.body);
+place();
 function broken(e: unknown): void {
   if (stop) stop(); else { flat(); void liteFilm(); }
   if (import.meta.env.DEV || query.has('debug')) console.warn(e);

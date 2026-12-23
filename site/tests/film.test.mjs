@@ -8,7 +8,7 @@ const STEP = 1 / 60;
 /** The largest change that one frame may make. */
 const LIMITS = {
   dim: 0.02, light: 0.02, blur: 0.05, size: 0.06, fx: 0.05, fy: 0.03, ax: 0.01, ay: 0.01, pitch: 0.01, bx: 0.01, bz: 0.03,
-  props: 0.05, strands: 0.05, gather: 0.05, fray: 0.05, gap: 0.02, mix: 0.05,
+  props: 0.05, lift: 0.01, strands: 0.05, gather: 0.05, fray: 0.05, gap: 0.02, mix: 0.05,
 };
 const copy = (value) => structuredClone(value);
 const shows = (f) => f.show > 0.001;
@@ -77,6 +77,30 @@ test('two lines never show at the same time, and each one can be read', () => {
   });
   assert.ok(cues.at(-1).to <= DURATION + cues[0].from);
   for (const [from, to] of WIPES) for (let t = from; t < to - 0.4; t += 0.05) assert.ok(filmAt(t, false).opacity < 0.05, `words on the woven band at ${t}`);
+});
+
+test('the score has only measured values, and each one can be read', () => {
+  const score = cues.find((c) => c.id === 'score');
+  let first = 0, last = 0;
+  for (let t = score.from + 0.4; t < score.to - 0.4; t += 0.01) {
+    const { count } = filmAt(t, false);
+    if (count === 0) first += 0.01;
+    if (count === 1) last += 0.01;
+  }
+  assert.ok(first > 1 && last > 1, `${first} s and ${last} s`);
+});
+
+test('a line that names a part has a point on the dress of its scene', () => {
+  for (const c of cues.filter((c) => /_(edge|sash|part)$/.test(c.id))) {
+    let last;
+    for (let t = c.from + 0.02; t < c.to; t += STEP) {
+      const f = filmAt(t, false), m = f.mark;
+      assert.equal(m.dress, f.a.scene, c.id);
+      if (last !== undefined) assert.ok(Math.abs(m.y - last) < 0.02, `${c.id} jumps`);
+      last = m.y;
+    }
+  }
+  assert.equal(filmAt(2, false).mark.dress, -1);
 });
 
 test('every line, chapter and saved step exists', async () => {

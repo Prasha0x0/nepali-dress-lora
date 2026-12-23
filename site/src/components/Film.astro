@@ -33,7 +33,7 @@ const parts = [
   { id: 'gunyu_part', name: text.gunyu.part, side: 'right' }, { id: 'bakkhu_part', name: text.bakkhu.part, side: 'left' },
 ];
 ---
-<section class="film" id="film" tabindex="0" aria-label={player.label} data-film data-state="poster" data-failed={player.failed}>
+<section class="film" id="film" tabindex="0" aria-label={player.label} data-film data-state="poster" data-failed={player.failed} data-late={player.late}>
   <picture class="poster film-poster">
     <source media="(max-aspect-ratio: 9/10)" type="image/avif" srcset={ta} sizes="100vw" />
     <source media="(max-aspect-ratio: 9/10)" type="image/webp" srcset={tw} sizes="100vw" />
@@ -46,6 +46,7 @@ const parts = [
   <div class="film-copy">
     <div class="film-cue film-title" data-cue="title" data-side="left" data-on>
       <h1 id="site-title">{text.title}</h1>
+      <p class="film-premise">{text.premise}</p>
     </div>
     {plates.map((p) => (
       <div class="film-cue film-name" data-cue={p.id} data-side={p.side}>
@@ -60,26 +61,29 @@ const parts = [
       <div class="film-cue film-part" data-cue={p.id} data-side={p.side}><p class="film-plate">{p.name}</p></div>
     ))}
     <div class="film-cue film-say" data-cue="question" data-side="left"><p class="film-big">{text.question}</p></div>
-    <div class="film-cue film-say" data-cue="steps" data-side="left"><p class="film-big">{text.steps_note}</p></div>
+    <div class="film-cue film-say" data-cue="steps" data-side="left"><p class="film-big film-steps">{text.steps_note.replace('one run', 'one\u00a0run')}</p></div>
     <div class="film-cue film-score" data-cue="score" data-side="left">
-      <p class="film-number" aria-hidden="true"><span data-film-score data-from={from} data-to={to}>{numbers.to}</span></p>
-      <p class="film-label">{score.label}</p>
-      <svg class="film-gauge" viewBox="-4 0 208 14" aria-hidden="true">
+      <p class="film-number"><span data-film-score data-from={numbers.from} data-to={numbers.to}>{numbers.from}</span></p>
+      <p class="film-setup" data-film-setup data-from={score.from_label} data-to={score.to_label}>{score.from_label}</p>
+      <svg class="film-gauge" viewBox="-6 0 212 24" aria-hidden="true">
         <path class="film-gauge-all" d="M0 7H200" />
-        <path class="film-gauge-run" d={`M${at(from)} 7H${at(to)}`} pathLength="1" />
-        {[0, 50, 100, 150, 200].map((x) => <path class="film-gauge-tick" d={`M${x} 3v8`} />)}
-        <circle cx={at(from)} cy="7" r="3.4" /><circle class="film-gauge-end" cx={at(to)} cy="7" r="3.4" />
+        {[1, 2, 3, 4, 5].map((n) => <><path class="film-gauge-tick" d={`M${(n - 1) * 50} 3v8`} /><text x={(n - 1) * 50} y="22">{n}</text></>)}
+        <path class="film-gauge-run" d={`M${at(from)} 7H${at(from)}`} data-film-way />
+        <circle class="film-gauge-start" cx={at(from)} cy="7" r="3" />
+        <circle class="film-gauge-end" cx={at(from)} cy="7" r="4" data-film-marker data-from={at(from)} data-to={at(to)} />
       </svg>
-      <dl class="film-pair">
-        <div><dd>{numbers.from}</dd><dt>{score.from_label}</dt></div>
-        <div><dd>{numbers.to}</dd><dt>{score.to_label}</dt></div>
-      </dl>
+      <p class="film-label">{score.label}</p>
       <p class="film-small">{put(score.note, numbers)}</p>
     </div>
     <div class="film-cue film-say" data-cue="finale" data-side="left">
       <p class="film-big">{text.finale.line}</p>
       <a class="btn film-go" href="#start">{text.finale.action}</a>
     </div>
+  </div>
+
+  <svg class="film-leader" data-film-leader aria-hidden="true"><line /><circle r="5" /></svg>
+  <div class="film-tags" aria-hidden="true">
+    {plates.map((p) => <p class="film-tag" data-film-tag>{p.name}</p>)}
   </div>
 
   <div class="film-bar" data-film-bar>

@@ -7,7 +7,7 @@ export interface PaceState {
   slow: number;
   /** The last cut: the resolution before it, and the median frame that caused it. */
   cut: { dpr: number; median: number } | null;
-  /** A cut did not help on this display, so there are no more cuts. */
+  /** A smaller picture did not help on this display, so its size stays. */
   settled: boolean;
 }
 export type PaceStep = { do: 'keep' } | { do: 'tier' } | { do: 'cut'; dpr: number } | { do: 'shadows' } | { do: 'undo'; dpr: number };
@@ -29,8 +29,15 @@ export function learn(state: PaceState, gaps: readonly number[]): void {
   state.interval = next;
 }
 
+/** The time between two pictures when all is well: the first refresh of the display that is not too early for the target. */
+export function healthy(interval: number, target: number): number {
+  return Math.max(1, Math.ceil((target - 3) / interval)) * interval;
+}
+
 /** One series of frames. mid is its median in ms, target the wanted frame time in ms. */
 export function judge(state: PaceState, mid: number, target: number, now: { dpr: number; canTier: boolean; shadows: boolean }): PaceStep {
+  // Pictures cannot come faster than the display. So this is another display than before.
+  if (mid < state.interval * 0.75) learn(state, Array.from({ length: 8 }, () => mid));
   const last = state.cut;
   state.cut = null;
   // The cut before this series must pay: less than 10 percent is no gain.
@@ -39,13 +46,14 @@ export function judge(state: PaceState, mid: number, target: number, now: { dpr:
     state.slow = 0;
     return { do: 'undo', dpr: last.dpr };
   }
-  const limit = Math.max(target, state.interval);
-  if (state.settled || mid < limit + 9) { state.slow = 0; return KEEP; }
+  const good = healthy(state.interval, target);
+  // Half a refresh is noise. More than that is a picture that came too late.
+  if (mid < good + state.interval * 0.5) { state.slow = 0; return KEEP; }
   // One slow series can have another reason. Two in a row are the device.
   if (++state.slow < 2) return KEEP;
   state.slow = 0;
-  if (now.canTier && mid > Math.max(40, limit * 1.6)) return { do: 'tier' };
-  if (now.dpr > 0.75) {
+  if (now.canTier && mid > Math.max(40, good * 1.6)) return { do: 'tier' };
+  if (!state.settled && now.dpr > 0.75) {
     state.cut = { dpr: now.dpr, median: mid };
     return { do: 'cut', dpr: Math.max(LOWEST, now.dpr * 0.8) };
   }

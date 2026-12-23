@@ -4,12 +4,12 @@ import film from '../data/film-steps.json';
 import areas from '../data/film-stills.json';
 import type { Film } from '../scripts/film';
 import { artUrl, cloudUrl, stepUrls } from './assets';
-import type { FilmFrame, FilmShot } from './film-timeline';
+import { wordRoom, type FilmFrame, type FilmShot } from './film-timeline';
 import type { DressId, PlaceId } from './types';
 
 /** The finished 3D dresses as pictures, for the moments when no thread moves. */
 const files = import.meta.glob<string>('../assets/film/stills/*.webp', { query: '?url', import: 'default', eager: true });
-interface Still { img: HTMLImageElement; box: number[]; whole: boolean }
+interface Still { img: Picture; box: number[]; whole: boolean }
 
 const DRESSES: DressId[] = ['haku-patasi', 'gunyu-cholo', 'bakkhu'];
 const LEGS: PlaceId[][] = [['courtyard'], ['trail', 'terraces'], ['pass', 'highland']];
@@ -29,8 +29,8 @@ const hash = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return
 
 interface Points { n: number; raw: Uint16Array; min: Float32Array; range: Float32Array; rgb: Uint8Array }
 
-async function points(id: DressId): Promise<Points> {
-  const r = await fetch(cloudUrl(id, true));
+async function points(id: DressId, signal: AbortSignal): Promise<Points> {
+  const r = await fetch(cloudUrl(id, true), { signal });
   if (!r.ok) throw new Error(`${id}: ${r.status}`);
   const data = await r.arrayBuffer(), head = new DataView(data, 0, HEADER), n = head.getUint32(0, true);
   const raw = new Uint16Array(data, HEADER, n * STATES * 4), rgb = new Uint8Array(n * STATES * 3);
@@ -42,11 +42,19 @@ async function points(id: DressId): Promise<Points> {
   return { n, raw, min: new Float32Array([f(8), f(12), f(16)]), range: new Float32Array([f(20), f(24), f(28)]), rgb };
 }
 
-async function picture(url: string): Promise<HTMLImageElement> {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
-  return img;
+type Picture = ImageBitmap | HTMLImageElement;
+
+/** Decoded outside the main thread, so no frame waits for it. */
+async function picture(url: string, signal: AbortSignal): Promise<Picture> {
+  const r = await fetch(url, { signal });
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  const file = await r.blob();
+  try { return await createImageBitmap(file); } catch {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  }
 }
 
 export function startLite(slot: HTMLElement, player: Film): void {
@@ -54,16 +62,38 @@ export function startLite(slot: HTMLElement, player: Film): void {
   const paint = back.getContext('2d', { alpha: false }), ink = front.getContext('2d');
   if (!paint || !ink) { player.fail(); return; }
   slot.append(back, front);
+  /** Ends the listeners, the downloads and the clock of this film. */
+  const end = new AbortController(), { signal } = end;
+  const fail = () => {
+    if (signal.aborted) return;
+    end.abort();
+    cancelAnimationFrame(raf);
+    sizes.disconnect();
+    back.remove(); front.remove();
+    player.fail();
+  };
 
-  const plates = new Map<PlaceId, HTMLImageElement>(), dresses: (Points | undefined)[] = [undefined, undefined, undefined];
-  const cloths: HTMLImageElement[][] = [];
+  const plates = new Map<PlaceId, Picture>(), dresses: (Points | undefined)[] = [undefined, undefined, undefined];
+  const cloths: Picture[][] = [];
   const stills: Still[][] = [[], [], []];
   /** How far the picture of each dress has replaced its stitches. */
   const real = new Float32Array(3), came = new Float32Array(3);
   const jobs = new Map<number, Promise<void>>();
-  let w = 1, h = 1, dpr = 1, k = 1, safeTop = 0, safeBottom = 0, tall = false;
+  let w = 1, h = 1, dpr = 1, k = 1, safeTop = 0, safeBottom = 0;
+  /** The first layout decides which paintings come, as in the 3D film. */
+  const tall = innerWidth < innerHeight * 0.9;
   let pw = 1, ph = 1, image = ink.createImageData(1, 1), pixels = new Uint32Array(image.data.buffer), depth = new Float32Array(1);
-  let clock = 0, last = 0, raf = 0, dirty = 2, cost = 0, slow = 0, step = 1, pace = 1000 / 30, size = 640, ready = false, broken = false;
+  let clock = 0, last = 0, raf = 0, dirty = 2, cost = 0, slow = 0, step = 1, pace = 1000 / 30, size = 640, ready = false, resized = true;
+
+  /** The first use of a picture costs time, so it happens once when the picture comes, one picture in one frame. */
+  let queue: Promise<unknown> = Promise.resolve();
+  const get = async (url: string): Promise<Picture> => {
+    const img = await picture(url, signal);
+    const turn = queue.then(() => new Promise<void>((done) => requestAnimationFrame(() => { if (!signal.aborted) paint.drawImage(img, 0, 0, 1, 1); done(); })));
+    queue = turn;
+    if (!document.hidden) await turn;
+    return img;
+  };
 
   // ---------- loading. The parts are the bits of needsAt.
   /** The film also works without these pictures, so nothing waits for them. */
@@ -73,7 +103,7 @@ export function startLite(slot: HTMLElement, player: Film): void {
     try {
       for (const a of areas[id]) {
         const url = files[`../assets/film/stills/${id}-${a.id}.webp`];
-        if (url) all.push({ img: await picture(url), box: a.box, whole: a.id === 'whole' });
+        if (url) all.push({ img: await get(url), box: a.box, whole: a.id === 'whole' });
       }
       stills[i] = all;
       wake();
@@ -84,13 +114,13 @@ export function startLite(slot: HTMLElement, player: Film): void {
     if (!job) {
       job = (async () => {
         if (part === 8) {
-          const all = await Promise.all(stepUrls.map((run) => Promise.all(run.map(picture))));
+          const all = await Promise.all(stepUrls.map((run) => Promise.all(run.map(get))));
           cloths.splice(0, cloths.length, ...all);
         } else if (part === 16) await Promise.all([1, 2, 4].map(load));
         else {
           const i = part >> 1;
-          await Promise.all(LEGS[i]!.map(async (p) => { if (!plates.has(p)) plates.set(p, await picture(artUrl(p, true, tall))); }));
-          dresses[i] ??= await points(DRESSES[i]!);
+          await Promise.all(LEGS[i]!.map(async (p) => { if (!plates.has(p)) plates.set(p, await get(artUrl(p, true, tall))); }));
+          dresses[i] ??= await points(DRESSES[i]!, signal);
           void still(i);
         }
         wake();
@@ -103,27 +133,30 @@ export function startLite(slot: HTMLElement, player: Film): void {
   const has = (part: number): boolean => part === 8 ? cloths.length === film.runs.length
     : part === 16 ? dresses.every(Boolean) : LEGS[part >> 1]!.every((p) => plates.has(p)) && !!dresses[part >> 1];
 
+  /** Where the ground of each place gets a round stone seat, as in the 3D film: its top, its side. */
+  const SEAT: Partial<Record<PlaceId, readonly [string, string]>> = { courtyard: ['#9d9aa3', '#5d5663'], terraces: ['#d3cbb4', '#a5834f'], highland: ['#c3d2ee', '#8ea4cf'] };
+
   // ---------- one shot
   let scale = 1, cx = 0, cy = 0, dist = 5;
   function aim(s: FilmShot): void {
     const free = h - safeTop - safeBottom;
     // The points are few and the pictures are small, so the camera stays further away from the cloth than in the 3D film.
-    scale = ((s.size < 1.05 ? s.size : 1.05 + (s.size - 1.05) * 0.6) * free) / H;
+    scale = ((s.size < 1.05 ? s.size : 1.05 + (s.size - 1.05) * (w < h ? 0.9 : 0.72)) * free) / H;
     if (s.span > 0) scale = Math.min(scale, (s.room * w) / s.span);
     dist = h / (scale * 0.4987);
     cx = w * (0.5 + s.ax); cy = safeTop + free * (0.5 + s.ay);
   }
 
-  function cover(img: HTMLImageElement, s: FilmShot, dy: number): void {
+  function cover(img: Picture, s: FilmShot, dy: number): void {
     const over = 1.12 + s.bz * 0.09 + (2 * Math.abs(dy)) / h;
-    const m = Math.max(w / img.naturalWidth, h / img.naturalHeight) * over, iw = img.naturalWidth * m, ih = img.naturalHeight * m;
+    const m = Math.max(w / img.width, h / img.height) * over, iw = img.width * m, ih = img.height * m;
     const room = (iw - w) / 2, x = Math.max(-room, Math.min(room, -s.bx * w * 0.14));
     paint!.drawImage(img, (w - iw) / 2 + x, (h - ih) / 2 + Math.max(-(ih - h) / 2, Math.min((ih - h) / 2, dy)), iw, ih);
   }
 
   /** The painting, the light, the cloths and the long threads. */
   function scenery(s: FilmShot): void {
-    const c = paint!, a = plates.get(s.from), b = s.to ? plates.get(s.to) : undefined, dy = (cy - h / 2) * 0.85;
+    const c = paint!, a = plates.get(s.from), b = s.to ? plates.get(s.to) : undefined, dy = (cy - h / 2) * 0.85 + s.lift * h;
     c.fillStyle = '#17131f';
     c.fillRect(0, 0, w, h);
     if (a) cover(a, s, dy);
@@ -136,18 +169,42 @@ export function startLite(slot: HTMLElement, player: Film): void {
       c.globalAlpha = 1;
     }
     if (s.dim < 0.99) { c.globalAlpha = 1 - s.dim; c.fillStyle = '#0c0914'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
-    if (s.cloth > 0 && cloths.length) hang(s);
     for (let i = 0; i < 3; i++) {
       const f = s.figures[i]!;
       real[i] = stills[i]!.length ? came[i]! * smooth(0.9, 0.995, f.form) * f.show : 0;
     }
-    if (s.props > 0.02 && s.figures.some((f) => f.solid)) {
-      const y = cy + s.fy * scale;
-      c.fillStyle = `rgb(10 8 16 / ${0.34 * s.props})`;
-      c.beginPath();
-      c.ellipse(cx, y, 0.42 * scale, 0.075 * scale, 0, 0, Math.PI * 2);
-      c.fill();
+    const seat = SEAT[s.to && s.mix > 0.5 ? s.to : s.from], y = cy + s.fy * scale;
+    if (seat && s.props > 0.02) {
+      // The seat grows from its middle, and the dress stands on it.
+      const rx = 1.16 * scale * s.props, ry = rx * 0.155, thick = 0.1 * scale;
+      c.fillStyle = seat[1];
+      c.beginPath(); c.ellipse(cx, y + thick, rx, ry, 0, 0, Math.PI); c.lineTo(cx - rx, y); c.ellipse(cx, y, rx, ry, 0, Math.PI, 0, true); c.closePath(); c.fill();
+      c.fillStyle = seat[0];
+      c.beginPath(); c.ellipse(cx, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
+      // Two rings of joints, and stones between them.
+      c.strokeStyle = seat[1]; c.globalAlpha = 0.5; c.lineWidth = Math.max(1, 0.006 * scale);
+      c.beginPath(); c.ellipse(cx, y, rx * 0.86, ry * 0.86, 0, 0, Math.PI * 2);
+      for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2, x = Math.cos(a), z = Math.sin(a); c.moveTo(cx + rx * 0.86 * x, y + ry * 0.86 * z); c.lineTo(cx + rx * 0.99 * x, y + ry * 0.99 * z); }
+      c.stroke(); c.globalAlpha = 1;
+      if (s.dim < 0.99) { c.globalAlpha = (1 - s.dim) * 0.8; c.fillStyle = '#0c0914'; c.beginPath(); c.ellipse(cx, y, rx + 1, ry + thick, 0, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1; }
     }
+    for (let i = 0; i < 3; i++) {
+      const f = s.figures[i]!, on = f.show * smooth(0.6, 1, f.form);
+      if (on < 0.02) continue;
+      c.fillStyle = `rgb(10 8 16 / ${(0.36 * on).toFixed(3)})`;
+      c.beginPath(); c.ellipse(cx + (f.x - s.fx) * scale, y, 0.34 * scale, 0.055 * scale, 0, 0, Math.PI * 2); c.fill();
+    }
+  }
+
+  /** The named part of the dress, and the lower edge of each cloth, on the screen. */
+  function pin(f: FilmFrame): void {
+    const s = f.a, out = player.spots, m = f.mark;
+    if (m.dress >= 0) {
+      const yaw = real[m.dress]! > 0.5 ? 0 : s.figures[m.dress]!.yaw;
+      out[0] = cx + (m.x * Math.cos(yaw) + m.z * Math.sin(yaw) + s.figures[m.dress]!.x - s.fx) * scale;
+      out[1] = cy + (s.fy - m.y) * scale;
+    }
+    for (let i = 0; i < 3; i++) { out[i * 2 + 2] = cx + ((i - 1) * s.gap - s.fx) * scale; out[i * 2 + 3] = cy + (s.fy - 0.13) * scale; }
   }
 
   /** The real dresses. A detail in full size lies on the whole figure when the camera comes near. */
@@ -183,7 +240,7 @@ export function startLite(slot: HTMLElement, player: Film): void {
         for (let y = 0; y < rows; y++) {
           const own = hash(y + 91) * 0.5 + (1 - y / rows) * 0.42, go = smooth(own, own + 0.16, s.fray * 1.12);
           if (go >= 1) continue;
-          c.drawImage(two, two.naturalWidth * go, (y / rows) * two.naturalHeight, two.naturalWidth * (1 - go), two.naturalHeight / rows, x + cw * go, top + y * rh, cw * (1 - go), rh * (1 - 0.5 * go));
+          c.drawImage(two, two.width * go, (y / rows) * two.height, two.width * (1 - go), two.height / rows, x + cw * go, top + y * rh, cw * (1 - go), rh * (1 - 0.5 * go));
         }
         continue;
       }
@@ -196,7 +253,7 @@ export function startLite(slot: HTMLElement, player: Film): void {
         const go = clamp((t * 1.62 - hash(y + i * 31) * 0.62) * 1.04);
         if (go <= 0) continue;
         const left = y % 2 ? 1 - go : 0;
-        c.drawImage(two, left * two.naturalWidth, (y / rows) * two.naturalHeight, go * two.naturalWidth, two.naturalHeight / rows, ix + left * iw, iy + (y / rows) * ih, iw * go, ih / rows + 0.6);
+        c.drawImage(two, left * two.width, (y / rows) * two.height, go * two.width, two.height / rows, ix + left * iw, iy + (y / rows) * ih, iw * go, ih / rows + 0.6);
       }
     }
   }
@@ -293,13 +350,18 @@ export function startLite(slot: HTMLElement, player: Film): void {
     const c = paint!, half = 0.075, edge = f.weave > 0 ? f.weave * (1 + 2 * half) - half : 0, cut = Math.round((1 - clamp(edge)) * ph);
     pixels.fill(0); depth.fill(-9);
     aim(f.a);
-    scenery(f.a); portraits(f.a); threads(f.a);
+    scenery(f.a);
+    pin(f);
+    if (f.a.cloth > 0 && cloths.length) hang(f.a);
+    portraits(f.a); threads(f.a);
     figures(f.a, 0, cut);
     if (edge > 0) {
       c.save();
       c.beginPath(); c.rect(0, (1 - edge) * h, w, h); c.clip();
       aim(f.b);
-      scenery(f.b); portraits(f.b); threads(f.b);
+      scenery(f.b);
+      if (f.b.cloth > 0 && cloths.length) hang(f.b);
+      portraits(f.b); threads(f.b);
       c.restore();
       figures(f.b, cut, ph);
     }
@@ -315,7 +377,6 @@ export function startLite(slot: HTMLElement, player: Film): void {
   // ---------- size and time
   function resize(): void {
     w = Math.max(1, slot.clientWidth); h = Math.max(1, slot.clientHeight);
-    tall = innerWidth < innerHeight * 0.9;
     dpr = Math.min(devicePixelRatio || 1, 1.5, (step > 1 ? 900 : 1280) / Math.max(w, h));
     back.width = Math.round(w * dpr); back.height = Math.round(h * dpr);
     paint!.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -325,26 +386,35 @@ export function startLite(slot: HTMLElement, player: Film): void {
     pixels = new Uint32Array(image.data.buffer);
     depth = new Float32Array(pw * ph);
     safeTop = document.querySelector<HTMLElement>('.site-head')?.offsetHeight ?? 0;
-    safeBottom = document.querySelector<HTMLElement>('[data-film-bar]')?.offsetHeight ?? 0;
-    wake();
+    safeBottom = wordRoom(w, h, safeTop, document.querySelector<HTMLElement>('[data-film-bar]')?.offsetHeight ?? 0);
   }
+  /** The only place that asks for a frame. */
+  function schedule(): void { if (!raf && ready && !signal.aborted && !document.hidden) raf = requestAnimationFrame(tick); }
   function wake(): void {
     dirty = 2;
-    if (!raf && ready && !broken && !document.hidden) { last = 0; raf = requestAnimationFrame(tick); }
+    if (!raf) last = 0;
+    schedule();
   }
+  /** A new size empties the canvas, so it waits for the frame that fills it again. */
+  function remeasure(): void { resized = true; wake(); }
   function tick(now: number): void {
     raf = 0;
-    if (document.hidden) return;
+    if (document.hidden || signal.aborted) return;
     const gap = last ? now - last : pace;
-    if (gap < pace - 4) { raf = requestAnimationFrame(tick); return; }
+    if (gap < pace - 4) { schedule(); return; }
     last = now;
     const started = performance.now(), dt = Math.min(0.12, gap / 1000);
     if (player.playing) { clock += dt; dirty = 2; }
     for (let i = 0; i < 3; i++) if (stills[i]!.length && came[i]! < 1) { came[i] = player.playing ? Math.min(1, came[i]! + dt * 2) : 1; dirty = 2; }
-    try { draw(player.frame(dt)); } catch { broken = true; back.remove(); front.remove(); player.fail(); return; }
+    try {
+      const f = player.frame(dt);
+      if (signal.aborted) return;
+      if (resized) { resized = false; resize(); }
+      draw(f);
+    } catch { fail(); return; }
     player.drawn();
     lighten(performance.now() - started);
-    if (--dirty > 0) raf = requestAnimationFrame(tick);
+    if (--dirty > 0) schedule();
   }
   /** Slow frames: a smaller picture first, then half of the points, then fewer frames. */
   function lighten(ms: number): void {
@@ -353,12 +423,16 @@ export function startLite(slot: HTMLElement, player: Film): void {
     if (++slow < 30) return;
     slow = 0; cost = 0;
     if (size > 480) size = 480; else if (step === 1) step = 2; else if (pace < 41) pace = 41; else return;
-    resize();
+    remeasure();
   }
 
-  addEventListener('resize', resize);
-  document.addEventListener('visibilitychange', wake);
-  resize();
+  addEventListener('resize', remeasure, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; last = 0; } else { wake(); void more(); }
+  }, { signal });
+  const sizes = new ResizeObserver(remeasure);
+  sizes.observe(slot);
+  for (const el of document.querySelectorAll('.site-head, [data-film-bar]')) sizes.observe(el);
   player.attach({ has, want: (part) => { void load(part).catch(() => {}); }, wake: () => { wake(); void more(); }, setClock: (s) => { clock = s; } });
 
   let going = false;
@@ -367,15 +441,15 @@ export function startLite(slot: HTMLElement, player: Film): void {
     if (going || !ready) return;
     going = true;
     for (const part of [1, 2, 4, 8, 16]) {
-      if (!player.playing) break;
-      for (let i = 0; i < 3 && !has(part); i++) await load(part).catch(() => new Promise((done) => setTimeout(done, 3200)));
+      if (!player.playing || document.hidden || signal.aborted) break;
+      for (let i = 0; i < 3 && !has(part) && !signal.aborted; i++) await load(part).catch(() => new Promise((done) => setTimeout(done, 3200)));
     }
     going = false;
   }
-  picture(artUrl('courtyard', true, tall)).then((img) => {
+  picture(artUrl('courtyard', true, tall), signal).then((img) => {
     plates.set('courtyard', img);
     ready = true;
     wake();
     void more();
-  }, () => { back.remove(); front.remove(); player.fail(); });
+  }, fail);
 }

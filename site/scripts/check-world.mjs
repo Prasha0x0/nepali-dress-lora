@@ -79,6 +79,15 @@ async function run(name, prepare, steps, { query = '', hash = '#start', ...optio
   await context.close();
 }
 
+async function expectQuiet(page, expect, what) {
+  // A file that is on its way may still come and show itself. After that, nothing may run.
+  for (let i = 0; i < 6; i++) {
+    const before = await page.evaluate(() => window.__frames);
+    await page.waitForTimeout(2500);
+    if (await page.evaluate((n) => window.__frames - n < 5, before)) return;
+  }
+  expect(what, false);
+}
 /** After the end of the 3D view: posters, lists, text, no loop and no late work. */
 async function expectFlat(page, expect) {
   await until(page, isFlat);
@@ -95,10 +104,8 @@ async function expectFlat(page, expect) {
   await page.waitForTimeout(500);
   await go(page, 'opening', 0);
   await page.waitForTimeout(500);
-  const before = await page.evaluate(() => window.__frames);
-  await page.waitForTimeout(4000);
+  await expectQuiet(page, expect, 'no animation loop');
   const after = await state(page);
-  expect(`no animation loop (${await page.evaluate((n) => window.__frames - n, before)} frames)`, await page.evaluate((n) => window.__frames - n < 5, before));
   expect('the title is back at the top', !after.text.inert && after.text.out === '');
   expect('nothing came back', after.world === undefined && !after.canvas && !after.haku.ready && after.posters.opening);
   expect('a link of the opening gets the focus', await page.evaluate(() => { const a = document.querySelector('[data-opening-text] a'); a.focus(); return document.activeElement === a; }));
@@ -143,7 +150,7 @@ await run('no points', block(/haku-patasi-path-lite\.[^/]*\.bin/), async (page, 
   expect('the slider of the points is hidden', !s.former);
   await go(page, 'haku');
   await until(page, drawn, 'haku');
-  await page.waitForTimeout(800);
+  await until(page, () => getComputedStyle(document.querySelector('[data-act="haku"] .poster')).visibility === 'hidden');
   s = await state(page);
   expect('the controls work', s.haku.chip && !s.haku.replay && !s.posters.haku && s.reveal);
   await page.unroute(/haku-patasi-path-lite\.[^/]*\.bin/);
@@ -254,10 +261,7 @@ await run('film plays by itself, pause stays after a reload', nothing, async (pa
   await press(page);
   let s = await filmState(page);
   expect('pause works and is saved', s.state === 'paused' && s.saved === 'paused' && s.action === 'play');
-  await page.waitForTimeout(1500);
-  const before = await page.evaluate(() => window.__frames);
-  await page.waitForTimeout(2500);
-  expect('a paused film draws nothing', await page.evaluate((n) => window.__frames - n < 5, before));
+  await expectQuiet(page, expect, 'a paused film draws nothing');
   expect('the time stands', (await filmState(page)).time === s.time);
   await page.reload();
   await until(page, isReady);
@@ -294,6 +298,7 @@ await run('film goes to a second whose files are not there yet', slow(/bakkhu-li
   const s = await filmState(page);
   expect('it waits with a picture and without a hole', !(await page.evaluate(() => window.__done)) && s.live && s.time < 30);
   await until(page, () => window.__done);
+  expect('the slider stands there too', await page.evaluate(() => document.querySelector('[data-film-range]').value === '34'));
   expect('it arrives', Math.abs((await filmState(page)).time - 34) < 0.1 && await page.evaluate(() => window.__world.dress('bakkhu').object.visible));
 }, FILM);
 await run('film waits for a late second dress', slow(/gunyu-cholo-lite\.[^/]*\.glb/, 9000), async (page, expect) => {
@@ -336,6 +341,11 @@ await run('film has no picture at all', block(/_astro\/courtyard[^/]*\.webp/), a
   await until(page, () => document.querySelector('[data-film]').dataset.state === 'failed', null, 90_000);
   const s = await filmState(page);
   expect('poster and title stay, the player goes', s.poster && s.title && s.stuck);
+  await page.focus('#film');
+  await page.keyboard.press('k');
+  const after = await filmState(page);
+  expect('the keys of a failed film do nothing', after.state === 'failed' && after.saved === null);
+  expect('a call for a second ends', await page.evaluate(() => window.__film.seek(5).then(() => false, () => true)));
 }, FILM);
 await run('film with Save-Data waits for Play', (page) => page.addInitScript(() => { Object.defineProperty(navigator, 'connection', { value: { saveData: true } }); }), async (page, expect) => {
   const files = [];
@@ -359,6 +369,102 @@ await run('film hands over to the path and takes back', nothing, async (page, ex
   await until(page, drawn, 'haku');
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   await until(page, past, t + 0.3);
+}, FILM);
+
+const slide = (page, s) => page.evaluate((s) => { const r = document.querySelector('[data-film-range]'); r.value = String(s); r.dispatchEvent(new Event('input')); }, s);
+/** How bright the middle of the light film is. An empty or lost picture is near 0. */
+const light = (page) => page.evaluate(() => {
+  const c = document.querySelector('[data-film-stage] canvas'), d = c.getContext('2d').getImageData(0, c.height * 0.3, c.width, c.height * 0.4).data;
+  let sum = 0;
+  for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+  return sum / (d.length / 4) / 3;
+});
+for (const [query, name] of [['&film=25', 'film at a far second keeps the poster until its picture is there'], ['&film=25&gl=off', 'light film at a far second keeps the poster too']]) {
+  await run(`film: ${name}`, slow(/terraces-m\.[^/]*\.webp/, 4000), async (page, expect) => {
+    let early = false;
+    for (let i = 0; i < 12; i++) {
+      const s = await filmState(page);
+      if (s.live && s.time < 24) early = true;
+      if (!s.live && !s.poster) early = true;
+      await page.waitForTimeout(250);
+    }
+    expect('no other picture and no empty picture before it', !early);
+    await until(page, () => document.querySelector('[data-film]').hasAttribute('data-live') && window.__film.time === 25);
+  }, { query, hash: '' });
+}
+await run('film paused at a far second survives a lost graphics card', nothing, async (page, expect) => {
+  await until(page, playing);
+  await page.evaluate(() => window.__film.seek(34));
+  await page.evaluate(() => { window.__gl.getExtension('WEBGL_lose_context').loseContext(); });
+  await until(page, isFlat);
+  expect('the poster shows at once', (await filmState(page)).poster);
+  await until(page, () => document.querySelector('[data-film]').hasAttribute('data-live'));
+  const s = await filmState(page);
+  expect('the same second comes back', s.time === 34 && s.lite === 2);
+  expect('it has a picture', await light(page) > 40);
+}, FILM);
+await run('light film keeps its picture in a new window size', nothing, async (page, expect) => {
+  await until(page, playing);
+  await until(page, past, 0.3);
+  for (const width of [700, 560, 640]) {
+    await page.setViewportSize({ width, height: 480 });
+    const dark = await page.evaluate(async () => {
+      const c = document.querySelector('[data-film-stage] canvas'), g = c.getContext('2d');
+      for (let i = 0; i < 12; i++) { await new Promise((r) => requestAnimationFrame(r)); const d = g.getImageData(c.width >> 1, c.height >> 1, 1, 1).data; if (d[0] + d[1] + d[2] === 0) return true; }
+      return false;
+    });
+    expect(`no empty frame at ${width}`, !dark);
+  }
+}, { query: '&film=lite', hash: '' });
+await run('film gives up when no part of it comes', block(/\.glb|\/s_(haku|gunyu|bakkhu)_/), async (page, expect) => {
+  await until(page, () => document.querySelector('[data-film]').dataset.state === 'failed', null, 120_000);
+  expect('poster and note', (await filmState(page)).poster && await page.evaluate(() => !document.querySelector('[data-film-note]').hidden));
+}, FILM);
+await run('film answers each call for a second', nothing, async (page, expect) => {
+  await until(page, playing);
+  const [a, b] = await page.evaluate(async () => {
+    const one = window.__film.seek(9).then(() => 'done', () => 'lost'), two = window.__film.seek(6).then(() => 'done', () => 'lost');
+    return Promise.all([one, two]);
+  });
+  expect('the first call ends and the second one arrives', a === 'lost' && b === 'done' && (await filmState(page)).time === 6);
+}, FILM);
+await run('film stands while the visitor holds the slider', nothing, async (page, expect) => {
+  await until(page, playing);
+  await until(page, () => window.__world.has(1));
+  await page.evaluate(() => document.querySelector('[data-film-range]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
+  await slide(page, 8);
+  await page.waitForTimeout(1500);
+  expect('the time stands', (await filmState(page)).time === 8);
+  expect('the slider says this second', /^8 /.test(await page.getAttribute('[data-film-range]', 'aria-valuetext')));
+  await page.evaluate(() => dispatchEvent(new PointerEvent('pointerup')));
+  await until(page, past, 8.3);
+}, FILM);
+await run('film keeps the last button while it has the focus', nothing, async (page, expect) => {
+  await until(page, playing);
+  await page.evaluate(() => { for (const p of [1, 2, 4, 8, 16]) window.__world.want(p); });
+  await until(page, () => [1, 2, 4, 8, 16].every((p) => window.__world.has(p)), null, 90_000);
+  await slide(page, 52);
+  await until(page, past, 52.05);
+  await page.focus('.film-go');
+  await page.waitForTimeout(2500);
+  expect('the button stays', (await filmState(page)).time < 53 && await page.evaluate(() => document.activeElement?.className.includes('film-go') && getComputedStyle(document.activeElement).visibility === 'visible'));
+  await page.evaluate(() => document.activeElement.blur());
+  await until(page, () => window.__film.time < 10);
+}, FILM);
+await run('film shows only the two measured scores', nothing, async (page, expect) => {
+  await until(page, playing);
+  await page.evaluate(() => { window.__seen = new Set(); new MutationObserver(() => window.__seen.add(document.querySelector('[data-film-score]').textContent)).observe(document.querySelector('[data-film-score]'), { childList: true, characterData: true, subtree: true }); });
+  await slide(page, 45.4);
+  await until(page, past, 48.2);
+  const seen = await page.evaluate(() => [...window.__seen]);
+  const both = await page.evaluate(() => { const d = document.querySelector('[data-film-score]').dataset; return [d.from, d.to]; });
+  expect(`only measured values (${seen})`, seen.length > 0 && seen.every((v) => both.includes(v)) && seen.at(-1) === both[1]);
+}, { query: '&film=lite', hash: '' });
+await run('film does not take the posters of the path away', nothing, async (page, expect) => {
+  await until(page, playing);
+  await until(page, () => window.__world.has(1));
+  await page.waitForTimeout(800);
+  expect('no part of the path counts as drawn', await page.evaluate(() => !document.querySelector('[data-act][data-drawn]')));
 }, FILM);
 
 await browser.close();

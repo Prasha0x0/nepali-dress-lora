@@ -1,8 +1,8 @@
 .film { position: relative; height: 100svh; min-height: 300px; overflow: clip; color: #fbf4e6; }
 .film:focus-visible { outline-offset: -5px; }
 html:not(.js) .film { height: auto; min-height: 100svh; }
-.film-poster { transition: opacity .7s ease-out, visibility 0s .7s; }
-.film[data-live] .film-poster { opacity: 0; visibility: hidden; }
+.film .film-poster { transition: none; }
+.film[data-live] .film-poster { opacity: 0; visibility: hidden; transition: opacity .7s ease-out, visibility 0s .7s; }
 .film-stage { position: absolute; inset: 0; z-index: -1; }
 .film-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -17,6 +17,7 @@ html:not(.js) .film { height: auto; min-height: 100svh; }
 .film-title::before, .film-say::before, .film-score::before { content: ''; position: absolute; z-index: -1; inset: -26svh -6vw -26svh -34vw; background: radial-gradient(closest-side, rgb(14 11 22 / .7), rgb(14 11 22 / .52) 45%, rgb(14 11 22 / .2) 74%, transparent); }
 .film-title { width: min(40rem, 48vw); }
 .film-title h1 { color: inherit; font-size: var(--hero); max-width: 10ch; text-shadow: 0 2px 22px rgb(14 11 22 / .6); }
+.film-premise { margin-top: var(--s-4); max-width: 25rem; font-size: var(--lead); line-height: 1.45; color: #f1e8d8; text-wrap: balance; text-shadow: 0 1px 12px rgb(14 11 22 / .8); }
 .film-big { font: 420 clamp(2.2rem, 1rem + 3.1vw, 4.1rem)/1.06 var(--display); letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 2px 18px rgb(14 11 22 / .6); }
 .film .film-go { margin-top: var(--s-5); min-height: 48px; background: #f0dcb4; border-color: #f0dcb4; color: #231a12; pointer-events: auto; }
 .film .film-go:hover { background: #fff0cf; }
@@ -27,23 +28,26 @@ html:not(.js) .film { height: auto; min-height: 100svh; }
 .film-en { font: 420 clamp(2rem, 1rem + 2.5vw, 3.5rem)/1.04 var(--display); letter-spacing: -.02em; }
 .film-ne { margin-top: 2px; font-size: clamp(1.3rem, 1rem + .9vw, 2rem); color: var(--brick); }
 .film-line { margin-top: var(--s-2); font-size: clamp(1rem, .9rem + .35vw, 1.25rem); line-height: 1.45; color: var(--body); }
-/* A thread goes from the label of a part towards the part. */
 .film-part { width: max-content; max-width: min(22rem, 30vw); }
 .film-part .film-plate { font: 420 clamp(1.25rem, 1rem + .9vw, 1.9rem)/1.2 var(--display); text-wrap: balance; }
-.film-part::after { content: ''; position: absolute; top: 50%; left: 100%; width: calc(var(--show, 0) * clamp(20px, 7vw, 130px)); height: 3px; margin-top: -1px; background: repeating-linear-gradient(90deg, #fbf4e6 0 7px, #d2402f 7px 10px); box-shadow: 0 1px 4px rgb(14 11 22 / .5); }
-.film-part[data-side='right']::after { left: auto; right: 100%; }
+/* A thread goes from the label to the part that it names, and follows it. */
+.film-leader { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; overflow: visible; pointer-events: none; }
+.film-leader line { stroke: #fbf4e6; stroke-width: 2.5; stroke-dasharray: 8 3; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgb(14 11 22 / .8)); }
+.film-leader circle { fill: #d2402f; stroke: #fbf4e6; stroke-width: 2.5; }
+/* The names under the hanging cloths. */
+.film-tag { position: absolute; top: 0; left: 0; margin: 0; opacity: 0; color: #fbf4e6; font: 420 clamp(1rem, .8rem + .6vw, 1.4rem)/1.2 var(--display); white-space: nowrap; pointer-events: none; text-shadow: 0 1px 4px rgb(14 11 22), 0 0 14px rgb(14 11 22); }
 
+.film-score { width: min(25rem, 27vw); }
 .film-number { font: 380 clamp(4.4rem, 2rem + 7vw, 8.8rem)/.9 var(--display); letter-spacing: -.04em; font-variant-numeric: lining-nums tabular-nums; }
-.film-label { margin-top: 10px; font: 420 clamp(1.15rem, 1rem + .7vw, 1.6rem)/1.25 var(--display); }
-.film-gauge { width: 100%; margin: 14px 0 10px; overflow: visible; fill: none; stroke: #cbbd9f; stroke-width: 1; }
-.film-gauge-run { stroke: #f2c230; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--count, 1)); }
-.film-gauge circle { fill: #fbf4e6; stroke: #231a12; }
-.film-gauge .film-gauge-end { fill: #f2c230; }
-.film-pair { display: grid; gap: 6px; font-size: 1rem; line-height: 1.35; }
-.film-pair div { display: grid; grid-template-columns: 3.1em 1fr; align-items: baseline; }
-.film-pair dd { grid-column: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
-.film-pair dt { grid-column: 2; grid-row: 1; }
-.film-small { margin-top: 10px; font-size: .9375rem; line-height: 1.4; color: #f0dcb4; }
+.film-setup { margin-top: 10px; min-height: 2.5em; font: 420 clamp(1.15rem, 1rem + .7vw, 1.6rem)/1.25 var(--display); text-wrap: balance; }
+.film-label { margin-top: 8px; font-size: 1rem; line-height: 1.4; }
+.film-gauge { width: 100%; margin-top: 12px; overflow: visible; fill: none; stroke: #cbbd9f; stroke-width: 1; }
+.film-gauge text { fill: #f1e8d8; stroke: none; font: 600 9px var(--font); text-anchor: middle; }
+.film-gauge-run { stroke: #f2c230; stroke-width: 3; }
+.film-gauge .film-gauge-start { fill: #fbf4e6; stroke: #231a12; }
+.film-gauge .film-gauge-end { fill: #f2c230; stroke: #231a12; }
+.film .film-steps { font-size: clamp(1.7rem, 1rem + 2vw, 3rem); }
+.film-small { margin-top: 2px; font-size: .9375rem; line-height: 1.4; color: #f0dcb4; }
 
 /* The player: a strip of paper on the lower edge. */
 .film-bar { position: absolute; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto; align-items: center; gap: 0 clamp(12px, 2vw, 32px); min-height: var(--film-bar); padding: 6px var(--edge) max(6px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); border-top: 1px solid var(--rule); box-shadow: inset 0 3px 0 var(--paper), inset 0 4px 0 var(--border); font-size: .95rem; font-weight: 560; }
@@ -79,6 +83,7 @@ html:not(.js) .film-transcript { position: static; width: auto; max-height: none
   .film { --film-bar: 104px; --edge: var(--gutter); }
   .film-cue, .film-cue[data-side='right'] { top: auto; bottom: 14px; left: var(--edge); right: var(--edge); width: auto; max-width: 34rem; margin-inline: auto; transform: translateY(calc((1 - var(--show, 0)) * 14px)); }
   .film-title::before, .film-say::before, .film-score::before { inset: -18svh calc(-1 * var(--edge) - 20vw) -60px; background: linear-gradient(transparent, rgb(14 11 22 / .62) 42%, rgb(14 11 22 / .82)); }
+  .film-score { width: auto; }
   .film-title { bottom: 28px; }
   .film-title h1 { font-size: clamp(2.9rem, 13vw, 5.4rem); }
   .film-big { font-size: clamp(2.2rem, 9.4vw, 3.8rem); }
@@ -87,19 +92,38 @@ html:not(.js) .film-transcript { position: static; width: auto; max-height: none
   .film-ne { font-size: clamp(1.25rem, 5vw, 1.9rem); }
   .film-part { width: fit-content; max-width: min(20rem, 100% - 2 * var(--edge)); text-align: center; }
   .film-part .film-plate { font-size: clamp(1.25rem, 5.4vw, 1.8rem); }
-  .film-part::after { display: none; }
+  .film-title .film-premise { font-size: 1.0625rem; margin-top: var(--s-3); }
   .film-number { font-size: clamp(3.6rem, 19vw, 7rem); }
-  .film-gauge { margin: 10px 0 6px; }
+  .film-setup { min-height: 0; }
+  .film-gauge { margin-top: 8px; max-height: 44px; }
   .film-bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 14px; padding-block: 6px max(4px, env(safe-area-inset-bottom)); }
   .film-transport { grid-column: 2 / 4; }
   .film-reading { grid-column: 1 / 3; grid-row: 2; }
   .film-skip { grid-column: 3; grid-row: 2; }
 }
+/* A short phone: smaller words, and the picture leaves them room. */
+@media (max-aspect-ratio: 9/10) and (max-height: 700px) {
+  .film-title h1 { font-size: clamp(2.2rem, 11.5vw, 3rem); }
+  .film-title { bottom: 16px; }
+  .film-title .film-premise { font-size: 1rem; margin-top: 8px; }
+  .film-big { font-size: clamp(1.7rem, 8vw, 2.4rem); }
+  .film .film-steps { font-size: 1.45rem; }
+  .film .film-go { margin-top: 12px; }
+  .film-plate { padding: 10px 16px; }
+  .film-en { font-size: 1.7rem; }
+  .film-ne { font-size: 1.15rem; line-height: 1.35; }
+  .film-line { margin-top: 2px; font-size: .9375rem; line-height: 1.35; }
+  .film-number { font-size: 3rem; }
+  .film-setup { margin-top: 4px; font-size: 1.05rem; }
+  .film-label { margin-top: 2px; font-size: .9rem; }
+  .film-small { font-size: .875rem; }
+  .film-chapter { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: .95rem; }
+}
 /* A phone on its side. */
 @media (min-aspect-ratio: 9/10) and (max-height: 520px) {
   .film { --film-bar: 52px; }
   .film-cue { width: 36vw; }
-  .film-score { width: 31vw; }
+  .film-score { width: 29vw; }
   .film-title { width: 56vw; }
   .film-title h1 { font-size: clamp(2rem, 13svh, 3.2rem); }
   .film-big { font-size: clamp(1.5rem, 9svh, 2.3rem); }
@@ -111,9 +135,11 @@ html:not(.js) .film-transcript { position: static; width: auto; max-height: none
   .film-part { width: max-content; max-width: 34vw; }
   .film-part .film-plate { font-size: 1.1rem; }
   .film-number { font-size: clamp(2.6rem, 17svh, 4rem); }
-  .film-label { margin-top: 4px; font-size: 1rem; }
-  .film-gauge { margin: 6px 0 4px; }
-  .film-pair { gap: 0; font-size: .875rem; }
+  .film-title .film-premise { margin-top: 8px; font-size: .9375rem; }
+  .film-setup { margin-top: 4px; min-height: 0; font-size: 1rem; }
+  .film-label { margin-top: 2px; font-size: .875rem; }
+  .film-gauge { margin-top: 6px; }
+  .film-tag { font-size: .9rem; }
   .film-small { margin-top: 4px; font-size: .8125rem; }
   .film-bar { padding-block: 3px max(3px, env(safe-area-inset-bottom)); font-size: .9rem; }
   .film-transport { height: 44px; }

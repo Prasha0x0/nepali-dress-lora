@@ -8,7 +8,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { artUrl, cloudUrl, depthUrl, model, modelUrl, stepUrls } from './assets';
-import { Backdrop, preparePlate, type Plate } from './backdrop';
+import { acquire, Backdrop, preparePlate, release, type Plate } from './backdrop';
 import { Dress } from './dress';
 import { Flurry } from './flurry';
 import { cloneRig, mixRig, PLACES, type Place } from './places';
@@ -19,7 +19,7 @@ import { revealable } from './props/reveal';
 import { createTerrace } from './props/terrace';
 import { createNewarWindow } from './props/window';
 import { Cloths } from './cloths';
-import type { FilmFrame, FilmShot } from './film-timeline';
+import { wordRoom, type FilmFrame, type FilmShot } from './film-timeline';
 import { judge, learn, median, newPace } from './pace';
 import { newShot, type Shot } from './shot';
 import { Strands } from './strands';
@@ -59,7 +59,16 @@ const YARN: Record<DressId, [Color, Color, Color]> = {
 };
 
 /** The film decides its own time. The world asks for each picture. */
-export interface FilmSource { frame(dt: number): FilmFrame; readonly playing: boolean; drawn(): void }
+export interface FilmSource {
+  frame(dt: number): FilmFrame;
+  readonly playing: boolean;
+  /** The picture is on the canvas. */
+  drawn(): void;
+  /** Where the named part of the dress and the names under the cloths are on the screen, as x and y in CSS pixels. */
+  readonly spots: Float32Array;
+}
+/** A download that does not end must not hold the others for ever. */
+const DEADLINE = 45_000;
 
 interface ActState { el: HTMLElement; enter: number; q: number; top: number; height: number }
 interface View { yaw: number; yawTo: number; pitch: number; pitchTo: number; zoom: number; zoomTo: number; focus: Vector3; focusTo: Vector3 }
@@ -87,6 +96,8 @@ export interface WorldEvents {
   points?(dress: DressId): void;
   /** This part of the path is on the canvas now, so its poster can go. */
   drawn?(act: HTMLElement): void;
+  /** The first picture is on the canvas. */
+  first?(): void;
   /** The frames are much too slow. Gives the next lower tier, or null to stay. */
   slower?(tier: Tier): Tier | null;
 }
@@ -117,6 +128,7 @@ export class World {
   private readonly acts = new Map<ActId, ActState>();
   private readonly stageRect = new Map<DressId, { cx: number; cy: number; h: number }>();
   private readonly shadowCatcher: Mesh;
+  private readonly blobs: Mesh[] = [];
   private readonly contact: Mesh;
   private readonly pointer = new Vector2();
   private readonly pointerTo = new Vector2();
@@ -159,7 +171,11 @@ export class World {
   /** The free part of the screen for the film, between the header and the player. */
   private safeTop = 0;
   private safeBottom = 0;
+  private readonly spots: HotspotView[] = [];
+  private readonly pool: HotspotView[] = [];
   private showing = false;
+  /** Size of the painting while the band is on the screen: the same for both scenes. */
+  private wiping = false;
   private tick = 0;
   private readonly shot = newShot();
   private readonly shot2 = newShot();
@@ -209,6 +225,15 @@ export class World {
     this.shadowCatcher.position.y = 0.004;
     this.shadowCatcher.receiveShadow = true;
     this.scene.add(this.shadowCatcher);
+    // The dresses of stitches stand on the painted ground, so each one has a soft shadow of its own.
+    for (let i = 0; i < 3; i++) {
+      const blob = new Mesh(this.shadowCatcher.geometry, this.blobMaterial());
+      blob.rotation.x = -Math.PI / 2;
+      blob.position.y = 0.003;
+      blob.visible = false;
+      this.blobs.push(blob);
+      this.scene.add(blob);
+    }
     // The ground around the stone seat. It has the colour of the painted ground and fades into the painting.
     this.contact = new Mesh(new PlaneGeometry(11, 11), new ShaderMaterial({
       transparent: true, depthWrite: false, toneMapped: false,
@@ -248,7 +273,7 @@ export class World {
       this.pointerTo.set((e.clientX / this.w) * 2 - 1, (e.clientY / this.h) * 2 - 1);
       this.wake();
     }, { passive: true, signal });
-    document.addEventListener('visibilitychange', () => { this.settled(); if (document.hidden) this.stop(); else this.wake(); }, { signal });
+    document.addEventListener('visibilitychange', () => { this.settled(); this.checked = -Infinity; this.checking = null; if (document.hidden) this.stop(); else this.wake(); }, { signal });
   }
 
   private blobMaterial(): ShaderMaterial {
@@ -264,11 +289,29 @@ export class World {
   /** Call this after each wait: the world can end while a download or a shader is on its way. */
   private alive(): void { if (this.disposed) throw new Error('The scene has ended'); }
 
-  private async grab(url: string): Promise<ArrayBuffer> {
-    const r = await fetch(url, { signal: this.end.signal });
-    if (!r.ok) throw new Error(`${url}: ${r.status}`);
-    return r.arrayBuffer();
+  /** Downloads a file and reads it. It ends with the world, or after the deadline. */
+  private async fetched<T>(url: string, read: (r: Response) => Promise<T>): Promise<T> {
+    const one = new AbortController(), stop = () => one.abort();
+    const timer = setTimeout(stop, DEADLINE);
+    this.end.signal.addEventListener('abort', stop, { once: true });
+    try {
+      this.alive();
+      const r = await fetch(url, { signal: one.signal });
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      return await read(r);
+    } finally {
+      clearTimeout(timer);
+      this.end.signal.removeEventListener('abort', stop);
+    }
   }
+  private grab(url: string): Promise<ArrayBuffer> { return this.fetched(url, (r) => r.arrayBuffer()); }
+
+  /** A timer that ends with the world. */
+  private later(ms: number, then: () => void): void {
+    const id = setTimeout(() => { this.timers.delete(id); if (!this.disposed) then(); }, ms);
+    this.timers.add(id);
+  }
+  private readonly timers = new Set<ReturnType<typeof setTimeout>>();
 
   /** Work for the graphics card waits until the page is visible. */
   private async prepare(): Promise<void> {
@@ -279,9 +322,9 @@ export class World {
 
   /** One heavy job in one frame: waits until the present frame is on the screen and the page has a moment. */
   private async breath(): Promise<void> {
+    // A hidden page has no frames, and the graphics card belongs to other pages then.
+    await this.when(() => !document.hidden);
     await new Promise<void>((done) => {
-      // A hidden page has no frames.
-      if (document.hidden) { setTimeout(done, 30); return; }
       requestAnimationFrame(() => { if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 160 }); else setTimeout(done, 8); });
     });
     this.alive();
@@ -289,7 +332,9 @@ export class World {
 
   /** Prepares the shaders of a part before it shows for the first time. */
   private async compileLater(object: Object3D): Promise<void> {
-    const job = this.renderer.compileAsync(object, this.camera, this.scene);
+    await this.ready(this.renderer.compileAsync(object, this.camera, this.scene));
+  }
+  private async ready(job: Promise<unknown>): Promise<void> {
     this.compiling.add(job);
     try { await job; } catch { /* It compiles at its first frame then. */ } finally { this.compiling.delete(job); }
   }
@@ -298,15 +343,14 @@ export class World {
   private readonly picture = async (url: string): Promise<Texture> => {
     let map: Texture;
     try {
-      const r = await fetch(url, { signal: this.end.signal });
-      if (!r.ok) throw new Error(`${url}: ${r.status}`);
-      map = new Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+      map = new Texture(await createImageBitmap(await this.fetched(url, (r) => r.blob()), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
       map.flipY = false;
       map.needsUpdate = true;
     } catch {
       this.alive();
       map = await this.tex.loadAsync(url);
     }
+    if (this.disposed) release(map);
     this.alive();
     return map;
   };
@@ -323,18 +367,21 @@ export class World {
     if (!job) {
       job = (async () => {
         const small = this.tier.id === 'low' || (this.w < 700 && this.dpr * this.h < 1500);
-        const [map, depth] = await Promise.all([this.picture(artUrl(id, small, this.tall)), this.picture(depthUrl(id, this.tall))]);
-        await this.prepare();
-        const plate = preparePlate(map, depth, Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
-        this.renderer.initTexture(map);
-        this.renderer.initTexture(depth);
-        await this.breath();
-        this.env(id);
-        await this.breath();
-        this.buildPiece(id);
-        for (const p of this.pieces.get(id)!) await this.compileLater(p.group);
-        this.alive();
-        this.plates.set(id, plate);
+        await acquire([artUrl(id, small, this.tall), depthUrl(id, this.tall)], this.picture, async ([map, depth]) => {
+          await this.prepare();
+          const plate = preparePlate(map!, depth!, Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
+          this.renderer.initTexture(map!);
+          this.renderer.initTexture(depth!);
+          await this.breath();
+          // With the light room in the scene, the shaders of the things are the ones that the film uses.
+          this.scene.environment ??= this.env(id).texture;
+          this.env(id);
+          await this.breath();
+          if (!this.pieces.has(id)) this.buildPiece(id);
+          for (const p of this.pieces.get(id)!) await this.compileLater(p.group);
+          this.alive();
+          this.plates.set(id, plate);
+        });
         this.wake();
       })();
       this.plateJobs.set(id, job);
@@ -385,8 +432,9 @@ export class World {
     await this.prepare();
     await this.breath();
     const g = await this.gltf.parseAsync(file, '');
-    this.alive();
     const dress = new Dress(m, g.scene, this.tier.shadows);
+    // The world can end while the file is read.
+    if (this.disposed) { dress.dispose(); this.alive(); }
     dress.setReveal(1);
     dress.object.visible = false;
     this.scene.add(dress.object);
@@ -444,18 +492,19 @@ export class World {
     await this.uncovered();
     const first = LEG_OF[this.current()];
     void this.probe().then(() => { this.measured = true; this.wake(); });
+    for (const job of this.backdrop.prepare(this.renderer)) void this.ready(job);
     void this.compileLater(this.overlay);
+    void this.compileLater(this.flurry.object);
     void this.compileLater(this.contact);
     for (let round = 1; ; round++) {
       try { await this.loadPlate(LEGS[first]!.places[0]!); break; } catch (e) {
         this.alive();
         if (round === 3) throw e;
-        await new Promise((done) => setTimeout(done, 1200 * round));
-        this.alive();
+        await new Promise<void>((done) => this.later(1200 * round, done));
       }
     }
     this.wake();
-    void (async () => {
+    const rest = async () => {
       await this.loadLeg(first, this.filming());
       await this.when(() => this.walking() || (this.filming() && this.film!.playing));
       for (let left = LEGS.map((_, i) => i).filter((i) => i !== first); left.length;) {
@@ -477,7 +526,8 @@ export class World {
         if (!next || this.tier.lite) break;
         await Promise.all([this.exchange(next, false), this.moreThreads(next)]);
       }
-    })();
+    };
+    rest().catch((e: unknown) => { if (!this.disposed && import.meta.env.DEV) console.warn(e); });
   }
 
   /** One leg of the path: its paintings, then its dress. A second call gives the same job, or a new one after a failure. */
@@ -499,16 +549,19 @@ export class World {
   }
 
   /** The pictures of the hanging cloths. Only the film shows them. */
-  private loadCloths(): Promise<void> {
+  private async loadCloths(): Promise<void> {
+    this.alive();
     if (!this.filmJob) {
       this.cloths ??= this.addCloths();
       const cloths = this.cloths;
       this.filmJob = cloths.load(stepUrls, this.picture, async (t) => { await this.breath(); this.renderer.initTexture(t); }).then(async () => {
-        await this.renderer.compileAsync(cloths.group, this.camera, this.scene);
+        this.alive();
+        await this.compileLater(cloths.group);
+        this.alive();
         this.settled(1000);
         this.wake();
       });
-      this.filmJob.catch(() => { if (!this.disposed) setTimeout(() => { this.filmJob = undefined; if (++this.clothTries < 4) void this.loadCloths().catch(() => {}); }, 2500); });
+      this.filmJob.catch(() => this.later(2500, () => { this.filmJob = undefined; if (++this.clothTries < 4) this.loadCloths().catch(() => {}); }));
     }
     return this.filmJob;
   }
@@ -551,10 +604,10 @@ export class World {
   /** A part of this leg did not come. Try again later, but not for ever. */
   private again(i: number): void {
     if (this.disposed || ++this.tries[i]! > 4) return;
-    setTimeout(() => {
+    this.later(2500 * this.tries[i]!, () => {
       this.legJobs[i] = undefined;
-      if (!this.disposed) void this.loadLeg(i, this.filming());
-    }, 2500 * this.tries[i]!);
+      void this.loadLeg(i, this.filming());
+    });
   }
 
   /** A visitor who jumps to a far place does not wait for the places before it. */
@@ -576,15 +629,21 @@ export class World {
     return places.every(plate) && !!this.slots.get(dress)!.dress;
   }
 
-  /** Waits for the scroll or for the page to show. After the end of the world it never resolves. */
+  /** Waits for the scroll or for the page to show. When the world ends, it fails. */
   private when(test: () => boolean): Promise<void> {
+    const { signal } = this.end;
+    if (signal.aborted) return Promise.reject(new Error('The scene has ended'));
     if (test()) return Promise.resolve();
-    return new Promise((done) => {
+    return new Promise((done, lost) => {
       const found = new AbortController();
+      const over = () => { found.abort(); lost(new Error('The scene has ended')); };
       const look = () => {
-        if (this.disposed) found.abort();
-        else if (test()) { found.abort(); done(); }
+        if (!test()) return;
+        signal.removeEventListener('abort', over);
+        found.abort();
+        done();
       };
+      signal.addEventListener('abort', over, { once: true });
       addEventListener('scroll', look, { passive: true, signal: found.signal });
       addEventListener('dress:look', look, { signal: found.signal });
       document.addEventListener('visibilitychange', look, { signal: found.signal });
@@ -625,7 +684,7 @@ export class World {
       this.stageRect.set(id, { cx: a.left - b.left + a.width / 2, cy: a.top - b.top + a.height / 2, h: a.height });
     }
     this.safeTop = document.querySelector<HTMLElement>('.site-head')?.offsetHeight ?? 0;
-    this.safeBottom = document.querySelector<HTMLElement>('[data-film-bar]')?.offsetHeight ?? 0;
+    this.safeBottom = wordRoom(this.w, this.h, this.safeTop, document.querySelector<HTMLElement>('[data-film-bar]')?.offsetHeight ?? 0);
     this.wake();
   }
 
@@ -727,6 +786,7 @@ export class World {
   private readonly frame = (now: number): void => {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.frame);
+    if (this.checking) { this.check(now); return; }
     if (this.last && now - this.last < 1000 / this.tier.fps - 3) return;
     const dt = this.last ? Math.min((now - this.last) / 1000, 0.1) : 0.016;
     if (this.last) this.adapt(now - this.last);
@@ -762,20 +822,44 @@ export class World {
     const mid = median(this.samples);
     this.samples.length = 0;
     this.sampled = 0;
+    const slow = this.pace.slow, cut = this.pace.cut;
     const step = judge(this.pace, mid, 1000 / this.tier.fps, { dpr: this.dpr, canTier: this.canTier && this.tier.id !== 'low', shadows: this.key.castShadow });
+    if (step.do !== 'keep' && step.do !== 'undo' && performance.now() - this.checked > 20_000) {
+      // The display can be another one than at the start. Measure it before anything gets worse.
+      this.pace.slow = slow; this.pace.cut = cut;
+      this.checking = []; this.checkAt = 0;
+      return;
+    }
     if (step.do === 'cut' || step.do === 'undo') { this.dpr = step.dpr; const { slow, cut } = this.pace; this.resize(); this.pace.slow = slow; this.pace.cut = cut; }
     else if (step.do === 'tier') { const next = this.on.slower?.(this.tier); if (next) this.stepDown(next); else this.canTier = false; }
     else if (step.do === 'shadows') { this.key.castShadow = false; this.key.shadow.dispose(); this.shadowCatcher.visible = false; }
+  }
+
+  /** Time of the last measurement of the display, and the gaps of a measurement that runs now. */
+  private checked = -Infinity;
+  private checking: number[] | null = null;
+  private checkAt = 0;
+  /** For some frames nothing is drawn. The last picture stays, and the gaps show the speed of the display. */
+  private check(now: number): void {
+    if (this.checkAt) this.checking!.push(now - this.checkAt);
+    this.checkAt = now;
+    if (this.checking!.length < 10) return;
+    learn(this.pace, this.checking!);
+    this.checking = null;
+    this.checked = performance.now();
+    this.last = 0;
   }
 
   private canTier = true;
   /** The display is measured, so the first picture can come. */
   private measured = false;
   private probing = false;
-  /** Measures the display while nothing is drawn: before the first picture, and once in each pause. */
+  private probeAfter = 0;
+  /** Measures the display while nothing is drawn: before the first picture, and in a pause, at most once in 10 seconds. */
   private probe(): Promise<void> {
-    if (this.probing) return Promise.resolve();
+    if (this.probing || performance.now() < this.probeAfter) return Promise.resolve();
     this.probing = true;
+    this.probeAfter = performance.now() + 10_000;
     return new Promise((done) => {
       const gaps: number[] = [];
       let last = 0;
@@ -783,7 +867,7 @@ export class World {
         if (last) gaps.push(now - last);
         last = now;
         if (this.disposed || document.hidden || this.running || gaps.length >= 20) {
-          if (gaps.length >= 20) learn(this.pace, gaps);
+          if (gaps.length >= 20) { learn(this.pace, gaps); this.checked = performance.now(); }
           this.probing = false;
           done();
         } else requestAnimationFrame(next);
@@ -967,7 +1051,7 @@ export class World {
       if (a.solid) s.shadow = a.form;
     }
     s.strands = f.strands; s.gather = f.gather; s.gatherX = f.gatherX;
-    s.cloth = f.cloth; s.fray = f.fray; s.gap = f.gap;
+    s.cloth = f.cloth; s.fray = f.fray; s.gap = f.gap; s.lift = f.lift;
     for (let i = 0; i < 3; i++) s.steps[i] = f.steps[i]!;
   }
 
@@ -991,7 +1075,8 @@ export class World {
     this.rim.color.copy(l.rim); this.rim.position.copy(l.rimFrom); this.rim.intensity = l.rimPower;
     this.fill.color.copy(l.fill); this.fill.intensity = l.fillPower;
     this.soft.color.copy(l.soft); this.soft.intensity = l.softPower;
-    this.scene.environment = this.env(near).texture;
+    // A new light room is work for the loader, not for a frame.
+    this.scene.environment = (this.envs.get(near) ?? this.envs.get(s.from) ?? this.envs.values().next().value)?.texture ?? null;
     this.scene.environmentIntensity = l.env;
     r.toneMappingExposure = l.exposure * s.light;
 
@@ -1005,7 +1090,7 @@ export class World {
     this.camera.updateMatrixWorld();
     this.fog.near = dist + 2.2; this.fog.far = dist + 26;
 
-    this.backdrop.fit(this.w, this.h, s.dy * 0.85, plateA.aspect);
+    this.backdrop.fit(this.w, this.h, s.dy * 0.85 + s.lift * this.h, plateA.aspect);
     this.backdrop.camera.position.set(s.bx, s.by, s.bz);
     const px2 = (this.h * this.dpr) / (2 * TAN);
     const wind = Math.sin(this.time * 0.37) * 0.5 + Math.sin(this.time * 0.83) * 0.3;
@@ -1049,6 +1134,11 @@ export class World {
         o.cloud.set(clamp(f.form / 0.86), f.cloud, this.time, px2, f.spread, wind, f.stitch);
       }
     }
+    for (let i = 0; i < 3; i++) {
+      const f = s.figures[i]!, blob = this.blobs[i]!, on = f.stitch * f.cloud * smooth(0.7, 1, f.form);
+      blob.visible = on > 0.01;
+      if (blob.visible) { blob.position.x = f.x; (blob.material as ShaderMaterial).uniforms.uA!.value = on; }
+    }
     this.shadowCatcher.visible = s.shadow > 0.6 && (this.key.castShadow || !this.tier.shadows);
     const sm = this.shadowCatcher.material;
     if (sm instanceof ShaderMaterial) sm.uniforms.uA!.value = smooth(0.6, 1, s.shadow);
@@ -1073,7 +1163,7 @@ export class World {
     this.layerA[0] = pf; this.layerA[1] = plateA;
     if (plateB) { this.layerB[0] = pt; this.layerB[1] = plateB; }
     // The painting behind the film may have fewer pixels on a slow graphics card, and out of focus it needs only a few.
-    const fine = !this.showing ? 1 : s.blur > 0.995 ? 0.4 : this.tier.detail < 2 ? 0.7 : 1;
+    const fine = !this.showing ? 1 : s.blur > 0.995 && !this.wiping ? 0.4 : this.tier.detail < 2 ? 0.7 : 1;
     if (fine < 1) this.backdrop.renderSmall(r, fine, this.time, this.layerA, plateB && s.to ? this.layerB : null, mix, this.veil, s.dim, s.blur);
     else this.backdrop.render(r, this.time, this.layerA, plateB && s.to ? this.layerB : null, mix, 0, this.veil, s.dim, s.blur);
     r.render(this.scene, this.camera);
@@ -1087,6 +1177,17 @@ export class World {
     this.renderer.render(this.overlay, this.camera);
   }
 
+  /** Tells the film where the named part of the dress and the names under the cloths are. */
+  private pin(frame: FilmFrame): void {
+    const out = this.film!.spots, m = frame.mark, dress = m.dress < 0 ? undefined : this.slots.get(DRESSES[m.dress]!)!.dress;
+    const put = (i: number) => {
+      this.tmp.project(this.camera);
+      out[i * 2] = ((this.tmp.x + 1) / 2) * this.w; out[i * 2 + 1] = ((1 - this.tmp.y) / 2) * this.h;
+    };
+    if (dress) { dress.turntable.localToWorld(this.tmp.set(m.x, m.y, m.z)); put(0); }
+    if (frame.tags > 0) for (let i = 0; i < 3; i++) { this.tmp.set((i - 1) * frame.a.gap, 0.08, 0); put(i + 1); }
+  }
+
   /** The film, and below it the start of the path when the page moves up. */
   private drawFilm(dt: number, frame: FilmFrame): void {
     this.pointer.lerp(this.pointerTo, damp(dt, 2.6));
@@ -1098,26 +1199,28 @@ export class World {
     shadows.needsUpdate = this.tick++ % 3 === 0;
     const half = 0.085, edge = frame.weave * (1 + 2 * half) - half, enter = this.act('opening').enter;
     this.filmShot(frame.a, this.shot);
-    this.paint(this.shot, 1, Math.max(frame.weave > 0 ? edge : 0, enter * (1 + 2 * WEAVE_HALF) - WEAVE_HALF));
+    const line = this.plates.has('courtyard') ? enter * (1 + 2 * WEAVE_HALF) - WEAVE_HALF : 0;
+    this.wiping = frame.weave > 0;
+    this.paint(this.shot, 1, Math.max(frame.weave > 0 ? edge : 0, line));
+    this.pin(frame);
     if (frame.weave > 0) {
       if (edge > 0) { this.filmShot(frame.b, this.shot); this.paint(this.shot, edge); }
       this.band(edge, SCENE_PLACE[frame.a.scene]!, SCENE_PLACE[frame.b.scene]!, this.time, half);
     }
     this.showing = false;
     shadows.autoUpdate = true;
-    if (enter <= 0) return;
-    const line = enter * (1 + 2 * WEAVE_HALF) - WEAVE_HALF;
-    if (line > 0 && this.plates.has('courtyard')) {
+    if (enter <= 0 || !this.plates.has('courtyard')) return;
+    if (line > 0) {
       this.shot2.strands = this.shot2.cloth = 0;
       this.journeyShot(this.shot2, dt);
       this.paint(this.shot2, line);
+      this.report('opening');
     }
     this.band(line, 'courtyard', 'terraces', this.film?.playing ? this.time : 0);
   }
 
   private draw(dt: number): boolean {
     if (!this.plates.size) return false;
-    this.report();
     for (const s of this.slots.values()) if (s.nextCloud && s.cloud && !s.cloud.object.visible) {
       this.scene.remove(s.cloud.object);
       s.cloud.dispose();
@@ -1128,6 +1231,7 @@ export class World {
     const enter = this.act('opening').enter;
     if (this.film && enter < 1) {
       this.drawFilm(dt, this.film.frame(dt));
+      this.started();
       this.film.drawn();
       return false;
     }
@@ -1161,27 +1265,36 @@ export class World {
       this.band(edge, after === 'trail' ? 'courtyard' : 'terraces', after === 'trail' ? 'terraces' : 'highland', still ? 0 : this.time);
     }
 
-    const spots: HotspotView[] = [], form = this.formed, act = this.actNow;
+    this.report();
+    this.started();
+    const spots = this.spots, form = this.formed, act = this.actNow;
+    let n = 0;
     if (slot.dress && this.onStage) {
       for (const p of slot.dress.slots) {
         const front = slot.dress.hotspot(p, this.camera, this.tmp);
         const at = this.tmp.project(this.camera);
-        spots.push({ id: p.part.id, x: ((at.x + 1) / 2) * this.w, y: ((1 - at.y) / 2) * this.h, front });
+        const spot = (this.pool[n] ??= { id: '', x: 0, y: 0, front: false });
+        spot.id = p.part.id; spot.x = ((at.x + 1) / 2) * this.w; spot.y = ((1 - at.y) / 2) * this.h; spot.front = front;
+        spots[n++] = spot;
       }
     }
+    spots.length = n;
     this.on.frame?.(id, spots, form, this.onStage && form > 0.97 && weave === 0, id === 'haku-patasi' ? (act === 'haku' ? this.act('haku').q : 0) : this.act(id === 'gunyu-cholo' ? 'gunyu' : 'bakkhu').q, this.act('opening').q);
     const moving = Math.abs(v.yawTo - v.yaw) + Math.abs(v.zoomTo - v.zoom) + v.focus.distanceTo(v.focusTo) > 0.002;
     return busy || moving;
   }
 
-  /** Tells the page which parts of the path are on the canvas now. */
-  private report(): void {
+  /** Tells the page which parts of the path this picture shows. Their posters can go. */
+  private report(only?: ActId): void {
     for (const [aid, s] of this.acts) {
-      if (this.shownActs.has(aid) || !this.drawn(aid)) continue;
+      if (this.shownActs.has(aid) || (only && aid !== only) || s.enter <= 0 || scrollY > s.top + s.height || !this.drawn(aid)) continue;
       this.shownActs.add(aid);
       this.on.drawn?.(s.el);
     }
   }
+
+  private begun = false;
+  private started(): void { if (!this.begun) { this.begun = true; this.on.first?.(); } }
 
   /** The dress of the act that is on the screen. */
   private dressNow(): DressId {
@@ -1194,16 +1307,18 @@ export class World {
     this.disposed = true;
     this.stop();
     clearTimeout(this.settle);
+    for (const id of this.timers) clearTimeout(id);
     this.end.abort();
     this.watcher.disconnect();
     for (const s of this.slots.values()) { s.dress?.dispose(); s.cloud?.dispose(); s.nextCloud?.dispose(); }
     for (const l of this.pieces.values()) for (const p of l) p.dispose();
     for (const e of this.envs.values()) e.dispose();
-    for (const p of this.plates.values()) for (const t of [p.map, p.depth]) { t.dispose(); (t.image as Partial<ImageBitmap> | null)?.close?.(); }
+    for (const p of this.plates.values()) { release(p.map); release(p.depth); }
     for (const mesh of [this.shadowCatcher, this.contact]) {
       mesh.geometry.dispose();
       (mesh.material as ShaderMaterial).dispose();
     }
+    for (const b of this.blobs) (b.material as ShaderMaterial).dispose();
     this.key.shadow.dispose();
     this.backdrop.dispose(); this.flurry.dispose(); this.weave.dispose(); this.strands?.dispose(); this.cloths?.dispose();
     // three.js still asks for the shaders that it prepares, so the renderer goes last.

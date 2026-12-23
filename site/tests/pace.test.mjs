@@ -1,7 +1,7 @@
 // When does the 3D view lower its resolution, and when does it not?
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { judge, learn, newPace } from '../src/scene/pace.ts';
+import { healthy, judge, learn, newPace } from '../src/scene/pace.ts';
 
 const now = (dpr = 1.25, extra = {}) => ({ dpr, canTier: false, shadows: true, ...extra });
 const gaps = (ms) => Array.from({ length: 20 }, () => ms);
@@ -32,7 +32,26 @@ test('a cut without a gain goes back, and no other cut follows', () => {
   judge(pace, 33.3, TARGET, now());
   assert.equal(judge(pace, 33.3, TARGET, now()).do, 'cut');
   assert.deepEqual(judge(pace, 33.2, TARGET, now(1)), { do: 'undo', dpr: 1.25 });
-  for (let i = 0; i < 10; i++) assert.equal(judge(pace, 33.3, TARGET, now()).do, 'keep');
+  const plain = now(1.25, { shadows: false });
+  for (let i = 0; i < 10; i++) assert.equal(judge(pace, 33.3, TARGET, plain).do, 'keep');
+  // The shadows can still go when the picture stays too slow.
+  judge(pace, 33.3, TARGET, now());
+  assert.equal(judge(pace, 33.3, TARGET, now()).do, 'shadows');
+});
+test('the healthy time follows the display and the limiter', () => {
+  const near = (hz, fps, ms) => assert.ok(Math.abs(healthy(1000 / hz, 1000 / fps) - ms) < 0.1, `${hz} Hz, ${fps} fps`);
+  near(30, 60, 33.3); near(60, 60, 16.7); near(120, 60, 16.7);
+  near(30, 40, 33.3); near(60, 40, 33.3); near(120, 40, 25);
+});
+test('three refreshes for one picture on a 120 Hz display are too slow', () => {
+  const pace = newPace(1000 / 120);
+  judge(pace, 25, TARGET, now());
+  assert.equal(judge(pace, 25, TARGET, now()).do, 'cut');
+});
+test('frames that are faster than the known display show another display', () => {
+  const pace = newPace(33.3);
+  assert.equal(judge(pace, 16.7, TARGET, now()).do, 'keep');
+  assert.ok(Math.abs(pace.interval - 16.7) < 0.1);
 });
 test('another display starts a new decision', () => {
   const pace = newPace();

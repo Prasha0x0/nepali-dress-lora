@@ -60,6 +60,8 @@ export interface Shot {
   /** How far the cloths are unravelled. */
   fray: number;
   gap: number;
+  /** Moves the painting up on the screen, as a part of the height. */
+  lift: number;
 }
 
 const figure = (): Figure => ({ form: 0, mesh: 0, cloud: 0, spread: 1.1, x: 0, yaw: 0, cloudYaw: 0, stitch: 0 });
@@ -70,5 +72,5 @@ export const newShot = (): Shot => ({
   window: false, windowZ: 0, props: 1, air: 1, shadow: 0,
   figures: [figure(), figure(), figure()],
   strands: 0, gather: 0, gatherX: 0, dress: 'haku-patasi',
-  cloth: 0, steps: [0, 0, 0], fray: 0, gap: 1.16,
+  cloth: 0, steps: [0, 0, 0], fray: 0, gap: 1.12, lift: 0,
 });

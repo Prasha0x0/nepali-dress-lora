@@ -1,9 +1,10 @@
 {
   "title": "A closer look at Nepali dress",
+  "premise": "Three dresses in 3D. Then the question: can an image model draw them?",
   "haku": {
     "name": "Haku Patasi",
     "ne": "हाकु पटासी",
-    "line": "Black sari pleats fall to the shin.",
+    "line": "A black sari with a red border, worn by Newar women.",
     "part1": "The red sari edge",
     "part2": "The white waist sash"
   },
@@ -20,7 +21,7 @@
     "part": "Crossed blouse collar and ghau amulet box"
   },
   "question": "Can an image model draw them?",
-  "steps_note": "Real saved steps",
+  "steps_note": "Real saved steps, one run for each dress",
   "score": {
     "label": "Average dress score out of 5",
     "from_label": "Fast mode with v2",
@@ -28,7 +29,7 @@
     "note": "{prompts} prompts, scored by two AI models."
   },
   "finale": {
-    "line": "The stitches loosen into threads.",
+    "line": "Now look at each one up close.",
     "action": "Walk the dress path"
   },
   "transcript": [
@@ -58,7 +59,7 @@
     },
     {
       "heading": "Walk the dress path",
-      "text": "The three dresses stand together. Their stitches come loose and drift back into the courtyard. Follow the path to look at the folds, sashes and collars up close."
+      "text": "The three dresses stand together. Then their stitches come loose and drift back into the courtyard. Follow the path and look at the folds, sashes and collars of each one up close."
     }
   ],
   "player": {
@@ -68,9 +69,10 @@
     "film": "film",
     "range": "Film time",
     "seconds": "{s} seconds",
-    "skip": "Skip to the path",
+    "skip": "Explore the dresses",
     "read": "Read the film",
     "transcript": "What the film shows",
+    "late": "This part of the film did not load. Try again in a moment.",
     "failed": "The film cannot play on this device. You can read it here.",
     "chapters": {
       "threads": "Loose threads",

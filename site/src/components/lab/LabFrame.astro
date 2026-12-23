@@ -1,0 +1,21 @@
+---
+interface Props {
+  n: number;
+  slug: string;
+  title: string;
+  lead: string;
+  tryThis: string;
+}
+const { n, slug, title, lead, tryThis } = Astro.props;
+---
+<section class="lab-piece" id={slug} data-lab={slug} aria-labelledby={`${slug}-title`}>
+  <header class="lab-piece-head">
+    <h2 id={`${slug}-title`}>
+      <span class="lab-number" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+      <span>{title}</span>
+    </h2>
+    <p class="lead">{lead}</p>
+  </header>
+  <p class="lab-note"><strong>Try this</strong> {tryThis}</p>
+  <slot />
+</section>

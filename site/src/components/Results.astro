@@ -115,7 +115,7 @@ const signed = (value: number) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}`;
 
     <aside class="reader-note" aria-labelledby="reader-title">
       <h3 id="reader-title">What a Nepali reader saw</h3>
-      <p>The reader recognized Haku Patasi in the first and last portraits in the README’s opening gallery. They said the second portrait (Gunyu Cholo) and the third (Chaubandi Cholo) showed the wrong clothes. Both show a plain printed blouse and a wrap. The same pictures appear in the gallery below. I have no recorded AI scores for the opening gallery.</p>
+      <p>The reader recognized Haku Patasi in the first and last portraits in the README’s opening gallery. They said the second portrait (Gunyu Cholo) and the third (Chaubandi Cholo) showed the wrong clothes. Both show a plain printed blouse and a wrap. The pictures the reader commented on are in the gallery below, under “Older pictures from Stable Diffusion 1.5”. I have no recorded AI scores for the opening gallery.</p>
       <p>For the README comparison I chose v1 and v2 pairs whose scores rose sharply. The v2 Gunyu Cholo and Chaubandi Cholo pictures in those pairs each averaged {v2.selectedImages.gunyu.toFixed(1)} out of 5 across three AI ratings. The errors the reader found in other v2 pictures make me less confident in the scores for these two prompts. Across all six seeds, the v2 averages were {dresses.rows[2].v2.toFixed(2)} for Gunyu Cholo and {dresses.rows[1].v2.toFixed(2)} for Chaubandi Cholo.</p>
       <p>{final ? text.reader_next : now.reader_now}</p>
     </aside>

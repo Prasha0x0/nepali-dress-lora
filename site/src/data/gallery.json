@@ -1,0 +1,134 @@
+{
+  "eyebrow": "Nepali dress",
+  "title": "Gallery",
+  "lead": "I’ve hung selected klein pictures alongside comparisons with the older app. Select a picture to enlarge it.",
+  "klein": {
+    "title": "Nine prints from round one",
+    "note": "FLUX.2 klein 4B, now the app’s default, made one picture for each of the 72 prompts in the first blind test. An AI critic picked three of the 12 highest-scoring pictures for each dress, and I’ve hung its choices here unretouched. The results section and the paper use a fixed selection rule and include the lowest-scoring pictures.",
+    "prints": [
+      {
+        "image": "haku_en_01_klein",
+        "score": 4.5,
+        "subject": "Haku Patasi studio portrait",
+        "alt": "A barefoot woman faces forward in a black wrap with a broad red hem and a white shawl over one shoulder.",
+        "verdict": "The black cloth overlaps diagonally beneath the white sash. The red border steps down where the front panel crosses the hem."
+      },
+      {
+        "image": "haku_en_02_klein",
+        "score": 4.5,
+        "subject": "Haku Patasi in the temple square",
+        "alt": "An older woman walks barefoot across a misty temple square, with a white shawl hanging beside her black wrap.",
+        "verdict": "Folds fan out from one hip beneath the white sash. The broad red border follows the folds above her ankles."
+      },
+      {
+        "image": "haku_mix_04_klein",
+        "score": 4.5,
+        "subject": "Haku Patasi while sorting lentils",
+        "alt": "A woman sits by a window sorting lentils on a bamboo tray, her red-edged white shawl hanging beside her.",
+        "verdict": "The black cloth folds across her lap beneath the white sash. The tray hides the overlap, and the straight red hem on the right looks like a sewn skirt band."
+      },
+      {
+        "image": "gunyu_en_04_klein",
+        "score": 5.0,
+        "subject": "Gunyu Cholo in daylight",
+        "alt": "A woman faces forward in a red blouse with side ties, a yellow sash and a red floral wrap.",
+        "verdict": "The chaubandi cholo crosses diagonally and ties at the side. The yellow patuka holds the floral gunyu where it gathers at her hip."
+      },
+      {
+        "image": "gunyu_ne_05_klein",
+        "score": 5.0,
+        "subject": "Gunyu Cholo on a hill path",
+        "alt": "A woman in a red blouse and floral wrap looks back on a winding hill path in evening light.",
+        "verdict": "The blouse ties show above the yellow patuka, which wraps around her hip. Its lower fold spreads unusually wide and flat."
+      },
+      {
+        "image": "gunyu_en_02_klein",
+        "score": 5.0,
+        "subject": "Gunyu Cholo at an open gate",
+        "alt": "An older woman sits at an open gate with her hands resting on the floral cloth across her lap.",
+        "verdict": "The red cholo closes diagonally at the side. The yellow patuka winds in layers, with its ends hanging on either side of the floral gunyu."
+      },
+      {
+        "image": "bakkhu_en_03_klein",
+        "score": 5.0,
+        "subject": "Bakkhu on the teahouse terrace",
+        "alt": "A woman carries a metal kettle on a terrace, wearing a dark sleeveless robe over a pale blouse.",
+        "verdict": "The ankle-length robe crosses over the blouse and ties at the waist. A striped band runs across the robe at knee level, with no clear side edges to distinguish a separate pangden."
+      },
+      {
+        "image": "bakkhu_ne_08_klein",
+        "score": 5.0,
+        "subject": "Bakkhu in the monastery courtyard",
+        "alt": "A woman kneels on paving stones holding a lit candle, with a striped apron visible between folds of dark brocade.",
+        "verdict": "The brocade robe ties at the waist and leaves the pale blouse sleeves visible. The blue hem marks the edge of the striped pangden against the pooled robe."
+      },
+      {
+        "image": "bakkhu_en_06_klein",
+        "score": 5.0,
+        "subject": "Bakkhu at a village festival",
+        "alt": "An older woman holds her hands up to clap, wearing a dark robe and striped apron among other women outdoors.",
+        "verdict": "The sleeveless robe crosses over a pale blouse, and both sides of the striped pangden are visible. A second layer with vertical stripes shows beneath it."
+      }
+    ]
+  },
+  "pairs": {
+    "title": "One prompt, two pictures",
+    "note": "For each dress, I ranked the eight English test prompts by how much the blind AI dress score rose from v2 to klein. I chose the pair nearest the middle in which both pictures clearly show adult women. The two apps drew the same prompt at different picture sizes and described the dress to the model differently.",
+    "v2_label": "Stable Diffusion 1.5 · v2 adapter · Fast",
+    "klein_label": "FLUX.2 klein 4B · written description · no adapter",
+    "items": [
+      {
+        "dress": "Haku Patasi",
+        "prompt": "A middle-aged Newar dancer in haku patasi and a gold tayo necklace, pausing with one heel raised.",
+        "v2": {
+          "image": "haku_en_03_v2",
+          "score": 3.0,
+          "alt": "A woman wears a large gold pendant and white cloth edged in red draped across a black outfit.",
+          "verdict": "The white cloth crosses the hips diagonally and covers much of the black wrap."
+        },
+        "klein": {
+          "image": "haku_en_03_klein",
+          "score": 4.0,
+          "alt": "A barefoot woman lifts one foot, with a white shawl falling beside her black wrap and bright red hem.",
+          "verdict": "A white sash holds the black cloth at the waist, though the even front pleats make the red-bordered wrap look like a pleated skirt."
+        }
+      },
+      {
+        "dress": "Gunyu Cholo",
+        "prompt": "Side view of a woman pouring tea at a trail stop in gunyu cholo, the ties of her chaubandi cholo visible.",
+        "v2": {
+          "image": "gunyu_en_08_v2",
+          "score": 4.0,
+          "alt": "A woman in profile holds yellow cups beside a metal kettle, with a red patterned cloth wrapped around her hips.",
+          "verdict": "The patterned cloth overlaps at her hip, but the ties of the cholo are hard to see."
+        },
+        "klein": {
+          "image": "gunyu_en_08_klein",
+          "score": 5.0,
+          "alt": "A woman tips a small metal pot, with red blouse ties visible above a wide yellow sash and a floral wrap.",
+          "verdict": "The yellow patuka wraps in layers over the floral gunyu, though the blouse ties meet near the centre of her chest."
+        }
+      },
+      {
+        "dress": "Bakkhu",
+        "prompt": "Full-length studio portrait of a woman in silk bakkhu with a striped pangden and a coral necklace. Use a plain warm background.",
+        "v2": {
+          "image": "bakkhu_en_07_v2",
+          "score": 2.0,
+          "alt": "An older woman sits with her hands clasped, wearing a white cap, a bright blue top and orange cloth across her lap.",
+          "verdict": "The blue top has sleeves, and the picture shows little sign of a dark wrap robe or a separate striped apron."
+        },
+        "klein": {
+          "image": "bakkhu_en_07_klein",
+          "score": 4.0,
+          "alt": "A woman stands against a warm brown background in a pale blouse and a dark brocade robe with horizontal stripes across its lower front.",
+          "verdict": "The robe crosses over the pale blouse and ties at the waist, but the stripes follow the front overlap, so the pangden looks like part of the robe."
+        }
+      }
+    ]
+  },
+  "older": {
+    "summary": "Older pictures from Stable Diffusion 1.5",
+    "note": "I’ve kept five pictures from the old README gallery, one app example and one v1/v2 pair here. A Nepali reader recognized Haku Patasi in the older pictures and said the Gunyu Cholo and Chaubandi Cholo pictures showed the wrong clothes. No Nepali reviewer has judged the klein pictures yet."
+  }
+}

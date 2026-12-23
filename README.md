@@ -34,9 +34,10 @@ were combined. Klein with the fixed dress description averaged **4.52 out of 5**
 averaged **2.74** with v2 and **3.21** with the unpublished v3 adapter.
 
 > **Dress review.** In December 2026, a Nepali reviewer found the Haku Patasi pictures in the old
-> **v2 gallery** correct and the Gunyu Cholo and Chaubandi Cholo pictures wrong. The reviewer has
-> **yet to judge the klein pictures above**. Klein can draw Haku Patasi as a sewn skirt, give a
-> Bakkhu blouse a pointed shirt collar, or draw the apron stripes directly on the robe.
+> [**v2 gallery**](https://dress.prashansa.com.np/#gallery) correct and the Gunyu Cholo and
+> Chaubandi Cholo pictures wrong. The reviewer has **yet to judge the klein pictures above**. Klein
+> can draw Haku Patasi as a sewn skirt, give a Bakkhu blouse a pointed shirt collar, or draw the
+> apron stripes directly on the robe.
 
 ## Results
 
@@ -89,6 +90,44 @@ Bakkhu only. The gain was 0.04 points, with a 95% interval of -0.01 to 0.10. The
 zero, so the adapter missed the release rule. The app keeps klein with the written description.
 See the [round 1 and 2 report, picture sheets and ratings](results/v3/README.md).
 
+### v2 and klein side by side
+
+Both columns use the same English prompt in each row, and each number is the mean dress score from
+two blind AI raters on a scale of 1 to 5. For each dress, the eight English test prompts were ranked
+by how much the score rose from v2 to klein. The row shows the pair nearest the middle in which both
+pictures clearly show adult women.
+
+<table>
+  <tr>
+    <th>Dress and prompt</th><th>v2 Fast</th><th>FLUX.2 klein</th>
+  </tr>
+  <tr>
+    <td width="260"><b>Haku Patasi</b><br><sub>"A middle-aged Newar dancer in haku patasi and a gold tayo necklace, pausing with one heel raised."</sub></td>
+    <td align="center"><img src="assets/pair_v2_haku_patasi.jpg" width="200"
+      alt="A woman wears a large gold pendant and white cloth edged in red draped across a black outfit"><br><sub>3.0 of 5</sub></td>
+    <td align="center"><img src="assets/pair_klein_haku_patasi.jpg" width="200"
+      alt="A barefoot woman lifts one foot, with a white shawl falling beside her black wrap and bright red hem"><br><sub>4.0 of 5</sub></td>
+  </tr>
+  <tr>
+    <td width="260"><b>Gunyu Cholo</b><br><sub>"Side view of a woman pouring tea at a trail stop in gunyu cholo, the ties of her chaubandi cholo visible."</sub></td>
+    <td align="center"><img src="assets/pair_v2_gunyu_cholo.jpg" width="200"
+      alt="A woman in profile holds yellow cups beside a metal kettle, with a red patterned cloth wrapped around her hips"><br><sub>4.0 of 5</sub></td>
+    <td align="center"><img src="assets/pair_klein_gunyu_cholo.jpg" width="200"
+      alt="A woman tips a small metal pot, with red blouse ties visible above a wide yellow sash and a floral wrap"><br><sub>5.0 of 5</sub></td>
+  </tr>
+  <tr>
+    <td width="260"><b>Bakkhu</b><br><sub>"Full-length studio portrait of a woman in silk bakkhu with a striped pangden and a coral necklace. Use a plain warm background."</sub></td>
+    <td align="center"><img src="assets/pair_v2_bakkhu.jpg" width="200"
+      alt="An older woman sits with her hands clasped, wearing a white cap, a bright blue top and orange cloth across her lap"><br><sub>2.0 of 5</sub></td>
+    <td align="center"><img src="assets/pair_klein_bakkhu.jpg" width="200"
+      alt="A woman stands against a warm brown background in a pale blouse and a dark brocade robe with horizontal stripes across its lower front"><br><sub>4.0 of 5</sub></td>
+  </tr>
+</table>
+
+Stable Diffusion 1.5 used the v2 adapter in Fast mode, while FLUX.2 klein 4B used a written dress
+description and no adapter. The picture sizes also differed, and no Nepali reviewer has judged the
+klein pictures yet.
+
 ## Quick start in Google Colab
 
 1. Open the notebook with the Colab badge above. If needed, select
@@ -140,9 +179,6 @@ memory fell from 13.4 to 12.8 GiB.
 - **Set the size and seed.** Klein defaults to 640x960 and uses 4 steps. A seed lets you repeat
   the same starting noise.
 
-<img src="assets/app_example.jpg" align="right" width="180"
-  alt="SD 1.5 Fast mode image of a woman in a black sari with a red border, white shawl and red beads">
-
 ### SD 1.5 settings
 
 - **Model.** Choose base SD 1.5, the [original Nepal LoRA][nepal-lora], v1 or v2. This engine
@@ -153,13 +189,35 @@ memory fell from 13.4 to 12.8 GiB.
 - **Compare models.** Generate pictures side by side with the same prompt and seed across the
   SD 1.5 model choices.
 
-The SD 1.5 example at right used Fast mode and seed 77 on a T4. The prompt asked for a young Newari
-woman in Haku Patasi with traditional ornaments and hairstyle against a plain white background.
-The app found the dress name without a category selection.
+## Earlier results
 
-<br clear="right">
+The earlier blind tests used three independent runs of a multimodal AI model. The raters saw
+shuffled images, garment checklists and real reference photos. The model names and prompts were
+hidden.
 
-## v1 and v2 side by side
+### v2 against v1
+
+Both versions used 512x768, guidance 9, 30 steps and LoRA strength 1.0.
+See the [full v2 report](results/v2/README.md).
+
+| Test | v1 | v2 |
+|---|---:|---:|
+| Haku Patasi with the Newar category (8 seeds) | 2.42 | **3.96** |
+| Haku Patasi with no category (8 seeds) | 1.12 | 1.88 |
+| Six dresses with training photos (6 seeds each) | 2.24 | **2.91** |
+
+- With the Newar category, every v2 image had a black sari with a red border. The raters called
+  none generic. The mean was close to the target of 4.0. The plain prompt scored lower, which led
+  the app to look for a dress name and add its category description.
+- On the same seeds, v2 scored higher for Haku Patasi with the category (Wilcoxon p = 0.008) and
+  without it (p = 0.016). Across the six dresses, Chaubandi Cholo showed a clear gain in AI scores.
+  No dress showed a clear decline.
+- Daura Suruwal had six training photos and v2 still drew Western suits. The frame often cut off
+  the Dhaka topi. The test omitted the four categories with no training photos (Sari with Dhaka
+  cholo, Gurung, Sherpa and Limbu).
+
+<details>
+<summary>Older comparison of v1 and v2</summary>
 
 The project trained v1 by continuing the [original Nepal LoRA][nepal-lora] on photos of Nepali
 dress. Training v2 continued from v1. Each column below uses the same prompt and seed for both
@@ -197,32 +255,7 @@ These four pairs were chosen for their large score gains. The gain across all se
 The AI raters gave v2 a 4.0 in both the Chaubandi Cholo and Gunyu Cholo examples. They missed the
 errors the Nepali reviewer found in the old gallery.
 
-## Earlier results
-
-The earlier blind tests used three independent runs of a multimodal AI model. The raters saw
-shuffled images, garment checklists and real reference photos. The model names and prompts were
-hidden.
-
-### v2 against v1
-
-Both versions used 512x768, guidance 9, 30 steps and LoRA strength 1.0.
-See the [full v2 report](results/v2/README.md).
-
-| Test | v1 | v2 |
-|---|---:|---:|
-| Haku Patasi with the Newar category (8 seeds) | 2.42 | **3.96** |
-| Haku Patasi with no category (8 seeds) | 1.12 | 1.88 |
-| Six dresses with training photos (6 seeds each) | 2.24 | **2.91** |
-
-- With the Newar category, every v2 image had a black sari with a red border. The raters called
-  none generic. The mean was close to the target of 4.0. The plain prompt scored lower, which led
-  the app to look for a dress name and add its category description.
-- On the same seeds, v2 scored higher for Haku Patasi with the category (Wilcoxon p = 0.008) and
-  without it (p = 0.016). Across the six dresses, Chaubandi Cholo showed a clear gain in AI scores.
-  No dress showed a clear decline.
-- Daura Suruwal had six training photos and v2 still drew Western suits. The frame often cut off
-  the Dhaka topi. The test omitted the four categories with no training photos (Sari with Dhaka
-  cholo, Gurung, Sherpa and Limbu).
+</details>
 
 <details>
 <summary>All 8 seeds of the Haku Patasi test, v1 and v2</summary>

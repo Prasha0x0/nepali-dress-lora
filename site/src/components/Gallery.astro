@@ -1,5 +1,8 @@
 ---
+// The klein pictures come first. Their words and scores are in data/gallery.json. The older pictures stay for the reader's comments.
 import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import words from '../data/gallery.json';
 import outdoor from '../assets/photos/v2_haku_patasi_outdoor.jpg';
 import studio from '../assets/photos/v2_haku_patasi_studio.jpg';
 import app from '../assets/photos/app_example.jpg';
@@ -10,6 +13,22 @@ import before from '../assets/photos/cmp_v1_haku_patasi.jpg';
 import after from '../assets/photos/cmp_v2_haku_patasi.jpg';
 import galleryScript from '../scripts/gallery.ts?worker&url';
 import '../styles/reading.css';
+
+const files = import.meta.glob<ImageMetadata>('../assets/gallery/*.jpg', { eager: true, import: 'default' });
+const picture = (name: string) => {
+  const file = files[`../assets/gallery/${name}.jpg`];
+  if (!file) throw new Error(`No gallery picture: ${name}`);
+  return file;
+};
+const klein = words.klein.prints.map(print => ({ ...print, image: picture(print.image), model: 'FLUX.2 klein 4B' }));
+const rows = [0, 3, 6].map(start => klein.slice(start, start + 3));
+const pairs = words.pairs.items.map(({ dress, prompt, v2, klein: now }) => ({
+  dress, prompt,
+  prints: [
+    { ...v2, image: picture(v2.image), model: words.pairs.v2_label, subject: dress },
+    { ...now, image: picture(now.image), model: words.pairs.klein_label, subject: dress },
+  ],
+}));
 
 const model = 'SD 1.5 with v2';
 const prints = [
@@ -70,39 +89,109 @@ const hangs = [
 <section id="gallery" class="reading-section print-room" aria-labelledby="gallery-title" data-print-gallery>
   <div class="wrap">
     <header class="reading-intro">
-      <p class="eyebrow">Generated images</p>
-      <h2 id="gallery-title">Gallery</h2>
-      <p class="lead">Each title names the dress the prompt asked for. The notes below the portraits record what the model drew and what the reader recognized. Select a picture to enlarge it.</p>
+      <p class="eyebrow">{words.eyebrow}</p>
+      <h2 id="gallery-title">{words.title}</h2>
+      <p class="lead">{words.lead}</p>
     </header>
 
-    {hangs.map((hang, groupIndex) => (
-      <div class:list={['print-hang', { 'print-pair': groupIndex === 1 }]}>
-        <header class="hang-heading">
-          <h3>{hang.title}</h3>
-          {hang.note && <p>{hang.note}</p>}
-        </header>
-        <div class="print-wall">
-          {hang.prints.map(print => (
-            <figure class="gallery-print">
+    <div class="print-hang">
+      <header class="hang-heading">
+        <h3>{words.klein.title}</h3>
+        <p>{words.klein.note}</p>
+      </header>
+      {rows.map(row => (
+        <div class="print-row">
+          {row.map(print => (
+            <figure class="gallery-card">
               <a class="print-mat" href={print.image.src} data-print-link
                 aria-label={`Enlarge ${print.subject}, ${print.model}`}>
                 <Picture src={print.image} formats={['avif', 'webp']} fallbackFormat="jpg"
-                  widths={[220, 340, 420, 512]}
-                  sizes="(min-width: 1100px) 480px, (min-width: 700px) 42vw, 90vw"
+                  widths={[220, 340, 480, 640]}
+                  sizes="(min-width: 1100px) 320px, (min-width: 700px) 30vw, 78vw"
                   alt={print.alt} loading="lazy" decoding="async" />
               </a>
               <figcaption class="print-label">
                 <p class="eyebrow">{print.model}</p>
                 <p class="print-subject"><span class="sr">The prompt asked for </span>{print.subject}</p>
-                {print.score !== undefined && <p class="print-score">AI score {print.score.toFixed(1)} out of 5</p>}
+                <p class="print-score">AI score {print.score.toFixed(1)} out of 5</p>
                 <p>{print.verdict}</p>
                 <p class="print-made">An image model generated this portrait.</p>
               </figcaption>
             </figure>
           ))}
         </div>
+      ))}
+    </div>
+
+    <div class="print-hang print-versus">
+      <header class="hang-heading">
+        <h3>{words.pairs.title}</h3>
+        <p>{words.pairs.note}</p>
+      </header>
+      <div class="versus-row">
+        {pairs.map(pair => (
+          <section class="versus">
+            <header>
+              <h4>{pair.dress}</h4>
+              <p class="versus-prompt">“{pair.prompt}”</p>
+            </header>
+            <div class="versus-prints">
+              {pair.prints.map(print => (
+                <figure class="gallery-card">
+                  <a class="print-mat" href={print.image.src} data-print-link
+                    aria-label={`Enlarge ${print.subject}, ${print.model}`}>
+                    <Picture src={print.image} formats={['avif', 'webp']} fallbackFormat="jpg"
+                      widths={[220, 340, 480, 640]}
+                      sizes="(min-width: 1100px) 360px, (min-width: 700px) 34vw, 44vw"
+                      alt={print.alt} loading="lazy" decoding="async" />
+                  </a>
+                  <figcaption class="print-label">
+                    <p class="eyebrow">{print.model}</p>
+                    <p class="print-subject"><span class="sr">The prompt asked for </span>{print.subject}</p>
+                    <p class="print-score">AI score {print.score.toFixed(1)} out of 5</p>
+                    <p>{print.verdict}</p>
+                    <p class="print-made">An image model generated this portrait.</p>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
-    ))}
+    </div>
+
+    <details class="print-older">
+      <summary>{words.older.summary}</summary>
+      <p class="older-note">{words.older.note}</p>
+      {hangs.map((hang, groupIndex) => (
+        <div class:list={['print-hang', { 'print-pair': groupIndex === 1 }]}>
+          <header class="hang-heading">
+            <h3>{hang.title}</h3>
+            {hang.note && <p>{hang.note}</p>}
+          </header>
+          <div class="print-wall">
+            {hang.prints.map(print => (
+              <figure class="gallery-print">
+                <a class="print-mat" href={print.image.src} data-print-link
+                  aria-label={`Enlarge ${print.subject}, ${print.model}`}>
+                  <Picture src={print.image} formats={['avif', 'webp']} fallbackFormat="jpg"
+                    widths={[220, 340, 420, 512]}
+                    sizes="(min-width: 1100px) 480px, (min-width: 700px) 42vw, 90vw"
+                    alt={print.alt} loading="lazy" decoding="async" />
+                </a>
+                <figcaption class="print-label">
+                  <p class="eyebrow">{print.model}</p>
+                  <p class="print-subject"><span class="sr">The prompt asked for </span>{print.subject}</p>
+                  {print.score !== undefined && <p class="print-score">AI score {print.score.toFixed(1)} out of 5</p>}
+                  <p>{print.verdict}</p>
+                  <p class="print-made">An image model generated this portrait.</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      ))}
+    </details>
   </div>
 
   <dialog class="print-dialog js-only" aria-labelledby="print-dialog-title">

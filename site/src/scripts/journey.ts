@@ -45,7 +45,9 @@ function pickTier(gl: WebGL2RenderingContext): Tier {
   const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
   if (small || gl.getParameter(gl.MAX_TEXTURE_SIZE) < 8192) return TIERS.low;
   if (touch) return { ...TIERS.mid, lite: true, points: 14000 };
-  if (/Intel(?!.*Arc)|UHD|HD Graphics|Mali|Adreno [1-5]/i.test(gpu) || cores < 8) return TIERS.mid;
+  // A graphics unit inside the processor has little speed for each pixel. One canvas pixel for one CSS pixel looks right there.
+  if (/Intel(?!.*Arc)|UHD|HD Graphics/i.test(gpu)) return { ...TIERS.mid, dpr: 1 };
+  if (/Mali|Adreno [1-5]/i.test(gpu) || cores < 8) return TIERS.mid;
   return TIERS.high;
 }
 

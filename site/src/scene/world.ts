@@ -3,7 +3,7 @@
 import {
   AmbientLight, BackSide, Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, NeutralToneMapping,
   PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShaderMaterial, ShadowMaterial, SphereGeometry, SRGBColorSpace, TextureLoader,
-  Vector2, Vector3, WebGLRenderer, type Texture, type WebGLRenderTarget,
+  Texture, Vector2, Vector3, WebGLRenderer, type Object3D, type WebGLRenderTarget,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -20,6 +20,7 @@ import { createTerrace } from './props/terrace';
 import { createNewarWindow } from './props/window';
 import { Cloths } from './cloths';
 import type { FilmFrame, FilmShot } from './film-timeline';
+import { judge, learn, median, newPace } from './pace';
 import { newShot, type Shot } from './shot';
 import { Strands } from './strands';
 import type { DressId, LightRig, PlaceId, Tier } from './types';
@@ -42,7 +43,7 @@ const LEGS: { places: PlaceId[]; dress: DressId }[] = [
 const LEG_OF: Record<ActId, number> = { opening: 0, haku: 0, walk1: 1, gunyu: 1, walk2: 2, bakkhu: 2 };
 const DRESS_OF: Partial<Record<ActId, DressId>> = { opening: 'haku-patasi', haku: 'haku-patasi', gunyu: 'gunyu-cholo', bakkhu: 'bakkhu' };
 /** Long threads for each level of detail. */
-const STRANDS = [70, 130, 190];
+const STRANDS = [60, 100, 130];
 export const DRESSES: DressId[] = ['haku-patasi', 'gunyu-cholo', 'bakkhu'];
 
 /** The place that each scene of the film leaves, for the colours of the woven band. */
@@ -132,7 +133,8 @@ export class World {
   private raf = 0;
   private running = false;
   private dirty = 3;
-  private slow = 0;
+  /** What this display and this device can do. */
+  private readonly pace = newPace();
   private samples: number[] = [];
   private sampled = 0;
   private covered = false;
@@ -158,6 +160,7 @@ export class World {
   private safeTop = 0;
   private safeBottom = 0;
   private showing = false;
+  private tick = 0;
   private readonly shot = newShot();
   private readonly shot2 = newShot();
   private readonly layerA = [PLACES.courtyard, null as unknown as Plate] as [Place, Plate];
@@ -216,6 +219,7 @@ export class World {
         float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
         void main() {
           float d = length(vP);
+          if (d > 5.4 || uK < 0.004) discard;
           float broad = n(vP * 1.3) * 0.6 + n(vP * 3.1) * 0.4, fine = n(vP * vec2(38.0, 13.0)) * 0.6 + n(vP * 61.0) * 0.4;
           vec3 c = mix(uA, uB, smoothstep(0.25, 0.75, broad * 0.75 + fine * 0.25));
           c *= 0.93 + 0.14 * fine;
@@ -273,6 +277,40 @@ export class World {
     this.settled(1500);
   }
 
+  /** One heavy job in one frame: waits until the present frame is on the screen and the page has a moment. */
+  private async breath(): Promise<void> {
+    await new Promise<void>((done) => {
+      // A hidden page has no frames.
+      if (document.hidden) { setTimeout(done, 30); return; }
+      requestAnimationFrame(() => { if ('requestIdleCallback' in window) requestIdleCallback(() => done(), { timeout: 160 }); else setTimeout(done, 8); });
+    });
+    this.alive();
+  }
+
+  /** Prepares the shaders of a part before it shows for the first time. */
+  private async compileLater(object: Object3D): Promise<void> {
+    const job = this.renderer.compileAsync(object, this.camera, this.scene);
+    this.compiling.add(job);
+    try { await job; } catch { /* It compiles at its first frame then. */ } finally { this.compiling.delete(job); }
+  }
+
+  /** A picture that is decoded outside the main thread, and goes to the graphics card in a frame of its own. */
+  private readonly picture = async (url: string): Promise<Texture> => {
+    let map: Texture;
+    try {
+      const r = await fetch(url, { signal: this.end.signal });
+      if (!r.ok) throw new Error(`${url}: ${r.status}`);
+      map = new Texture(await createImageBitmap(await r.blob(), { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+      map.flipY = false;
+      map.needsUpdate = true;
+    } catch {
+      this.alive();
+      map = await this.tex.loadAsync(url);
+    }
+    this.alive();
+    return map;
+  };
+
   private async compile(dress: Dress): Promise<void> {
     const job = this.renderer.compileAsync(dress.object, this.camera, this.scene);
     this.compiling.add(job);
@@ -285,12 +323,18 @@ export class World {
     if (!job) {
       job = (async () => {
         const small = this.tier.id === 'low' || (this.w < 700 && this.dpr * this.h < 1500);
-        const [map, depth] = await Promise.all([this.tex.loadAsync(artUrl(id, small, this.tall)), this.tex.loadAsync(depthUrl(id, this.tall))]);
+        const [map, depth] = await Promise.all([this.picture(artUrl(id, small, this.tall)), this.picture(depthUrl(id, this.tall))]);
         await this.prepare();
-        this.plates.set(id, preparePlate(map, depth, Math.min(4, this.renderer.capabilities.getMaxAnisotropy())));
+        const plate = preparePlate(map, depth, Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
         this.renderer.initTexture(map);
-        this.buildPiece(id);
+        this.renderer.initTexture(depth);
+        await this.breath();
         this.env(id);
+        await this.breath();
+        this.buildPiece(id);
+        for (const p of this.pieces.get(id)!) await this.compileLater(p.group);
+        this.alive();
+        this.plates.set(id, plate);
         this.wake();
       })();
       this.plateJobs.set(id, job);
@@ -339,6 +383,7 @@ export class World {
     const m = model(id);
     const file = await this.grab(modelUrl(m, lite));
     await this.prepare();
+    await this.breath();
     const g = await this.gltf.parseAsync(file, '');
     this.alive();
     const dress = new Dress(m, g.scene, this.tier.shadows);
@@ -346,8 +391,10 @@ export class World {
     dress.object.visible = false;
     this.scene.add(dress.object);
     try {
+      for (const map of dress.maps()) { await this.breath(); this.renderer.initTexture(map); }
       await this.compile(dress);
-      this.alive();
+      await this.breath();
+      dress.warm = true;
     } catch (e) {
       this.scene.remove(dress.object);
       dress.dispose();
@@ -396,6 +443,9 @@ export class World {
     this.measure();
     await this.uncovered();
     const first = LEG_OF[this.current()];
+    void this.probe().then(() => { this.measured = true; this.wake(); });
+    void this.compileLater(this.overlay);
+    void this.compileLater(this.contact);
     for (let round = 1; ; round++) {
       try { await this.loadPlate(LEGS[first]!.places[0]!); break; } catch (e) {
         this.alive();
@@ -453,7 +503,7 @@ export class World {
     if (!this.filmJob) {
       this.cloths ??= this.addCloths();
       const cloths = this.cloths;
-      this.filmJob = cloths.load(stepUrls, (t) => this.renderer.initTexture(t), () => this.alive()).then(async () => {
+      this.filmJob = cloths.load(stepUrls, this.picture, async (t) => { await this.breath(); this.renderer.initTexture(t); }).then(async () => {
         await this.renderer.compileAsync(cloths.group, this.camera, this.scene);
         this.settled(1000);
         this.wake();
@@ -493,6 +543,7 @@ export class World {
     if (!this.strands) {
       this.strands = new Strands(STRANDS[this.tier.detail]!, [18, 28, 40][this.tier.detail]!);
       this.scene.add(this.strands.object);
+      void this.compileLater(this.strands.object);
     }
     this.wake();
   }
@@ -664,7 +715,7 @@ export class World {
 
   wake(): void {
     this.dirty = 3;
-    if (!this.running && !document.hidden && !this.disposed) {
+    if (!this.running && this.measured && this.plates.size && !document.hidden && !this.disposed) {
       this.running = true;
       this.last = 0;
       this.raf = requestAnimationFrame(this.frame);
@@ -689,7 +740,7 @@ export class World {
     const busy = this.draw(dt);
     if (rest) {
       this.dirty = busy ? 3 : this.dirty - 1;
-      if (this.dirty <= 0) this.stop();
+      if (this.dirty <= 0) { this.stop(); void this.probe(); }
     }
   };
 
@@ -697,7 +748,7 @@ export class World {
   private settled(ms = 600): void {
     this.samples = [];
     this.sampled = 0;
-    this.slow = 0;
+    this.pace.slow = 0;
     this.quiet = Math.max(this.quiet, performance.now() + ms);
   }
 
@@ -708,18 +759,37 @@ export class World {
     this.samples.push(ms);
     this.sampled += ms;
     if (this.samples.length < 45 && (this.sampled < 3000 || this.samples.length < 6)) return;
-    this.samples.sort((a, b) => a - b);
-    const mid = this.samples[this.samples.length >> 1]!;
-    this.samples = [];
+    const mid = median(this.samples);
+    this.samples.length = 0;
     this.sampled = 0;
-    if (mid < 1000 / this.tier.fps + 9) { this.slow = 0; return; }
-    // One slow series can have another reason. Two in a row are the device.
-    if (++this.slow < 2) return;
-    this.slow = 0;
-    const next = mid > 40 ? this.on.slower?.(this.tier) : null;
-    if (next) { this.stepDown(next); return; }
-    if (this.dpr > 0.75) { this.dpr = Math.max(0.7, this.dpr * 0.8); this.resize(); }
-    else if (this.key.castShadow) { this.key.castShadow = false; this.key.shadow.dispose(); this.shadowCatcher.visible = false; }
+    const step = judge(this.pace, mid, 1000 / this.tier.fps, { dpr: this.dpr, canTier: this.canTier && this.tier.id !== 'low', shadows: this.key.castShadow });
+    if (step.do === 'cut' || step.do === 'undo') { this.dpr = step.dpr; const { slow, cut } = this.pace; this.resize(); this.pace.slow = slow; this.pace.cut = cut; }
+    else if (step.do === 'tier') { const next = this.on.slower?.(this.tier); if (next) this.stepDown(next); else this.canTier = false; }
+    else if (step.do === 'shadows') { this.key.castShadow = false; this.key.shadow.dispose(); this.shadowCatcher.visible = false; }
+  }
+
+  private canTier = true;
+  /** The display is measured, so the first picture can come. */
+  private measured = false;
+  private probing = false;
+  /** Measures the display while nothing is drawn: before the first picture, and once in each pause. */
+  private probe(): Promise<void> {
+    if (this.probing) return Promise.resolve();
+    this.probing = true;
+    return new Promise((done) => {
+      const gaps: number[] = [];
+      let last = 0;
+      const next = (now: number) => {
+        if (last) gaps.push(now - last);
+        last = now;
+        if (this.disposed || document.hidden || this.running || gaps.length >= 20) {
+          if (gaps.length >= 20) learn(this.pace, gaps);
+          this.probing = false;
+          done();
+        } else requestAnimationFrame(next);
+      };
+      requestAnimationFrame(next);
+    });
   }
 
   private stepDown(tier: Tier): void {
@@ -903,8 +973,8 @@ export class World {
 
   // ---------- painting a shot
 
-  /** Paints one shot into the part of the screen below `top` (1 is the full height). */
-  private paint(s: Shot, top = 1): void {
+  /** Paints one shot into the screen between `bottom` and `top` (0 is the lower edge, 1 the upper edge). */
+  private paint(s: Shot, top = 1, bottom = 0): void {
     const r = this.renderer;
     const plateA = this.plates.get(s.from) ?? this.plates.get('courtyard') ?? this.plates.values().next().value;
     if (!plateA) return;
@@ -965,7 +1035,8 @@ export class World {
     for (let i = 0; i < 3; i++) {
       const o = this.slots.get(DRESSES[i]!)!, f = s.figures[i]!;
       if (o.dress) {
-        o.dress.setReveal(f.mesh);
+        // A new model goes to the graphics card in one frame before it is needed. Nothing of it shows yet.
+        if (o.dress.warm && f.mesh === 0) { o.dress.setReveal(0.0031); o.dress.shade(false); o.dress.warm = false; } else o.dress.setReveal(f.mesh);
         if (f.mesh > 0) {
           o.dress.object.position.x = f.x;
           o.dress.turntable.rotation.y = f.yaw;
@@ -994,14 +1065,19 @@ export class World {
       r.setScissorTest(true);
       r.clearDepth();
     } else {
+      // What the next picture covers needs no paint.
+      if (bottom > 0) { r.setScissor(0, Math.floor(Math.min(1, bottom) * this.h), this.w, this.h); r.setScissorTest(true); }
       r.setClearColor(this.fog.color, 1);
       r.clear();
     }
     this.layerA[0] = pf; this.layerA[1] = plateA;
     if (plateB) { this.layerB[0] = pt; this.layerB[1] = plateB; }
-    this.backdrop.render(r, this.time, this.layerA, plateB && s.to ? this.layerB : null, mix, 0, this.veil, s.dim, s.blur);
+    // The painting behind the film may have fewer pixels on a slow graphics card, and out of focus it needs only a few.
+    const fine = !this.showing ? 1 : s.blur > 0.995 ? 0.4 : this.tier.detail < 2 ? 0.7 : 1;
+    if (fine < 1) this.backdrop.renderSmall(r, fine, this.time, this.layerA, plateB && s.to ? this.layerB : null, mix, this.veil, s.dim, s.blur);
+    else this.backdrop.render(r, this.time, this.layerA, plateB && s.to ? this.layerB : null, mix, 0, this.veil, s.dim, s.blur);
     r.render(this.scene, this.camera);
-    if (cut) r.setScissorTest(false);
+    if (cut || bottom > 0) r.setScissorTest(false);
   }
 
   /** The woven band. The warp is the cloth of the dress that we leave. The weft is the cloth of the dress that comes. */
@@ -1016,23 +1092,27 @@ export class World {
     this.pointer.lerp(this.pointerTo, damp(dt, 2.6));
     this.showing = true;
     for (const s of this.slots.values()) { s.dress?.update(dt, false); if (s.cloud) s.fresh = Math.min(1, s.fresh + dt / 1.4); }
+    // The sun stands still and the dress turns slowly, so its shadow needs no new map for each frame.
+    const shadows = this.renderer.shadowMap;
+    shadows.autoUpdate = false;
+    shadows.needsUpdate = this.tick++ % 3 === 0;
+    const half = 0.085, edge = frame.weave * (1 + 2 * half) - half, enter = this.act('opening').enter;
     this.filmShot(frame.a, this.shot);
-    this.paint(this.shot);
+    this.paint(this.shot, 1, Math.max(frame.weave > 0 ? edge : 0, enter * (1 + 2 * WEAVE_HALF) - WEAVE_HALF));
     if (frame.weave > 0) {
-      const half = 0.085, edge = frame.weave * (1 + 2 * half) - half;
       if (edge > 0) { this.filmShot(frame.b, this.shot); this.paint(this.shot, edge); }
       this.band(edge, SCENE_PLACE[frame.a.scene]!, SCENE_PLACE[frame.b.scene]!, this.time, half);
     }
     this.showing = false;
-    const enter = this.act('opening').enter;
+    shadows.autoUpdate = true;
     if (enter <= 0) return;
-    const edge = enter * (1 + 2 * WEAVE_HALF) - WEAVE_HALF;
-    if (edge > 0 && this.plates.has('courtyard')) {
+    const line = enter * (1 + 2 * WEAVE_HALF) - WEAVE_HALF;
+    if (line > 0 && this.plates.has('courtyard')) {
       this.shot2.strands = this.shot2.cloth = 0;
       this.journeyShot(this.shot2, dt);
-      this.paint(this.shot2, edge);
+      this.paint(this.shot2, line);
     }
-    this.band(edge, 'courtyard', 'terraces', this.film?.playing ? this.time : 0);
+    this.band(line, 'courtyard', 'terraces', this.film?.playing ? this.time : 0);
   }
 
   private draw(dt: number): boolean {
@@ -1119,7 +1199,7 @@ export class World {
     for (const s of this.slots.values()) { s.dress?.dispose(); s.cloud?.dispose(); s.nextCloud?.dispose(); }
     for (const l of this.pieces.values()) for (const p of l) p.dispose();
     for (const e of this.envs.values()) e.dispose();
-    for (const p of this.plates.values()) { p.map.dispose(); p.depth.dispose(); }
+    for (const p of this.plates.values()) for (const t of [p.map, p.depth]) { t.dispose(); (t.image as Partial<ImageBitmap> | null)?.close?.(); }
     for (const mesh of [this.shadowCatcher, this.contact]) {
       mesh.geometry.dispose();
       (mesh.material as ShaderMaterial).dispose();

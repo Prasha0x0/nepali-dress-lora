@@ -1,6 +1,6 @@
 // Three hanging cloths with real saved steps of the image model. From one step to the next, each thread of the cloth
 // changes at its own moment. No picture is blended with another one: a thread shows the old step or the new step.
-import { Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Texture, TextureLoader } from 'three';
+import { Color, CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, ShaderMaterial, Texture } from 'three';
 import type { Detail } from './types';
 
 const WIDTH = 1, HEIGHT = 1.5, FRINGE = 0.06, TOP = 1.68;
@@ -99,15 +99,13 @@ export class Cloths {
   }
 
   /** One list of pictures for each cloth, in the order of the steps. */
-  async load(files: readonly (readonly string[])[], use: (t: Texture) => void, alive: () => void): Promise<void> {
-    const loader = new TextureLoader();
-    const all = await Promise.all(files.map((run) => Promise.all(run.map((f) => loader.loadAsync(f)))));
-    alive();
-    all.forEach((run, i) => {
+  async load(files: readonly (readonly string[])[], get: (url: string) => Promise<Texture>, use: (t: Texture) => Promise<void>): Promise<void> {
+    const all = await Promise.all(files.map((run) => Promise.all(run.map(get))));
+    for (const [i, run] of all.entries()) {
       // The shader writes display values, so the pictures stay in sRGB without a conversion.
-      for (const t of run) { t.colorSpace = '' as typeof t.colorSpace; t.anisotropy = 4; use(t); }
+      for (const t of run) { t.colorSpace = '' as typeof t.colorSpace; t.anisotropy = 4; await use(t); }
       this.items[i]!.steps = run;
-    });
+    }
     this.ready = true;
   }
 

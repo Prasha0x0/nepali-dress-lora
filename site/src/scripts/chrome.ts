@@ -62,6 +62,17 @@ still?.addEventListener('click', () => {
 reduced.addEventListener('change', () => { syncStill(); dispatchEvent(new Event('dress:still')); });
 syncStill();
 
+// A page that comes back from the browser's memory can be older than the last choice on another page.
+addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  const saved = read('dress-theme');
+  if (saved === 'light' || saved === 'dark') root.dataset.theme = saved; else delete root.dataset.theme;
+  syncTheme();
+  motion = read('dress-still');
+  syncStill();
+  dispatchEvent(new Event('dress:still'));
+});
+
 const menu = document.getElementById('menu-toggle');
 const nav = document.getElementById('site-nav');
 const setMenu = (open: boolean) => {

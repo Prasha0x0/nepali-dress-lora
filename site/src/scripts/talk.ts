@@ -99,6 +99,14 @@ function startTalk(root: HTMLElement): void {
     }
   }
 
+  /** Pictures of slides that nobody has opened yet have to load before the print. */
+  async function printAll(): Promise<void> {
+    const pictures = Array.from(root.querySelectorAll<HTMLImageElement>('.talk-stage img'));
+    for (const picture of pictures) picture.loading = 'eager';
+    await Promise.all(pictures.map(picture => picture.decode().catch(() => {})));
+    window.print();
+  }
+
   async function fullscreen(): Promise<void> {
     if (full.disabled) return;
     try {
@@ -140,11 +148,12 @@ function startTalk(root: HTMLElement): void {
       case 'prev': go(index - 1); break;
       case 'next': go(index + 1); break;
       case 'full': void fullscreen(); break;
-      case 'print': window.print(); break;
+      case 'print': void printAll(); break;
       case 'more': button.setAttribute('aria-expanded', String(tools.toggleAttribute('data-more'))); break;
     }
   });
 
+  addEventListener('beforeprint', () => root.querySelectorAll('img').forEach(picture => { picture.loading = 'eager'; }));
   progress.addEventListener('input', () => go(progress.valueAsNumber - 1, false));
 
   document.addEventListener('keydown', event => {

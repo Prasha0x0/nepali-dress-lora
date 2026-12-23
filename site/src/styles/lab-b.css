@@ -60,7 +60,7 @@
 /* 6. Say it in Nepali */
 .speaker { display: grid; gap: var(--s-6); }
 .speaker-ask { display: grid; gap: var(--s-2); }
-.speaker textarea { width: 100%; padding: .7rem 1rem; border: 1px solid var(--muted); border-radius: 0; background: var(--card); color: var(--ink); font: 400 clamp(1.25rem, 1rem + 1vw, 1.7rem)/1.6 var(--display); resize: vertical; }
+.speaker textarea { width: 100%; field-sizing: content; min-height: 6.5rem; padding: .7rem 1rem; border: 1px solid var(--muted); border-radius: 0; background: var(--card); color: var(--ink); font: 400 clamp(1.25rem, 1rem + 1vw, 1.7rem)/1.6 var(--display); resize: vertical; }
 .lb-examples { display: grid; gap: var(--s-2); margin: var(--s-2) 0 0; padding: 0; border: 0; min-width: 0; }
 .lb-examples legend { padding: 0 0 var(--s-1); font-weight: 650; }
 .lb-examples button { min-height: 44px; padding: .5rem .9rem; border: 0; border-inline-start: 4px solid var(--brass); background: var(--paper-2); color: var(--ink); text-align: start; line-height: 1.5; }

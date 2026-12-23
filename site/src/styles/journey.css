@@ -46,7 +46,9 @@ html[data-still] .act-stage, html[data-still] .act-stage.act-form { height: 170s
 .act-walk[data-act='walk2'] .walk-line { left: auto; right: max(var(--gutter), (100vw - var(--wide)) / 2); }
 
 /* The header is dark glass while the journey is behind it. */
-html:not([data-past]) .site-head[data-glass] { background: rgb(20 15 26 / .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom-color: rgb(240 220 180 / .34); box-shadow: none; }
+html:not([data-past]) .site-head[data-glass] { background: rgb(24 19 32 / .94); border-bottom-color: rgb(240 220 180 / .34); box-shadow: none; }
+/* The blur comes with the 3D view. Without a graphics card it would cost more than the whole film. */
+html[data-world='ready']:not([data-past]) .site-head[data-glass] { background: rgb(20 15 26 / .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 html:not([data-past]) .site-head[data-glass] :is(.brand, .icon-btn), html:not([data-past]) .site-head[data-glass] .brand [lang='ne'] { color: #fbf4e6; }
 @media (min-width: 900px) {
   html:not([data-past]) .site-head[data-glass] nav a { color: #fbf4e6; }
@@ -55,6 +57,16 @@ html:not([data-past]) .site-head[data-glass] :is(.brand, .icon-btn), html:not([d
 @media (max-width: 899px) { html:not([data-past]) .site-head[data-glass]:has(nav[data-open]) { background: rgb(20 15 26); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 .sheet { position: relative; z-index: 2; background: var(--paper); }
+/* The browser lays out these parts when the visitor comes near. Search in the page and links still find them. */
+/* The heights are close to the real ones, so the scroll bar and the links do not jump. The sources are short and need none. */
+.sheet > section:not(#sources) { content-visibility: auto; contain-intrinsic-size: auto var(--about, 1800px); }
+#noise { --about: 2960px; }
+#results { --about: 10800px; }
+#gallery { --about: 5080px; }
+@media (min-width: 720px) { #noise { --about: 2840px; } #paper { --about: 1530px; } #results { --about: 7800px; } #gallery { --about: 4600px; } }
+@media (min-width: 1000px) { #noise { --about: 1910px; } #paper { --about: 1400px; } #results { --about: 7900px; } #gallery { --about: 5200px; } }
+.stage > .plate { content-visibility: auto; }
+@media print { .sheet > section:not(#sources), .stage > .plate { content-visibility: visible; } }
 
 @media (max-width: 899px) {
   .former { right: var(--gutter); bottom: 16px; }

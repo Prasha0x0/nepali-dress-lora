@@ -2,6 +2,7 @@
 import type { World as WorldType } from '../scene/world';
 import type { DressId, Tier } from '../scene/types';
 import { mountFilm } from './film';
+import type { Probe } from './gl-probe';
 
 const root = document.documentElement;
 const query = new URLSearchParams(location.search);
@@ -72,7 +73,7 @@ async function liteFilm(): Promise<void> {
   if (!film || !slot) return;
   try {
     const { startLite } = await import('../scene/film-lite');
-    startLite(slot, film);
+    await startLite(slot, film);
   } catch (e) {
     film.fail();
     if (import.meta.env.DEV || query.has('debug')) console.warn(e);
@@ -81,6 +82,21 @@ async function liteFilm(): Promise<void> {
 
 /** Some browsers give a software renderer without a word. It is much too slow for the world. */
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software rasterizer/i;
+
+/** Is there a usable graphics card? A worker finds out, because the question alone can stop the page for half a second. */
+async function probe(attributes: WebGLContextAttributes): Promise<Probe['gl']> {
+  if (!('OffscreenCanvas' in window) || !('Worker' in window)) return 'unknown';
+  let worker: Worker | undefined;
+  try {
+    return await new Promise<Probe['gl']>((done) => {
+      worker = new Worker(new URL('./gl-probe.ts', import.meta.url), { type: 'module' });
+      worker.onmessage = ({ data }: MessageEvent<Probe>) => done(data.gl);
+      worker.onerror = () => done('unknown');
+      setTimeout(done, 4000, 'unknown');
+      worker.postMessage(attributes);
+    });
+  } catch { return 'unknown'; } finally { worker?.terminate(); }
+}
 
 async function start(asked = false): Promise<void> {
   const host = document.getElementById('world');
@@ -91,12 +107,15 @@ async function start(asked = false): Promise<void> {
     return;
   }
   if (!host || query.get('gl') === 'off' || query.get('film') === 'lite') { flat(); await idle(); return liteFilm(); }
-  await idle();
   const canvas = document.createElement('canvas');
   const software = query.get('gl') === 'software';
   // Smooth edges must be asked for before the context exists. The low tier does without them.
   const antialias = !saving && !(forced ? forced === 'low' : small || known() === 'low');
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias, depth: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !software });
+  const attributes: WebGLContextAttributes = { alpha: false, antialias, depth: true, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !software };
+  await idle();
+  const card = software ? 'yes' : await probe(attributes);
+  if (card === 'no') { flat(); return liteFilm(); }
+  const gl = canvas.getContext('webgl2', attributes) as WebGL2RenderingContext | null;
   const info = gl?.getExtension('WEBGL_debug_renderer_info');
   if (!gl || (!software && SOFTWARE.test(String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))))) {
     gl?.getExtension('WEBGL_lose_context')?.loseContext();

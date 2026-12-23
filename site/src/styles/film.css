@@ -13,10 +13,11 @@ html:not(.js) .film { height: auto; min-height: 100svh; }
 .film-cue[data-side='right'] { left: auto; right: var(--edge); }
 .film-title { --show: 1; }
 
-/* Words that stand on the dusk painting. The shade is part of the picture: it is as wide as the free side. */
-.film-title::before, .film-say::before, .film-score::before { content: ''; position: absolute; z-index: -1; inset: -26svh -6vw -26svh -34vw; background: radial-gradient(closest-side, rgb(14 11 22 / .7), rgb(14 11 22 / .52) 45%, rgb(14 11 22 / .2) 74%, transparent); }
+/* Words that stand on the dusk painting. The shade is as wide as the free side. It is only a soft gradient, so the browser
+   paints it at an eighth of its size and stretches it. At full size, it was the slowest part of the first picture. */
+.film-title::before, .film-say::before, .film-score::before { content: ''; position: absolute; z-index: -1; top: -26svh; left: -34vw; width: calc((100% + 40vw) / 8); height: calc((100% + 52svh) / 8); transform: scale(8); transform-origin: 0 0; will-change: transform; background: radial-gradient(closest-side, rgb(14 11 22 / .7), rgb(14 11 22 / .52) 45%, rgb(14 11 22 / .2) 74%, transparent); }
 .film-title { width: min(40rem, 48vw); }
-.film-title h1 { color: inherit; font-size: var(--hero); max-width: 10ch; text-shadow: 0 2px 22px rgb(14 11 22 / .6); }
+.film-title h1 { color: inherit; font-size: var(--hero); max-width: 10ch; }
 .film-premise { margin-top: var(--s-4); max-width: 25rem; font-size: var(--lead); line-height: 1.45; color: #f1e8d8; text-wrap: balance; text-shadow: 0 1px 12px rgb(14 11 22 / .8); }
 .film-big { font: 420 clamp(2.2rem, 1rem + 3.1vw, 4.1rem)/1.06 var(--display); letter-spacing: -.02em; text-wrap: balance; text-shadow: 0 2px 18px rgb(14 11 22 / .6); }
 .film .film-go { margin-top: var(--s-5); min-height: 48px; background: #f0dcb4; border-color: #f0dcb4; color: #231a12; pointer-events: auto; }
@@ -53,6 +54,8 @@ html:not(.js) .film { height: auto; min-height: 100svh; }
 .film-bar { position: absolute; inset: auto 0 0; z-index: 2; display: grid; grid-template-columns: auto minmax(60px, 1fr) auto auto; align-items: center; gap: 0 clamp(12px, 2vw, 32px); min-height: var(--film-bar); padding: 6px var(--edge) max(6px, env(safe-area-inset-bottom)); background: var(--paper); color: var(--ink); border-top: 1px solid var(--rule); box-shadow: inset 0 3px 0 var(--paper), inset 0 4px 0 var(--border); font-size: .95rem; font-weight: 560; }
 .film .film-toggle { min-width: 7rem; min-height: 44px; padding: 8px 14px; }
 .film-toggle[hidden], .film-transport[hidden], .film-note[hidden] { display: none; }
+/* The player keeps its place until the script fills it, so nothing moves. */
+html.js .film:not([data-state='failed']) :is(.film-toggle, .film-transport)[hidden] { display: inline-flex; visibility: hidden; }
 .film-toggle svg { width: 15px; height: 15px; fill: currentColor; }
 .film-toggle[data-action='pause'] .i-play, .film-toggle:not([data-action='pause']) .i-pause { display: none; }
 .film-transport { position: relative; grid-column: 2; height: 48px; min-width: 0; --played: 0; }
@@ -82,7 +85,7 @@ html:not(.js) .film-transcript { position: static; width: auto; max-height: none
 @media (max-aspect-ratio: 9/10) {
   .film { --film-bar: 104px; --edge: var(--gutter); }
   .film-cue, .film-cue[data-side='right'] { top: auto; bottom: 14px; left: var(--edge); right: var(--edge); width: auto; max-width: 34rem; margin-inline: auto; transform: translateY(calc((1 - var(--show, 0)) * 14px)); }
-  .film-title::before, .film-say::before, .film-score::before { inset: -18svh calc(-1 * var(--edge) - 20vw) -60px; background: linear-gradient(transparent, rgb(14 11 22 / .62) 42%, rgb(14 11 22 / .82)); }
+  .film-title::before, .film-say::before, .film-score::before { width: auto; height: auto; transform: none; will-change: auto; inset: -18svh calc(-1 * var(--edge) - 20vw) -60px; background: linear-gradient(transparent, rgb(14 11 22 / .62) 42%, rgb(14 11 22 / .82)); }
   .film-score { width: auto; }
   .film-title { bottom: 28px; }
   .film-title h1 { font-size: clamp(2.9rem, 13vw, 5.4rem); }

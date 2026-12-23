@@ -374,7 +374,10 @@ await run('film hands over to the path and takes back', nothing, async (page, ex
 const slide = (page, s) => page.evaluate((s) => { const r = document.querySelector('[data-film-range]'); r.value = String(s); r.dispatchEvent(new Event('input')); }, s);
 /** How bright the middle of the light film is. An empty or lost picture is near 0. */
 const light = (page) => page.evaluate(() => {
-  const c = document.querySelector('[data-film-stage] canvas'), d = c.getContext('2d').getImageData(0, c.height * 0.3, c.width, c.height * 0.4).data;
+  // The canvas can belong to a worker, so its picture is copied first.
+  const own = document.querySelector('[data-film-stage] canvas'), c = Object.assign(document.createElement('canvas'), { width: own.width, height: own.height });
+  c.getContext('2d').drawImage(own, 0, 0);
+  const d = c.getContext('2d').getImageData(0, c.height * 0.3, c.width, c.height * 0.4).data;
   let sum = 0;
   for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
   return sum / (d.length / 4) / 3;
@@ -409,8 +412,8 @@ await run('light film keeps its picture in a new window size', nothing, async (p
   for (const width of [700, 560, 640]) {
     await page.setViewportSize({ width, height: 480 });
     const dark = await page.evaluate(async () => {
-      const c = document.querySelector('[data-film-stage] canvas'), g = c.getContext('2d');
-      for (let i = 0; i < 12; i++) { await new Promise((r) => requestAnimationFrame(r)); const d = g.getImageData(c.width >> 1, c.height >> 1, 1, 1).data; if (d[0] + d[1] + d[2] === 0) return true; }
+      const c = document.querySelector('[data-film-stage] canvas'), g = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+      for (let i = 0; i < 12; i++) { await new Promise((r) => requestAnimationFrame(r)); g.clearRect(0, 0, 1, 1); g.drawImage(c, c.width >> 1, c.height >> 1, 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; if (d[0] + d[1] + d[2] === 0) return true; }
       return false;
     });
     expect(`no empty frame at ${width}`, !dark);

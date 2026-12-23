@@ -105,7 +105,7 @@
 .model { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 58cqw; mask-image: linear-gradient(90deg, transparent, #000 25%); }
 .model img { position: absolute; width: 100%; height: auto; top: -2cqw; }
 [data-topic='description'] .slide-sheet { justify-content: start; }
-[data-topic='description'] h2 { font-size: 4.6cqw; }
+[data-topic='description'] h2 { font-size: 4.3cqw; }
 .phrases { position: absolute; left: 5cqw; top: 17cqw; width: 41cqw; margin: 0; }
 .phrases p { height: 7.1875cqw; display: grid; align-items: center; border-bottom: 1px solid #6d5846; font: 420 2.6cqw/1.15 var(--display); color: var(--ink); }
 .leads { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -120,7 +120,7 @@
 .test-cloth { display: grid; gap: .8cqw; }
 .lane { display: grid; grid-template-columns: 15cqw 1fr; align-items: center; }
 .lane strong { font: 460 1.9cqw/1.1 var(--display); color: var(--ink); padding-inline-end: 1cqw; }
-.lane svg { width: 100%; height: 7cqw; }
+.lane svg { width: 100%; height: 6.2cqw; }
 .lane-weft { stroke: var(--rule); stroke-width: 2; }
 .lane-warp { stroke: var(--dye); stroke-width: 2; }
 .lane rect { fill: var(--dye); }
@@ -225,9 +225,9 @@
 .talk-dialog:not(:has([data-panel='overview']:not([hidden]))) { width: min(44rem, calc(100% - 1.5rem)); }
 .talk-dialog [data-panel='notes'] { font-size: 1.2rem; line-height: 1.6; }
 .talk-dialog::backdrop { background: rgb(10 16 22 / .75); }
-.talk-dialog header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1rem; }
-.talk-dialog header h2 { font-size: 1.9rem; }
-.talk-dialog header button { border: 1px solid var(--rule); }
+.talk-dialog > header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1rem; }
+.talk-dialog > header h2 { font-size: 1.9rem; }
+.talk-dialog > header button { border: 1px solid var(--rule); }
 .overview-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1rem; }
 .overview-list a { display: block; min-height: 44px; color: var(--ink); text-decoration: none; }
 .overview-name { display: block; padding-block: .5rem; line-height: 1.35; }

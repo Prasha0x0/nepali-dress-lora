@@ -90,3 +90,4 @@
 
   .about-section h2 { max-width: 14ch; }
 }
+@media (max-width: 899px) { html:not(.js) .about { padding-top: var(--s-7); } }

@@ -41,6 +41,10 @@ async function check(label, run) {
 
 async function settle(page) {
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  // Text that still fades in has no final contrast.
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(animation => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+    .map(animation => animation.finished.catch(() => {}))).then(() => {}));
 }
 
 async function focusWalk(page) {
@@ -345,11 +349,13 @@ async function httpChecks(origin, route) {
 
 async function runPage(browser, origin, part, route, preset, width, theme, mode, label) {
   const options = deviceOptions(preset);
-  const page = await browser.newPage({
+  // The accessibility scan needs a page of a context of its own.
+  const context = await browser.newContext({
     ...options, viewport: { ...options.viewport, width }, colorScheme: theme, serviceWorkers: 'block',
     reducedMotion: mode === 'still' || part === 'layout' ? 'reduce' : 'no-preference',
     javaScriptEnabled: mode !== 'static',
   });
+  const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const errors = [];
   const expected404 = url => route === '/404' && url === origin + '/404';
@@ -404,7 +410,7 @@ async function runPage(browser, origin, part, route, preset, width, theme, mode,
       }
     }
     assert.deepEqual(errors, [], label);
-  } finally { await page.close(); }
+  } finally { await context.close(); }
 }
 
 async function transfer(browser, origin) {

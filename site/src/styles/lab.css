@@ -94,7 +94,7 @@
 /* 2. You be the judge */
 .judge { display: grid; gap: var(--s-5); }
 .judge-print img, img.judge-print { width: 100%; height: auto; }
-.judge-print { justify-self: center; width: min(100%, 27rem); border: 10px solid #3a2719; box-shadow: 0 0 0 1px #6f4e31, 0 24px 50px rgb(0 0 0 / .5); background: #3a2719; }
+.judge-print { align-self: start; justify-self: center; width: min(100%, 27rem); border: 10px solid #3a2719; box-shadow: 0 0 0 1px #6f4e31, 0 24px 50px rgb(0 0 0 / .5); background: #3a2719; }
 .judge-panel { display: grid; align-content: start; justify-items: start; gap: var(--s-4); min-width: 0; }
 .judge-panel h3 { font-size: 1.4rem; color: var(--brass); }
 .judge-prompt { font: 420 clamp(1.5rem, 1.1rem + 1.7vw, 2.3rem)/1.2 var(--display); color: var(--ink); }
@@ -176,3 +176,5 @@
   .lab-piece table { font-size: .85rem; }
   .lab-piece :is(th, td) { padding-inline: .2rem; }
 }
+/* Without scripts the header of a small screen stands in the page, not over it. */
+@media (max-width: 899px) { html:not(.js) .cloth-lab { padding-top: 0; } }

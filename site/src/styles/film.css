@@ -14,8 +14,8 @@ html:not(.js) .film { height: auto; min-height: 100svh; }
 .film-title { --show: 1; }
 
 /* Words that stand on the dusk painting. The shade is as wide as the free side. It is only a soft gradient, so the browser
-   paints it at an eighth of its size and stretches it. At full size, it was the slowest part of the first picture. */
-.film-title::before, .film-say::before, .film-score::before { content: ''; position: absolute; z-index: -1; top: -26svh; left: -34vw; width: calc((100% + 40vw) / 8); height: calc((100% + 52svh) / 8); transform: scale(8); transform-origin: 0 0; will-change: transform; background: radial-gradient(closest-side, rgb(14 11 22 / .7), rgb(14 11 22 / .52) 45%, rgb(14 11 22 / .2) 74%, transparent); }
+   paints it at a quarter of its size and stretches it. At full size, it was the slowest part of the first picture. */
+.film-title::before, .film-say::before, .film-score::before { content: ''; position: absolute; z-index: -1; top: -26svh; left: -34vw; width: calc((100% + 40vw) / 4); height: calc((100% + 52svh) / 4); transform: scale(4); transform-origin: 0 0; will-change: transform; background: radial-gradient(closest-side, rgb(14 11 22 / .7), rgb(14 11 22 / .52) 45%, rgb(14 11 22 / .2) 74%, transparent); }
 .film-title { width: min(40rem, 48vw); }
 .film-title h1 { color: inherit; font-size: var(--hero); max-width: 10ch; }
 .film-premise { margin-top: var(--s-4); max-width: 25rem; font-size: var(--lead); line-height: 1.45; color: #f1e8d8; text-wrap: balance; text-shadow: 0 1px 12px rgb(14 11 22 / .8); }

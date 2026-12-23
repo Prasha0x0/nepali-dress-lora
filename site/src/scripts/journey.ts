@@ -86,6 +86,8 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render|software rasterizer
 /** Is there a usable graphics card? A worker finds out, because the question alone can stop the page for half a second. */
 async function probe(attributes: WebGLContextAttributes): Promise<Probe['gl']> {
   if (!('OffscreenCanvas' in window) || !('Worker' in window)) return 'unknown';
+  // Who has had the 3D view before does not wait for the question. If the card is gone, the page finds out by itself.
+  try { if (localStorage.getItem('dress-gl') === 'yes') return 'yes'; } catch { /* Ask again. */ }
   let worker: Worker | undefined;
   try {
     return await new Promise<Probe['gl']>((done) => {
@@ -118,10 +120,12 @@ async function start(asked = false): Promise<void> {
   const gl = canvas.getContext('webgl2', attributes) as WebGL2RenderingContext | null;
   const info = gl?.getExtension('WEBGL_debug_renderer_info');
   if (!gl || (!software && SOFTWARE.test(String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))))) {
+    try { localStorage.removeItem('dress-gl'); } catch { /* Nothing was kept. */ }
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
     flat();
     return liteFilm();
   }
+  if (!software) try { localStorage.setItem('dress-gl', 'yes'); } catch { /* The next page asks again. */ }
   delete root.dataset.flat;
   const tier = saving ? { ...TIERS.low } : startTier(gl);
   const [{ World }, { connectStages }] = await Promise.all([import('../scene/world'), import('./stage')]);

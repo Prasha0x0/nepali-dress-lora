@@ -2,23 +2,37 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "results/**", "training/**", ".github/workflows/site.yml"]
   pull_request:
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "results/**", "training/**", ".github/workflows/site.yml"]
+  schedule:
+    - cron: "17 4 * * 1"
   workflow_dispatch:
+    inputs:
+      lighthouse:
+        description: Check Lighthouse medians for each indexable page and device
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+
 concurrency:
   group: site-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: site
+
+env:
+  ASTRO_TELEMETRY_DISABLED: "1"
+
 jobs:
   build:
-    name: Types, build, links and results script
+    name: Types, tests, links and publications
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: site
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
@@ -27,7 +41,13 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium
+        run: |
+          for attempt in 1 2 3; do
+            if timeout --kill-after=10s 180s npx --no-install playwright install --with-deps chromium; then exit 0; fi
+            echo "Chromium installation attempt $attempt failed."
+          done
+          exit 1
       - run: npm test
       - run: npm run verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -37,3 +57,89 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
+
+  audit:
+    name: Audit ${{ matrix.page }} (${{ matrix.preset }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        page: [home, talk, paper, lab, about, "404"]
+        preset: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: site-dist
+          path: site/dist
+      - run: npm ci --no-audit --no-fund
+      - name: Install Chromium
+        run: |
+          for attempt in 1 2 3; do
+            if timeout --kill-after=10s 180s npx --no-install playwright install --with-deps chromium; then exit 0; fi
+            echo "Chromium installation attempt $attempt failed."
+          done
+          exit 1
+      - name: Check the built page
+        env:
+          PAGE: ${{ matrix.page }}
+          PRESET: ${{ matrix.preset }}
+          LIGHTHOUSE: ${{ inputs.lighthouse }}
+        run: |
+          case "$PAGE" in
+            home) route=/ ;;
+            404) route=/404 ;;
+            *) route="/$PAGE/" ;;
+          esac
+          parts=(axe layout scripts)
+          if [[ "$LIGHTHOUSE" = true && "$PAGE" != 404 ]]; then parts+=(lighthouse); fi
+          failed=0
+          for part in "${parts[@]}"; do
+            npm run audit -- --only="$part" --route="$route" --preset="$PRESET" || failed=1
+          done
+          exit "$failed"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: report-${{ matrix.page }}-${{ matrix.preset }}
+          path: site/reports
+          if-no-files-found: ignore
+
+  external:
+    name: External links
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: site-dist
+          path: site/dist
+      - run: npm ci --no-audit --no-fund
+      - run: node scripts/check-links.mjs --external-list
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8  # v2.9.0
+        with:
+          token: ${{ github.token }}
+          args: --config site/lychee.toml site/reports/external-urls.txt
+          output: site/reports/external-links.md
+          fail: true
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: external-link-report
+          path: site/reports
+          if-no-files-found: ignore

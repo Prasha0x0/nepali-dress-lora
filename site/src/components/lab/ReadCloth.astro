@@ -1,0 +1,57 @@
+---
+import LabFrame from './LabFrame.astro';
+import parts from '../../data/part-text.json';
+import { dresses } from '../../data/dresses';
+
+function detail<D extends keyof typeof parts>(dress: D, part: keyof (typeof parts)[D] & string, alt: string) {
+  const text = parts[dress][part] as { en: string; sentence: string };
+  return { dress, part, alt, name: dresses[dress].en, ...text };
+}
+
+const rounds = [
+  detail('haku-patasi', 'patasi', 'A red border runs along the folded edge of black cloth.'),
+  detail('gunyu-cholo', 'patuka', 'A wide band of bright yellow cloth wraps around the waist.'),
+  detail('bakkhu', 'pangden', 'Narrow horizontal stripes cross the panels of an apron.'),
+  detail('gunyu-cholo', 'cholo', 'A red velvet blouse with a gold edge crosses in front.'),
+  detail('bakkhu', 'ghau', 'A box-shaped ornament hangs on the chest.'),
+  detail('haku-patasi', 'ga', 'A white shawl with red edges lies over the left shoulder.'),
+  detail('bakkhu', 'robe', 'Gold flowers pattern the blue brocade below the waist.'),
+  detail('gunyu-cholo', 'tilhari', 'A gold cylinder hangs from long strands of beads.'),
+];
+const assets = import.meta.glob<string>('../../assets/studio/*/*.webp', {
+  query: '?url', import: 'default', eager: true,
+});
+const cards = rounds.map(round => {
+  const src = assets[`../../assets/studio/${round.dress}/${round.part}.webp`];
+  if (!src) throw new Error(`Missing close-up for ${round.dress}/${round.part}`);
+  return { ...round, src };
+});
+const example = cards[0]!;
+---
+<LabFrame n={1} slug="read-the-cloth" title="Read the cloth"
+  lead="How much of a dress do you need to see before you recognise it?"
+  tryThis="Look at the folds, the edge or the way a piece is fastened before you choose a dress.">
+  <figure class="lab-example" data-fallback>
+    <img src={example.src} alt={example.alt} loading="lazy" />
+    <figcaption><strong>{example.en} · {example.name}</strong><p>{example.sentence}</p></figcaption>
+  </figure>
+  <div class="lab-bench js-only" data-exercise>
+    <div class="lab-mat" data-picture></div>
+    <div class="lab-work">
+      <p class="lab-counter" data-count></p>
+      <h3 tabindex="-1" data-question>Which dress is this detail from?</h3>
+      <div class="lab-controls" role="group" aria-label="Choose a dress">
+        {Object.entries(dresses).map(([id, dress]) =>
+          <button type="button" data-answer={id}>{dress.en}</button>)}
+      </div>
+      <div class="lab-out" tabindex="-1" data-feedback hidden></div>
+      <button class="btn" type="button" data-next hidden>Next detail</button>
+    </div>
+  </div>
+  {cards.map(card => (
+    <template data-cloth-card data-dress={card.dress} data-name={card.name}
+      data-part={card.en} data-reason={card.sentence}>
+      <img src={card.src} alt={card.alt} decoding="async" />
+    </template>
+  ))}
+</LabFrame>

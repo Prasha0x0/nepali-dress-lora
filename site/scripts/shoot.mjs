@@ -1,151 +1,119 @@
+import { spawnSync } from 'node:child_process';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
+import { deviceOptions as legacyOptions, softwareFlags } from './shoot-journey.mjs';
 import { serve } from './serve.mjs';
 
-const opening = '[data-act="opening"], #opening';
-const haku = '[data-act="haku"], [data-act="haku-patasi"], #haku-patasi, #haku';
-const walk1 = '[data-act="walk1"], #walk1';
-const gunyu = '[data-act="gunyu"], [data-act="gunyu-cholo"], #gunyu-cholo, #gunyu';
-const walk2 = '[data-act="walk2"], #walk2';
-const bakkhu = '[data-act="bakkhu"], #bakkhu';
+export { softwareFlags };
+export const routes = ['/', '/talk/', '/paper/', '/lab/', '/about/', '/404'];
+export const presets = ['desktop', 'mobile'];
+export const themes = ['light', 'dark'];
+export const routeName = route => route === '/' ? 'home' : route.replaceAll('/', '');
 
-const stops = [
-  { name: 'opening-0', selector: opening, progress: 0 },
-  { name: 'opening-35', selector: opening, progress: 0.35 },
-  { name: 'opening-65', selector: opening, progress: 0.65 },
-  { name: 'opening-90', selector: opening, progress: 0.9 },
-  { name: 'haku-whole', selector: haku, progress: 0.08 },
-  { name: 'haku-30', selector: haku, progress: 0.3 },
-  { name: 'haku-part', selector: haku, progress: 0.3, click: '.stage-chips [data-part]:visible' },
-  { name: 'walk1-enter', selector: walk1, enter: 0.5 },
-  { name: 'walk1-60', selector: walk1, progress: 0.6 },
-  { name: 'gunyu-20', selector: gunyu, progress: 0.2 },
-  { name: 'gunyu-whole', selector: gunyu, progress: 0.46 },
-  { name: 'gunyu-70', selector: gunyu, progress: 0.7 },
-  { name: 'walk2-enter', selector: walk2, enter: 0.5 },
-  { name: 'bakkhu-20', selector: bakkhu, progress: 0.2 },
-  { name: 'bakkhu-whole', selector: bakkhu, progress: 0.46 },
-  { name: 'bakkhu-70', selector: bakkhu, progress: 0.7 },
-  ...['noise', 'paper', 'results', 'gallery', 'sources'].map(name => ({
-    name, selector: `[data-act="${name}"], #${name}`, progress: 0,
-  })),
-  ...[0, 1, 2].map(viewport => ({ name: `paper-${viewport + 1}`, route: '/paper/', viewport })),
-  { name: '404', route: '/404', viewport: 0 },
-];
-
-export const softwareFlags = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
-export function deviceOptions(device, phoneDpr = 2) {
-  const phone = device === 'phone';
-  return {
-    viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 860 },
-    isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? phoneDpr : 1,
-  };
+export function deviceOptions(preset, phoneDpr = 2) {
+  return legacyOptions(preset === 'mobile' ? 'phone' : preset, phoneDpr);
 }
 
-function choice(name, value, allowed) {
-  if (!allowed.includes(value)) throw new Error(`--${name} must be one of ${allowed.join(', ')}`);
-  return value;
+export function selected(value, allowed, flag) {
+  if (value === undefined) return allowed;
+  if (!allowed.includes(value)) throw new Error(`--${flag} expects ${allowed.join(', ')}`);
+  return [value];
 }
 
-async function main() {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    options: {
-      tier: { type: 'string', default: 'mid' },
-      only: { type: 'string' },
-      theme: { type: 'string', default: 'light' },
-      shots: { type: 'string' },
-      'phone-dpr': { type: 'string', default: '2' },
-      size: { type: 'string' },
-    },
-  });
-  if (positionals.length !== 1) throw new Error('Expected one output directory');
-  const [dir] = positionals;
-  const tier = choice('tier', values.tier, ['low', 'mid', 'high']);
-  const theme = choice('theme', values.theme, ['light', 'dark']);
-  const devices = values.only === undefined ? ['desk', 'phone'] : [choice('only', values.only, ['desk', 'phone'])];
-  const phoneDpr = Number(values['phone-dpr']);
-  if (!Number.isFinite(phoneDpr) || phoneDpr <= 0) throw new Error('Expected a positive --phone-dpr');
-  const selected = values.shots?.split(',').map(name => choice('shots', name.trim(), stops.map(stop => stop.name)));
-  const shots = stops.filter(stop => !selected || selected.includes(stop.name));
-  await mkdir(dir, { recursive: true });
+export async function withPreview(run) {
   const server = await serve('dist');
-  let browser;
-  try {
-    browser = await chromium.launch({ args: softwareFlags });
-    for (const device of devices) {
-      const context = await browser.newContext({ ...deviceOptions(device, phoneDpr),
-        ...(values.size ? { viewport: { width: Number(values.size.split('x')[0]), height: Number(values.size.split('x')[1]) } } : {}), colorScheme: theme });
-      try {
-        const page = await context.newPage();
-        page.on('console', msg => {
-          if (msg.type() === 'error') console.error(`${device} console ${msg.text()}`);
-        });
-        page.on('pageerror', error => {
-          process.exitCode = 1;
-          console.error(`${device} page error ${error.stack ?? error}`);
-        });
-        page.on('requestfailed', req => console.error(`${device} ${req.url()} ${req.failure()?.errorText}`));
-        await page.exposeBinding('reportShotCsp', (_, info) => {
-          process.exitCode = 1;
-          console.error(`${device} CSP ${info}`);
-        });
-        await page.addInitScript(() => {
-          document.addEventListener('securitypolicyviolation', event => {
-            window.reportShotCsp(`${event.effectiveDirective} ${event.blockedURI} ${event.sourceFile}:${event.lineNumber}`);
-          });
-        });
-        let previous;
-        for (const stop of shots) {
-          const route = stop.route ?? '/';
-          if (route !== previous) {
-            const url = new URL(route, server.origin);
-            if (route === '/') url.search = new URLSearchParams({ gl: 'software', tier }).toString();
-            const response = await page.goto(url.href);
-            if (!response || (!response.ok() && !(route === '/404' && response.status() === 404))) {
-              throw new Error(`Navigation failed for ${url}`);
+  try { return await run(server.origin); } finally { await server.close(); }
+}
+
+export async function withBrowser(run) {
+  return withPreview(async origin => {
+    const browser = await chromium.launch({ args: softwareFlags });
+    try { return await run(origin, browser); } finally { await browser.close(); }
+  });
+}
+
+export async function openPage(page, origin, route, query = '') {
+  const response = await page.goto(origin + route + query);
+  const status = response?.status();
+  if (status !== (route === '/404' ? 404 : 200)) throw new Error(`${route} returned ${status}`);
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+}
+
+async function contactSheet(out, names, index) {
+  const tiles = [];
+  for (const name of names) {
+    const thumbnail = await sharp(path.join(out, `${name}.png`), { limitInputPixels: false })
+      .resize(240, 300, { fit: 'contain', background: '#efe8d8' }).png().toBuffer();
+    const caption = Buffer.from(`<svg width="240" height="28"><rect width="240" height="28" fill="#fffdf7"/><text x="8" y="19" fill="#26231e" font-family="sans-serif" font-size="13">${name}</text></svg>`);
+    const left = tiles.length / 2 % 4 * 240;
+    const top = Math.floor(tiles.length / 8) * 328;
+    tiles.push({ input: thumbnail, left, top }, { input: caption, left, top: top + 300 });
+  }
+  await sharp({ create: {
+    width: Math.min(names.length, 4) * 240, height: Math.ceil(names.length / 4) * 328,
+    channels: 3, background: '#efe8d8',
+  } }).composite(tiles).png().toFile(path.join(out, `contact-${index}.png`));
+}
+
+async function shoot(args) {
+  const { values } = parseArgs({ args, options: {
+    route: { type: 'string' }, preset: { type: 'string' },
+    theme: { type: 'string' }, steps: { type: 'string' },
+  } });
+  const steps = Number(values.steps ?? 1);
+  if (values.steps !== undefined && (!Number.isInteger(steps) || steps < 2 || steps > 60)) {
+    throw new Error('--steps expects an integer from 2 to 60');
+  }
+  const out = path.resolve('reports/shoot');
+  await mkdir(out, { recursive: true });
+  const names = [];
+  await withBrowser(async (origin, browser) => {
+    for (const route of selected(values.route, routes, 'route')) {
+      for (const preset of selected(values.preset, presets, 'preset')) {
+        for (const theme of selected(values.theme, themes, 'theme')) {
+          const page = await browser.newPage({ ...deviceOptions(preset), colorScheme: theme });
+          try {
+            await openPage(page, origin, route, route === '/' ? '?gl=software&film=0&tier=low' : '');
+            await page.evaluate(async () => {
+              for (const img of document.images) img.loading = 'eager';
+              await Promise.all([...document.images].filter(img => img.currentSrc || img.src).map(img => img.decode()));
+            });
+            for (let i = 0; i < steps; i++) {
+              if (steps > 1) {
+                await page.evaluate(fraction => scrollTo({
+                  top: (document.documentElement.scrollHeight - innerHeight) * fraction, behavior: 'instant',
+                }), i / (steps - 1));
+              }
+              await page.evaluate(async () => { await window.__world?.snapshot?.(); });
+              await page.waitForTimeout(550);
+              const name = [routeName(route), preset, theme, steps === 1 ? 'full' : i + 1].join('-');
+              await page.screenshot({ path: path.join(out, `${name}.png`), fullPage: steps === 1,
+                scale: 'css', timeout: 60_000 });
+              names.push(name);
             }
-            await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
-            if (route === '/') {
-              await page.evaluate(() => scrollTo(0, innerHeight * 0.3)); // The other dresses load when the visitor starts to walk.
-              await page.waitForFunction(() => document.documentElement.dataset.world === 'ready'
-                && document.querySelectorAll('.stage[data-ready]').length === 3, null, { timeout: 240_000 });
-            }
-            await page.evaluate(() => document.fonts.ready.then(() => true));
-            previous = route;
-          }
-          if (stop.selector) {
-            const section = page.locator(stop.selector).first();
-            await section.evaluate((el, stop) => {
-              const rect = el.getBoundingClientRect();
-              const offset = stop.enter === undefined
-                ? stop.progress * (rect.height - innerHeight)
-                : -innerHeight * stop.enter;
-              scrollTo({ top: scrollY + rect.top + offset, behavior: 'instant' });
-            }, stop);
-          } else {
-            await page.evaluate(n => scrollTo({ top: n * innerHeight, behavior: 'instant' }), stop.viewport);
-          }
-          await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
-          if (stop.click) {
-            const local = page.locator(stop.selector).first().locator(stop.click).first();
-            await (await local.count() ? local : page.locator(stop.click).first()).click();
-          }
-          await page.evaluate(async () => { await window.__world?.snapshot?.(); });
-          await page.waitForTimeout(600);
-          const filename = path.join(dir, `${device}-${theme}-${tier}-${stop.name}.jpg`);
-          await page.screenshot({ path: filename, type: 'jpeg', quality: 80, timeout: 60_000 });
-          console.log(filename);
+          } finally { await page.close(); }
         }
-      } finally {
-        await context.close();
       }
     }
-  } finally {
-    try { await browser?.close(); } finally { await server.close(); }
-  }
+  });
+  for (let i = 0; i < names.length; i += 32) await contactSheet(out, names.slice(i, i + 32), 1 + i / 32);
+  console.log(out);
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) {
+  const args = process.argv.slice(2);
+  // Existing capture commands have a positional output directory.
+  const { positionals } = parseArgs({ args, strict: false, allowPositionals: true, options:
+    Object.fromEntries(['route', 'preset', 'theme', 'steps', 'only', 'tier', 'shots', 'phone-dpr', 'size']
+      .map(key => [key, { type: 'string' }])) });
+  if (positionals.length) {
+    const legacy = fileURLToPath(new URL('./shoot-journey.mjs', import.meta.url));
+    const result = spawnSync(process.execPath, [legacy, ...args], { stdio: 'inherit' });
+    if (result.error) throw result.error;
+    process.exitCode = result.status ?? 1;
+  } else await shoot(args);
+}

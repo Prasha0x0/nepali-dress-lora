@@ -1,0 +1,71 @@
+---
+import LabFrame from './LabFrame.astro';
+import { dresses } from '../../data/dresses';
+import finalText from '../../data/final-text.json';
+import pictures from '../../data/lab/judge.json';
+
+const assets = import.meta.glob<string>('../../assets/final/*.webp', {
+  query: '?url', import: 'default', eager: true,
+});
+const scale = [1, 2, 3, 4, 5];
+const cards = pictures.map(picture => {
+  const path = `../../assets/final/${picture.id.replace('klein_text', 'klein')}.webp`;
+  const src = assets[path];
+  if (!src) throw new Error(`Missing test picture ${picture.id}`);
+  return {
+    ...picture, src,
+    dressName: dresses[picture.dress as keyof typeof dresses].en,
+    setupName: finalText.setups[picture.setup as keyof typeof finalText.setups].name,
+  };
+});
+const example = cards[0]!;
+---
+<LabFrame n={2} slug="be-the-judge" title="You be the judge"
+  lead="Look at a test portrait and decide how closely the clothes match the dress in the prompt."
+  tryThis="Give the dress your own score before you uncover the setup and the two AI raters’ notes.">
+  <figure class="lab-example" data-fallback>
+    <img src={example.src} width="512" height="768" loading="lazy" alt={`Test portrait for ${example.dressName}`} />
+    <figcaption>
+      <strong>{example.dressName} · {example.setupName}</strong>
+      <p>{example.meaning}</p>
+      {example.raters.map(r => <p><b>{r.name} · {r.dress}/{scale.length}.</b> {r.note}</p>)}
+    </figcaption>
+  </figure>
+  <div class="lab-bench js-only" data-exercise>
+    <div class="lab-mat" data-portrait></div>
+    <div class="lab-work">
+      <p class="lab-counter" data-count></p>
+      <h3 tabindex="-1" data-dress></h3>
+      <p data-prompt></p>
+      <form data-rating>
+        <fieldset class="lab-choice">
+          <legend>Your score for the dress</legend>
+          {scale.map(value => (
+            <label><input type="radio" name="visitor-dress-score" value={value} required /><span>{value}</span></label>
+          ))}
+        </fieldset>
+        <p class="small">{scale[0]} is the lowest match. {scale[scale.length - 1]} is the closest.</p>
+        <button class="btn" type="submit">Compare scores</button>
+      </form>
+      <div class="lab-out" data-result tabindex="-1" hidden></div>
+      <div class="lab-out" data-summary hidden></div>
+      <button class="btn" type="button" data-next hidden>Next picture</button>
+    </div>
+  </div>
+  {cards.map(card => (
+    <template data-judge-card data-dress={card.dressName} data-meaning={card.meaning}>
+      <img width="512" height="768" src={card.src} alt={`Test portrait for ${card.dressName}`} decoding="async" />
+      <div data-review>
+        <h4>{card.setupName}</h4>
+        <ul class="lab-reviews">
+          {card.raters.map(rater => (
+            <li data-rater={rater.name} data-score={rater.dress}>
+              <strong>{rater.name} · {rater.dress}/{scale.length}</strong>
+              <p>{rater.note}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </template>
+  ))}
+</LabFrame>

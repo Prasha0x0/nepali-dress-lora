@@ -1,0 +1,200 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Border from '../components/Border.astro';
+import PlateLabel from '../components/PlateLabel.astro';
+import trail from '../assets/posters/trail-wide.jpg';
+import { dresses } from '../data/dresses';
+import { links, SITE } from '../data/links';
+import { benchmark, paper, v2 } from '../data/results';
+import rights from '../data/rights.json';
+import '../styles/about.css';
+
+const hills = dresses['gunyu-cholo'];
+const repoFile = (file: string) => `${links.repo}/blob/main/${file}`;
+const citation = `@misc{tuladhar_nepali_dress,
+  author = {Tuladhar, Prashansa},
+  title = {{${paper.title}}},
+  year = {${paper.month.slice(0, 4)}},
+  url = {${new URL('/paper/', SITE).href}}
+}`;
+---
+
+<Base
+  title="About the project"
+  description="Prashansa Tuladhar on making the dress figures, testing the portraits, and learning from a reader’s corrections."
+  route="/about/"
+>
+  <article class="about wrap" aria-labelledby="about-title">
+    <header class="about-intro">
+      <h1 id="about-title">About the project</h1>
+      <p class="lead">
+        I’m {paper.author}, a student. I wanted to see how well an image model
+        could draw Nepali dress. A red hem is easy to spot. It takes a closer
+        look to see whether the cloth above it wraps like a sari.
+      </p>
+    </header>
+
+    <figure class="about-landscape">
+      <Picture
+        src={trail}
+        formats={['avif', 'webp']}
+        widths={[360, 720, 1080, 1440]}
+        sizes="(min-width: 1260px) 1180px, (min-width: 720px) calc(100vw - 80px), calc(100vw - 40px)"
+        alt="A painted trail through terraced hills, the setting for Gunyu Cholo."
+        loading="eager"
+        fetchpriority="high"
+      />
+      <Border pattern={hills.pattern} />
+      <figcaption>
+        <PlateLabel index="Gunyu Cholo" place={hills.place} time={hills.time} />
+      </figcaption>
+    </figure>
+
+    <section class="about-section">
+      <h2>What you can see</h2>
+      <div class="about-copy">
+        <p>
+          On the dress path you can follow a sari edge, look under a sash and
+          see which layer a sleeve belongs to. I used Blender scripts to cut
+          the garments on a digital figure, simulate the fall of the cloth
+          and build the ornaments. The figures are 3D models.
+        </p>
+        <p>
+          The landscapes and gallery portraits come from image models.
+          FLUX.2 klein 4B painted the scenery from my prompts. In the film,
+          the threads that form each dress follow paths calculated from the
+          finished Blender figure. The pictures that appear on hanging cloth
+          have a different source. I saved them step by step as FLUX.2 klein
+          4B turned noise into a portrait.
+        </p>
+        <p>
+          The talk takes you through the study. In the cloth lab you can try
+          judging a picture before you see its scores. The paper gives the
+          methods, results and limits.
+        </p>
+        <nav class="about-links" aria-label="Explore the project">
+          <a href="/">Walk the dress path</a>
+          <a href="/talk/">View the talk</a>
+          <a href="/lab/">Try the cloth lab</a>
+          <a href="/paper/">Read the paper</a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <h2>How I made it</h2>
+      <ol class="about-timeline">
+        <li>
+          <h3>{v2.status}</h3>
+          <p>
+            Early training crops often cut off the red hem. For v2, I grouped
+            photos by shape before cropping, named the garments in the captions
+            and trained the part of the model that reads those names.
+          </p>
+        </li>
+        <li>
+          <h3>{benchmark.status.split('.')[0]}</h3>
+          <p>
+            I compared Standard and Fast modes with newer image models on the
+            same prompts and seeds. Fast mode took less time than Standard
+            and received higher dress scores in that test.
+          </p>
+        </li>
+        <li>
+          <h3>A reader’s review, {paper.date}</h3>
+          <p>
+            A Nepali reader found the Haku Patasi pictures in the old gallery
+            correct and spotted errors in the Gunyu Cholo and Chaubandi Cholo
+            pictures. I checked the training photos again and revised the
+            written descriptions. I then tested the setups with their names
+            hidden from the raters.
+          </p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="about-section">
+      <h2>Where the pictures fall short</h2>
+      <div class="about-copy">
+        <p>
+          Klein can draw the red border but turn the wrapped sari into a sewn
+          skirt. On a Bakkhu it sometimes paints the apron stripes straight
+          onto the robe. A fixed description can also produce much the same
+          outfit each time.
+        </p>
+        <p>
+          Two AI models scored the test pictures using reference photos and a
+          checklist. The checklist and my descriptions drew on the same
+          research. No Nepali reader has judged the klein pictures yet.
+        </p>
+        <a href={links.results}>See the picture sheets and ratings</a>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <h2>How to cite the work</h2>
+      <div class="about-copy">
+        <p>Use this BibTeX entry for the paper. The repository also has a citation file for the project.</p>
+        <pre><code>{citation}</code></pre>
+        <a href={repoFile('CITATION.cff')}>Open CITATION.cff on GitHub</a>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <h2>Credits and licences</h2>
+      <div class="about-copy">
+        <p>
+          The clothes belong to the communities who make and wear them.
+          The project draws on garment research and reference photographs.
+          Each Wikimedia Commons file page credits its photographer and gives
+          the terms for reuse. Permission to publish the Kaggle photos in the
+          public collection remains unclear.
+        </p>
+        <dl class="about-credits">
+          <dt>Figures and garments</dt>
+          <dd>
+            The figure uses a CC0 mesh from Blender Studio Human Base Meshes.
+            The 3D dress models use CC BY 4.0. Credit {paper.author} when
+            you use them.
+          </dd>
+          <dt>Code and type</dt>
+          <dd>
+            The project code and three.js use the MIT licence. Newsreader,
+            Manrope and Tiro Devanagari Hindi use the SIL Open Font Licence.
+          </dd>
+          <dt>Model weights</dt>
+          <dd>
+            FLUX.2 klein 4B and the Nepali Prompt Translator use Apache 2.0.
+            The released SD 1.5 dress adapters use CreativeML Open RAIL-M.
+            The NLLB translator used without a GPU permits non-commercial
+            use only under CC BY-NC 4.0.
+          </dd>
+        </dl>
+        <div class="about-links">
+          <a href="/#sources">Photo sources and rights</a>
+          <a href={repoFile('site/tools/models/README.md')}>3D model credits</a>
+          <a href={repoFile('LICENSE')}>Code licence</a>
+          <a href={repoFile('LICENSE-MODEL')}>Adapter licence</a>
+          <a href="/licenses.txt">Font and three.js notices</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-section">
+      <h2>Suggest a correction</h2>
+      <div class="about-copy">
+        <p>
+          If a fold, fastening or name looks wrong, please tell me which
+          picture or passage you mean. A link to the page and a few words
+          about what you see will help me find it.
+        </p>
+        <p>{rights.sources_removal}</p>
+        <div class="about-links">
+          <a href={links.issues}>Open a GitHub issue</a>
+          <a href={`${links.dataset}/discussions`}>Visit the dataset discussions</a>
+        </div>
+      </div>
+    </section>
+  </article>
+</Base>

@@ -1,0 +1,53 @@
+---
+import LabFrame from './LabFrame.astro';
+import { training } from '../../data/results';
+import { clothSize, maxRank, numberCounts, patternNames } from '../../scripts/lab/svd';
+import '../../styles/lab-b.css';
+
+const rank = training.unetRank;
+const counts = numberCounts(rank);
+const format = (n: number) => n.toLocaleString('en');
+---
+<LabFrame n={5} slug="fewer-threads" title="Weave with fewer threads"
+  lead="A row of numbers running down the cloth can meet another running across it. Multiply them at each crossing and a pattern begins to appear."
+  tryThis="Choose the Dhaka-like weave. Start at rank one and add a product at a time. Watch for the diagonals.">
+  <div class="lb-stack">
+    <p>This is an illustration of low rank. The project’s LoRA adapter used rank {rank} for
+      its U-Net. The adapter learns changes to model weights. Here you rebuild a square of colour.</p>
+    <p data-worked>Take a {clothSize} × {clothSize} pattern. For each colour, keep a vertical strip,
+      a horizontal strip and a strength for each product. At rank {rank}, that takes
+      {format(counts.kept)} numbers across the three colours. The full pattern takes {format(counts.full)}.</p>
+    <div class="lb-stack js-only" data-cloth-controls hidden>
+      <div class="lb-fields">
+        <label class="lb-field">Cloth pattern
+          <select data-pattern>
+            {Object.entries(patternNames).map(([id, name]) => <option value={id}>{name}</option>)}
+          </select>
+        </label>
+        <div class="lb-field">
+          <label for="cloth-rank">Products per colour · rank <span data-rank-label>{rank}</span></label>
+          <input id="cloth-rank" data-rank type="range" min="1" max={maxRank} value={rank} step="1" />
+        </div>
+      </div>
+      <div class="lb-swatches" data-swatches hidden>
+        <figure class="lb-plate">
+          <canvas width={clothSize} height={clothSize} data-original role="img" aria-label="Original cloth pattern"></canvas>
+          <figcaption>Original pattern</figcaption>
+        </figure>
+        <figure class="lb-plate">
+          <canvas width={clothSize} height={clothSize} data-rebuild role="img" aria-label="Pattern rebuilt from the selected products"></canvas>
+          <figcaption data-sum-caption></figcaption>
+        </figure>
+        <figure class="lb-plate">
+          <canvas width={clothSize} height={clothSize} data-product role="img" aria-label="Contribution from one warp by weft product per colour"></canvas>
+          <figcaption data-term-caption></figcaption>
+        </figure>
+      </div>
+      <p>The rebuild adds the strongest products first, using a singular value decomposition
+        for each colour. In the single product view, grey means zero. Lighter and darker
+        values in each colour channel show what that product adds or takes away.</p>
+      <p class="lab-out" data-count></p>
+    </div>
+    <p class="lb-status" role="status" data-cloth-status></p>
+  </div>
+</LabFrame>

@@ -1,0 +1,168 @@
+---
+import Base from '../layouts/Base.astro';
+import Slide from '../components/talk/Slide.astro';
+import Controls from '../components/talk/Controls.astro';
+import PlateLabel from '../components/PlateLabel.astro';
+import { slides } from '../data/slides';
+import { dresses } from '../data/dresses';
+import { trainingSet, training, paper, v2 } from '../data/results';
+import { final, setupIds, text, two } from '../data/final';
+import second from '../data/round2.json';
+import gallery from '../data/gallery.json';
+import observations from '../data/round1-notes.json';
+import translator from '../data/translator.json';
+import sequence from '../data/sequence-text.json';
+import { links } from '../data/links';
+import courtyard from '../assets/posters/courtyard-wide.jpg';
+import haku from '../assets/posters/haku-patasi-tall.jpg';
+import gunyu from '../assets/posters/gunyu-cholo-tall.jpg';
+import bakkhu from '../assets/posters/bakkhu-tall.jpg';
+import before from '../assets/gallery/bakkhu_en_07_v2.jpg';
+import after from '../assets/gallery/bakkhu_en_07_klein.jpg';
+import noise from '../assets/sequences/s_haku_02/0.webp';
+import step1 from '../assets/sequences/s_haku_02/1.webp';
+import step2 from '../assets/sequences/s_haku_02/2.webp';
+import step3 from '../assets/sequences/s_haku_02/3.webp';
+import portrait from '../assets/sequences/s_haku_02/4.webp';
+import '../styles/talk.css';
+import '../styles/talk-print.css';
+
+const paintings = { 'haku-patasi': haku, 'gunyu-cholo': gunyu, bakkhu };
+const details = {
+  'haku-patasi': 'Look for the red edge where the front pleats overlap.',
+  'gunyu-cholo': 'Follow the patuka around the waist. Here it is bright yellow.',
+  bakkhu: 'Look for the edge of the striped apron where it lies over the robe.',
+};
+const counts = trainingSet.rows.filter(row =>
+  ['Newar', 'Gunyu Cholo', 'Sherpa'].includes(row.dress)
+);
+const example = translator.examples[0];
+const pair = gallery.pairs.items.find(item => item.dress === dresses.bakkhu.en);
+if (!example || !pair || !final) throw new Error('The talk needs the published translation, Bakkhu pair and round one results.');
+const test = final;
+const translation = example;
+const comparison = [
+  { image: before, label: text.setups.app.name, entry: pair.v2 },
+  { image: after, label: 'klein with description', entry: pair.klein },
+];
+const frames = [noise, step1, step2, step3, portrait];
+const title = 'Can an image model draw Nepali dress?';
+const description = 'Follow the folds of three Nepali dresses, then see how a reader and two blind AI raters judged the portraits.';
+---
+<Base title={title} description={description} route="/talk/">
+  <div class="talk" data-talk tabindex="-1" role="region" aria-label="Nepali dress presentation">
+    <h1 class="sr">{title}</h1>
+    <Controls />
+    <div class="talk-stage">
+      {slides.map((slide, i) => <Slide slide={slide} number={i + 1} total={slides.length}>
+        {slide.topic === 'opening' && <>
+          <img class="cover-art" src={courtyard.src} width={courtyard.width} height={courtyard.height} alt="The painted Kathmandu Valley courtyard at dusk." fetchpriority="high" />
+          <div class="cover-caption"><p>I asked for a portrait. To judge it, I had to learn where the cloth folds, crosses and ties.</p><p>{paper.author}</p></div>
+        </>}
+
+        {slide.dress && <div class="dress-study">
+          <div class="dress-copy"><p>{dresses[slide.dress].intro}</p><p class="inspection">{details[slide.dress]}</p></div>
+          <figure class="dress-plate">
+            <img src={paintings[slide.dress].src} width={paintings[slide.dress].width} height={paintings[slide.dress].height} alt={`Painted study of ${slide.title}. ${details[slide.dress]}`} />
+            <figcaption><PlateLabel index={String(i).padStart(2, '0')} place={dresses[slide.dress].place} time={dresses[slide.dress].time} /></figcaption>
+          </figure>
+        </div>}
+
+        {slide.topic === 'data' && <div class="split">
+          <div><strong class="big-number">{trainingSet.total}</strong><p>photos in the processed training split</p></div>
+          <div><table><caption>Selected training labels</caption><thead><tr><th scope="col">Label</th><th scope="col">Photos</th></tr></thead>
+            <tbody>{counts.map(row => <tr><th scope="row">{row.dress}</th><td>{row.photos}</td></tr>)}</tbody></table>
+            <p class="under">Even a photo labelled Haku Patasi can crop out the red hem.</p></div>
+        </div>}
+
+        {slide.topic === 'training' && <>
+          <div class="training-diagram" role="group" aria-label="Low-rank adaptation">
+            <div><small>Fixed weights</small><strong>{training.base}</strong></div>
+            <span aria-hidden="true">+</span>
+            <div><small>Learned adjustment</small><strong>LoRA · rank {training.unetRank}</strong></div>
+          </div>
+          <p>The base model estimates how to remove noise. An adapter changes that estimate as the model draws. Its rank limits how many independent directions the adjustment can take.</p>
+        </>}
+
+        {slide.topic === 'reader' && <>
+          <dl class="reader-record">
+            <div><dt>Haku Patasi</dt><dd>The reader recognised the sari in the opening gallery.</dd></div>
+            <div><dt>Gunyu Cholo and Chaubandi Cholo</dt><dd>The portraits showed a printed blouse and a wrap. The reader said both showed the wrong clothes for their names.</dd></div>
+          </dl>
+          <p class="inspection">I went back to the photos and checked how the blouse ties and how the sash sits.</p>
+        </>}
+
+        {slide.topic === 'description' && <>
+          <p class="prompt-name" lang="ne">{dresses.bakkhu.ne}</p>
+          <blockquote class="garment-text">The long robe crosses in front and ties at the waist. The blouse sleeves show beneath it. A separate striped apron lies over the robe.</blockquote>
+          <p class="under">This describes one version of Bakkhu. It gives the model a place to put each piece of cloth.</p>
+        </>}
+
+        {slide.topic === 'design' && <>
+          <ol class="test-path">
+            <li><strong>{test.prompts} prompts</strong><p>English, Nepali and a mix of both. I kept every picture.</p></li>
+            <li><strong>{setupIds.length} setups</strong><p>Each drew the same request with the same numerical seed.</p></li>
+            <li><strong>Two AI raters</strong><p>Each saw the checklist and held-out photos. The setup names were hidden.</p></li>
+          </ol>
+          <p class="inspection">Before anyone opened or rated a test picture, I set the rule for changing the default. It required an overall gain and protected the Haku Patasi score.</p>
+        </>}
+
+        {slide.topic === 'first-result' && <>
+          <div class="result-line">
+            <div><strong class="big-number">{two(test.scores.app.all)}</strong><span>{text.setups.app.name}</span></div>
+            <span class="result-arrow" aria-label="to">→</span>
+            <div><strong class="big-number">{two(test.scores.klein_text.all)}</strong><span>klein with description</span></div>
+          </div>
+          <p>Mean dress score out of {v2.scale[1]} across {test.prompts} prompts. Fast mode with the v3 adapter scored {two(test.scores.sd15.all)}.</p>
+          <p class="inspection">Klein met the rule for the new default using the written description alone.</p>
+        </>}
+
+        {slide.topic === 'second-result' && <>
+          <p>Both setups used the same description. I switched on the trained adapter only for Bakkhu.</p>
+          <table class="second-table"><caption>Mean AI dress score out of {v2.scale[1]}</caption>
+            <thead><tr><th scope="col">Prompts</th><th scope="col">{second.cols.without}</th><th scope="col">{second.cols.with}</th></tr></thead>
+            <tbody>{second.rows.map(row => <tr><th scope="row">{row.group}</th><td>{two(row.without)}</td><td>{two(row.with)}</td></tr>)}</tbody>
+          </table>
+          <p class="inspection">{second.home[2]}</p>
+        </>}
+
+        {slide.topic === 'translation' && <>
+          <p class="source-prompt" lang={translation.lang}>{translation.prompt}</p>
+          <div class="split translations"><div><h3>{translator.cols.before}</h3><p>“{translation.before}”</p></div>
+            <div><h3>{translator.cols.after}</h3><p>“{translation.after}”</p></div></div>
+          <p class="under">On a graphics processor, the app translates Nepali into English. You can read what the image model receives.</p>
+        </>}
+
+        {slide.topic === 'sequence' && <figure class="sequence-plate">
+          <ol class="frame-strip">{frames.map((frame, n) => <li>
+            <img src={frame.src} width={frame.width} height={frame.height} alt={n === frames.length - 1 ? sequence.s_haku_02.alt : n === 0 ? 'Starting noise.' : `Intermediate saved view ${n} of the same portrait.`} />
+          </li>)}</ol>
+          <figcaption><PlateLabel index="HP" place={sequence.s_haku_02.label} time="Saved views in generation order" /></figcaption>
+          <p>The model starts with noise. At each step, the prompt guides a change to the compressed image. Follow the white sash down to the black wrap in the last frame.</p>
+        </figure>}
+
+        {slide.topic === 'limits' && <>
+          <div class="paired-plates">{comparison.map(item => <figure>
+            <img src={item.image.src} width={item.image.width} height={item.image.height} alt={item.entry.alt} />
+            <figcaption><PlateLabel index={item.entry.score.toFixed(1)} place={item.label} time="AI dress score" /></figcaption>
+          </figure>)}</div>
+          <p>Both prompts asked for a striped pangden. In the klein picture, the stripes follow the overlap of the robe. A high score can hide a missing layer.</p>
+        </>}
+
+        {slide.topic === 'next' && <>
+          <blockquote class="garment-text">Where would you tie this sash? Which versions have you worn or seen?</blockquote>
+          <p>I would start with those questions, show the pictures without model names, and record where readers agree and where their experiences differ.</p>
+          <p class="inspection">{observations.limits[3]}</p>
+        </>}
+
+        {slide.topic === 'try' && <>
+          <p class="invitation">Choose a portrait. Trace a fold. Give the dress your own score before you reveal the setup.</p>
+          <nav class="slide-links" aria-label="Explore the project"><a class="btn" href="/lab/">Open the cloth lab</a>
+            <a href={links.colab}>Draw a portrait in Colab</a><a href="/paper/">Read the paper</a></nav>
+        </>}
+      </Slide>)}
+    </div>
+    <noscript><p class="static-download"><a href="/talk/nepali-dress-talk.pdf" download>Download the talk PDF</a></p></noscript>
+  </div>
+  <script>import '../scripts/talk';</script>
+</Base>

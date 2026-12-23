@@ -11,7 +11,7 @@
     "interval": "The gain was {gain} points. The 95% interval ({low} to {high}) crosses zero, so under my rule I did not release the adapter.",
     "translate": "Translating चियाउँदै changes what the model draws. Is grandmother chewing through the window or peeking out?",
     "hem": "Watch the shins at steps 0, 14, 18, 22 and 28. The red band emerges from noise before the face is clear.",
-    "apron": "The dashed line follows the robe’s overlap. Its stripes continue behind that edge. There’s no separate apron. klein scored {klein}/5, Fast mode (v2) {v2}/5.",
+    "apron": "The dashed line follows the robe’s overlap. Its stripes continue behind that edge. There’s no separate apron. klein scored {klein}/5.",
     "blank": "I left these six klein portraits unlabelled. If you wear or make these clothes, choose a number and tell me what its label should say.",
     "blank_link": "Suggest a label in Issues",
     "alt_cover": "Three 3D figures stand side by side against a dark background. From left, Haku Patasi with red-edged pleats, Gunyu Cholo with a yellow sash and Bakkhu with a striped apron.",

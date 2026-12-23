@@ -19,6 +19,23 @@ const plot = threadPlot(rows.map(row => ({
 ---
 <LabFrame n={3} slug="every-prompt" title={`${rows.length} prompts, one by one`} band="dhaka"
   lead={words.lab.prompts_lead} tryThis={words.lab.prompts_try}>
+  <div class="prompt-card js-only" data-detail>
+    <div>
+      <p class="lab-counter" data-card-name></p>
+      <p class="prompt-words" data-card-prompt></p>
+      <p class="prompt-meaning" data-card-meaning></p>
+    </div>
+    <table><caption>Mean scores from the two AI raters</caption>
+      <thead><tr><th scope="col">Setup</th><th scope="col">Dress</th><th scope="col">Quality</th><th scope="col">Follows prompt</th></tr></thead>
+      <tbody data-card-scores></tbody>
+    </table>
+  </div>
+  <div class="plot-walk js-only">
+    <button type="button" class="btn quiet" data-step="-1">Previous prompt</button>
+    <label class="sr" for="plot-prompt">Prompt</label>
+    <input type="range" id="plot-prompt" data-choose min="1" max={rows.length} step="1" value="1" />
+    <button type="button" class="btn quiet" data-step="1">Next prompt</button>
+  </div>
   <div class="lab-filters js-only" data-exercise>
     <label>Dress
       <select data-filter="dress">
@@ -39,23 +56,6 @@ const plot = threadPlot(rows.map(row => ({
       </select>
     </label>
     <p class="lab-counter" role="status" data-total></p>
-  </div>
-  <div class="prompt-card js-only" data-detail>
-    <div>
-      <p class="lab-counter" data-card-name></p>
-      <p class="prompt-words" data-card-prompt></p>
-      <p class="prompt-meaning" data-card-meaning></p>
-    </div>
-    <table><caption>Mean scores from the two AI raters</caption>
-      <thead><tr><th scope="col">Setup</th><th scope="col">Dress</th><th scope="col">Quality</th><th scope="col">Follows prompt</th></tr></thead>
-      <tbody data-card-scores></tbody>
-    </table>
-  </div>
-  <div class="plot-walk js-only">
-    <button type="button" class="btn quiet" data-step="-1">Previous prompt</button>
-    <label class="sr" for="plot-prompt">Prompt</label>
-    <input type="range" id="plot-prompt" data-choose min="1" max={rows.length} step="1" value="1" />
-    <button type="button" class="btn quiet" data-step="1">Next prompt</button>
   </div>
   <ul class="plot-key">
     {setups.map(key => <li><b aria-hidden="true">{symbols[key]}</b> {finalText.setups[key].name}</li>)}

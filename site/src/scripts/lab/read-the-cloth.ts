@@ -59,9 +59,9 @@ export function mount(root: HTMLElement): void {
       whole.hidden = false;
       far.dataset.open = '';
       const title = document.createElement('strong');
-      title.textContent = `${match ? 'Yes.' : `This one is ${name}.`} ${part}${match ? ` · ${name}` : ''}`;
+      title.textContent = match ? `Yes. ${name}.` : `This one is ${name}.`;
       const explanation = document.createElement('p');
-      explanation.textContent = reason ?? '';
+      explanation.append(Object.assign(document.createElement('b'), { textContent: `${part}. ` }), reason ?? '');
       feedback.replaceChildren(title, explanation);
       const last = index + 1 === cards.length;
       if (last) {

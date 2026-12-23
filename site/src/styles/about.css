@@ -11,7 +11,7 @@
 .about-intro .lead { margin-top: var(--s-4); }
 
 .about-landscape {
-  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  margin-block: 0 clamp(2.5rem, 6vw, 5rem);
 }
 
 .about-landscape picture,

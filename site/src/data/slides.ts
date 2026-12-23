@@ -93,7 +93,7 @@ export const slides: readonly TalkSlide[] = [
   {
     topic: 'limits', tone: 'paper', title: 'Where does the apron end?',
     section: 'Reading the result', band: 'bakkhu',
-    notes: `${gallery.pairs.note} ${observations.limits[0]} A separate apron has edges you can trace against the robe. Follow them before looking at either score.`,
+    notes: `${observations.limits[0]} A separate apron has edges you can trace against the robe. Follow them before looking at the score.`,
   },
   {
     topic: 'next', tone: 'linen', title: 'I would put the pictures back in readers’ hands',

@@ -44,20 +44,6 @@ const citation = `@misc{tuladhar_nepali_dress,
     </div>
     </div>
 
-    <figure class="about-landscape">
-      <Picture
-        src={trail}
-        formats={['avif', 'webp']}
-        widths={[360, 720, 1080, 1440]}
-        sizes="(min-width: 1260px) 1180px, (min-width: 720px) calc(100vw - 80px), calc(100vw - 40px)"
-        alt={words.lab.about_alt}
-        loading="lazy"
-      />
-      <Border pattern={hills.pattern} />
-      <figcaption>
-        <PlateLabel index="Trail" place={words.lab.about_caption_place} time={words.lab.about_caption_time} />
-      </figcaption>
-    </figure>
 
     <section class="about-section">
       <h2>What you can see</h2>
@@ -89,6 +75,21 @@ const citation = `@misc{tuladhar_nepali_dress,
         </nav>
       </div>
     </section>
+
+    <figure class="about-landscape">
+      <Picture
+        src={trail}
+        formats={['avif', 'webp']}
+        widths={[360, 720, 1080, 1440]}
+        sizes="(min-width: 1260px) 1180px, (min-width: 720px) calc(100vw - 80px), calc(100vw - 40px)"
+        alt={words.lab.about_alt}
+        loading="lazy"
+      />
+      <Border pattern={hills.pattern} />
+      <figcaption>
+        <PlateLabel index="Trail" place={words.lab.about_caption_place} time={words.lab.about_caption_time} />
+      </figcaption>
+    </figure>
 
     <section class="about-section">
       <h2>How I made it</h2>

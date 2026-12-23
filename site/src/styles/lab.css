@@ -132,7 +132,7 @@
 }
 
 /* 3. Every prompt */
-.lab-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3) var(--s-4); }
+.lab-filters { margin-top: var(--s-5); display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3) var(--s-4); }
 .lab-filters label { display: grid; gap: .25rem; font-size: var(--small); font-weight: 650; flex: 0 1 13rem; min-width: 0; }
 .lab-filters .lab-counter { padding-block: .7rem; }
 .lab-piece select { width: 100%; min-height: 46px; padding: .5rem .7rem; border: 1px solid var(--muted); border-radius: 2px; background: var(--card); color: var(--ink); font-size: 1rem; }

@@ -772,10 +772,12 @@ export class World {
   /** The display is measured, so the first picture can come. */
   private measured = false;
   private probing = false;
-  /** Measures the display while nothing is drawn: before the first picture, and once in each pause. */
+  private probeAfter = 0;
+  /** Measures the display while nothing is drawn: before the first picture, and in a pause, at most once in 10 seconds. */
   private probe(): Promise<void> {
-    if (this.probing) return Promise.resolve();
+    if (this.probing || performance.now() < this.probeAfter) return Promise.resolve();
     this.probing = true;
+    this.probeAfter = performance.now() + 10_000;
     return new Promise((done) => {
       const gaps: number[] = [];
       let last = 0;

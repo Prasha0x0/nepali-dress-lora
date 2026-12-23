@@ -254,10 +254,14 @@ await run('film plays by itself, pause stays after a reload', nothing, async (pa
   await press(page);
   let s = await filmState(page);
   expect('pause works and is saved', s.state === 'paused' && s.saved === 'paused' && s.action === 'play');
-  await page.waitForTimeout(1500);
-  const before = await page.evaluate(() => window.__frames);
-  await page.waitForTimeout(2500);
-  expect('a paused film draws nothing', await page.evaluate((n) => window.__frames - n < 5, before));
+  // The dress that is on its way still comes. Then all must be quiet.
+  let quiet = false;
+  for (let i = 0; i < 8 && !quiet; i++) {
+    const before = await page.evaluate(() => window.__frames);
+    await page.waitForTimeout(2000);
+    quiet = await page.evaluate((n) => window.__frames - n < 5, before);
+  }
+  expect('a paused film draws nothing', quiet);
   expect('the time stands', (await filmState(page)).time === s.time);
   await page.reload();
   await until(page, isReady);

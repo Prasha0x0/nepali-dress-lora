@@ -9,7 +9,7 @@ import type { DressId, PlaceId } from './types';
 
 /** The finished 3D dresses as pictures, for the moments when no thread moves. */
 const files = import.meta.glob<string>('../assets/film/stills/*.webp', { query: '?url', import: 'default', eager: true });
-interface Still { img: HTMLImageElement; box: number[]; whole: boolean }
+interface Still { img: Picture; box: number[]; whole: boolean }
 
 const DRESSES: DressId[] = ['haku-patasi', 'gunyu-cholo', 'bakkhu'];
 const LEGS: PlaceId[][] = [['courtyard'], ['trail', 'terraces'], ['pass', 'highland']];
@@ -42,11 +42,19 @@ async function points(id: DressId): Promise<Points> {
   return { n, raw, min: new Float32Array([f(8), f(12), f(16)]), range: new Float32Array([f(20), f(24), f(28)]), rgb };
 }
 
-async function picture(url: string): Promise<HTMLImageElement> {
-  const img = new Image();
-  img.src = url;
-  await img.decode();
-  return img;
+type Picture = ImageBitmap | HTMLImageElement;
+
+/** Decoded outside the main thread, so no frame waits for it. */
+async function picture(url: string): Promise<Picture> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  const file = await r.blob();
+  try { return await createImageBitmap(file); } catch {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  }
 }
 
 export function startLite(slot: HTMLElement, player: Film): void {
@@ -55,8 +63,8 @@ export function startLite(slot: HTMLElement, player: Film): void {
   if (!paint || !ink) { player.fail(); return; }
   slot.append(back, front);
 
-  const plates = new Map<PlaceId, HTMLImageElement>(), dresses: (Points | undefined)[] = [undefined, undefined, undefined];
-  const cloths: HTMLImageElement[][] = [];
+  const plates = new Map<PlaceId, Picture>(), dresses: (Points | undefined)[] = [undefined, undefined, undefined];
+  const cloths: Picture[][] = [];
   const stills: Still[][] = [[], [], []];
   /** How far the picture of each dress has replaced its stitches. */
   const real = new Float32Array(3), came = new Float32Array(3);
@@ -64,6 +72,16 @@ export function startLite(slot: HTMLElement, player: Film): void {
   let w = 1, h = 1, dpr = 1, k = 1, safeTop = 0, safeBottom = 0, tall = false;
   let pw = 1, ph = 1, image = ink.createImageData(1, 1), pixels = new Uint32Array(image.data.buffer), depth = new Float32Array(1);
   let clock = 0, last = 0, raf = 0, dirty = 2, cost = 0, slow = 0, step = 1, pace = 1000 / 30, size = 640, ready = false, broken = false;
+
+  /** The first use of a picture costs time, so it happens once when the picture comes, one picture in one frame. */
+  let queue: Promise<unknown> = Promise.resolve();
+  const get = async (url: string): Promise<Picture> => {
+    const img = await picture(url);
+    const turn = queue.then(() => new Promise<void>((done) => requestAnimationFrame(() => { paint.drawImage(img, 0, 0, 1, 1); done(); })));
+    queue = turn;
+    if (!document.hidden) await turn;
+    return img;
+  };
 
   // ---------- loading. The parts are the bits of needsAt.
   /** The film also works without these pictures, so nothing waits for them. */
@@ -73,7 +91,7 @@ export function startLite(slot: HTMLElement, player: Film): void {
     try {
       for (const a of areas[id]) {
         const url = files[`../assets/film/stills/${id}-${a.id}.webp`];
-        if (url) all.push({ img: await picture(url), box: a.box, whole: a.id === 'whole' });
+        if (url) all.push({ img: await get(url), box: a.box, whole: a.id === 'whole' });
       }
       stills[i] = all;
       wake();
@@ -84,12 +102,12 @@ export function startLite(slot: HTMLElement, player: Film): void {
     if (!job) {
       job = (async () => {
         if (part === 8) {
-          const all = await Promise.all(stepUrls.map((run) => Promise.all(run.map(picture))));
+          const all = await Promise.all(stepUrls.map((run) => Promise.all(run.map(get))));
           cloths.splice(0, cloths.length, ...all);
         } else if (part === 16) await Promise.all([1, 2, 4].map(load));
         else {
           const i = part >> 1;
-          await Promise.all(LEGS[i]!.map(async (p) => { if (!plates.has(p)) plates.set(p, await picture(artUrl(p, true, tall))); }));
+          await Promise.all(LEGS[i]!.map(async (p) => { if (!plates.has(p)) plates.set(p, await get(artUrl(p, true, tall))); }));
           dresses[i] ??= await points(DRESSES[i]!);
           void still(i);
         }
@@ -114,9 +132,9 @@ export function startLite(slot: HTMLElement, player: Film): void {
     cx = w * (0.5 + s.ax); cy = safeTop + free * (0.5 + s.ay);
   }
 
-  function cover(img: HTMLImageElement, s: FilmShot, dy: number): void {
+  function cover(img: Picture, s: FilmShot, dy: number): void {
     const over = 1.12 + s.bz * 0.09 + (2 * Math.abs(dy)) / h;
-    const m = Math.max(w / img.naturalWidth, h / img.naturalHeight) * over, iw = img.naturalWidth * m, ih = img.naturalHeight * m;
+    const m = Math.max(w / img.width, h / img.height) * over, iw = img.width * m, ih = img.height * m;
     const room = (iw - w) / 2, x = Math.max(-room, Math.min(room, -s.bx * w * 0.14));
     paint!.drawImage(img, (w - iw) / 2 + x, (h - ih) / 2 + Math.max(-(ih - h) / 2, Math.min((ih - h) / 2, dy)), iw, ih);
   }
@@ -183,7 +201,7 @@ export function startLite(slot: HTMLElement, player: Film): void {
         for (let y = 0; y < rows; y++) {
           const own = hash(y + 91) * 0.5 + (1 - y / rows) * 0.42, go = smooth(own, own + 0.16, s.fray * 1.12);
           if (go >= 1) continue;
-          c.drawImage(two, two.naturalWidth * go, (y / rows) * two.naturalHeight, two.naturalWidth * (1 - go), two.naturalHeight / rows, x + cw * go, top + y * rh, cw * (1 - go), rh * (1 - 0.5 * go));
+          c.drawImage(two, two.width * go, (y / rows) * two.height, two.width * (1 - go), two.height / rows, x + cw * go, top + y * rh, cw * (1 - go), rh * (1 - 0.5 * go));
         }
         continue;
       }
@@ -196,7 +214,7 @@ export function startLite(slot: HTMLElement, player: Film): void {
         const go = clamp((t * 1.62 - hash(y + i * 31) * 0.62) * 1.04);
         if (go <= 0) continue;
         const left = y % 2 ? 1 - go : 0;
-        c.drawImage(two, left * two.naturalWidth, (y / rows) * two.naturalHeight, go * two.naturalWidth, two.naturalHeight / rows, ix + left * iw, iy + (y / rows) * ih, iw * go, ih / rows + 0.6);
+        c.drawImage(two, left * two.width, (y / rows) * two.height, go * two.width, two.height / rows, ix + left * iw, iy + (y / rows) * ih, iw * go, ih / rows + 0.6);
       }
     }
   }

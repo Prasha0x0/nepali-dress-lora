@@ -52,16 +52,21 @@ async function focusWalk(page) {
   const limit = await page.locator('*').count() + 2;
   for (let i = 0; i < limit; i++) {
     await page.keyboard.press('Tab');
-    const item = await page.evaluate(() => {
+    const item = await page.evaluate(async () => {
       let el = document.activeElement;
       while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
       if (!el || el === document.body || el === document.documentElement) return null;
       window.__auditFocus ??= new Map();
       if (!window.__auditFocus.has(el)) window.__auditFocus.set(el, window.__auditFocus.size);
-      const r = el.getBoundingClientRect();
-      const visible = el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
-        r.width && r.height && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight &&
-        !el.closest('[inert],[aria-hidden="true"]') && !/inset\(50%\)/.test(getComputedStyle(el).clipPath);
+      const look = () => {
+        const r = el.getBoundingClientRect();
+        return el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+          r.width && r.height && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight &&
+          !el.closest('[inert],[aria-hidden="true"]') && !/inset\(50%\)/.test(getComputedStyle(el).clipPath);
+      };
+      // With reduced motion, a change of place still takes one frame.
+      const frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const visible = look() || (await frame(), look());
       return { id: window.__auditFocus.get(el), visible, html: el.outerHTML.slice(0, 180) };
     });
     if (!item) {

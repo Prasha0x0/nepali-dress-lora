@@ -1,88 +1,74 @@
-export function mount(root: HTMLElement): void {
-  const dress = root.querySelector<HTMLSelectElement>('[data-filter="dress"]')!;
-  const language = root.querySelector<HTMLSelectElement>('[data-filter="lang"]')!;
-  const order = root.querySelector<HTMLSelectElement>('[data-order]')!;
-  const plot = root.querySelector<HTMLElement>('[data-rows]')!;
-  const rows = Array.from(plot.querySelectorAll<HTMLButtonElement>('[data-number]'));
-  const details = root.querySelector<HTMLDetailsElement>('.lab-prompt-table')!;
-  const table = details.querySelector('table')!;
-  const detail = root.querySelector<HTMLElement>('#lab-prompt-detail')!;
-  const detailTable = detail.querySelector('table')!;
-  const total = root.querySelector<HTMLElement>('[data-total]')!;
-  const records = new Map(
-    Array.from(table.tBodies, body => [body.dataset.record!, body] as const),
-  );
-  let selected: HTMLButtonElement | undefined;
-  let visible: HTMLButtonElement[] = [];
+import { threadAt, threadPlot, type Thread } from './thread-plot';
 
-  function select(button: HTMLButtonElement): void {
-    if (selected === button) return;
-    const record = records.get(button.dataset.number!)!;
-    if (selected) {
-      selected.setAttribute('aria-pressed', 'false');
-      selected.tabIndex = -1;
-    }
-    selected = button;
-    button.setAttribute('aria-pressed', 'true');
-    button.tabIndex = 0;
-    const body = record.cloneNode(true) as HTMLTableSectionElement;
-    body.hidden = false;
-    body.removeAttribute('data-record');
-    detailTable.tBodies[0]!.replaceWith(body);
-    detail.hidden = false;
+export function mount(root: HTMLElement): void {
+  const find = <T extends Element>(selector: string) => root.querySelector<T>(selector)!;
+  const dress = find<HTMLSelectElement>('[data-filter="dress"]');
+  const language = find<HTMLSelectElement>('[data-filter="lang"]');
+  const order = find<HTMLSelectElement>('[data-order]');
+  const plot = find<SVGSVGElement>('[data-plot]');
+  const choose = find<HTMLInputElement>('[data-choose]');
+  const steps = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-step]'));
+  const table = find<HTMLTableElement>('.lab-prompt-table table');
+  const records = Array.from(table.tBodies, (body) => {
+    const { record, app, sd15, klein, dress: id } = body.dataset;
+    const thread: Thread = { number: Number(record), dress: id!, app: Number(app), sd15: Number(sd15), klein: Number(klein) };
+    return { body, thread };
+  });
+  let visible = records;
+  let selected = records[0]!;
+  let width = 0;
+
+  function draw(): void {
+    if (!width) return;
+    const height = Math.round(Math.min(400, Math.max(250, width * .36)));
+    plot.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    plot.innerHTML = threadPlot(visible.map(record => record.thread), width, height, selected.thread.number);
+  }
+
+  function select(index: number): void {
+    const next = visible[Math.min(visible.length - 1, Math.max(0, index))];
+    if (!next) return;
+    selected = next;
+    const at = visible.indexOf(next);
+    choose.value = String(at + 1);
+    const name = next.body.querySelector('small')!.textContent!;
+    const words = next.body.querySelector<HTMLElement>('[data-words]')!;
+    choose.setAttribute('aria-valuetext', `${name}. ${words.textContent}`);
+    find('[data-card-name]').textContent = name;
+    const prompt = find<HTMLElement>('[data-card-prompt]');
+    prompt.textContent = words.textContent;
+    prompt.lang = words.lang;
+    find('[data-card-meaning]').textContent = next.body.querySelector('.lab-meaning')?.textContent ?? '';
+    find('[data-card-scores]').replaceChildren(...Array.from(next.body.querySelectorAll('[data-scores]'), line => line.cloneNode(true)));
+    for (const step of steps) step.disabled = !visible[at + Number(step.dataset.step)];
+    draw();
   }
 
   function update(): void {
-    visible = rows.filter(button =>
-      (!dress.value || dress.value === button.dataset.dress) &&
-      (!language.value || language.value === button.dataset.lang),
-    );
-    if (order.value === 'gain') {
-      visible.sort((a, b) => Number(b.dataset.gain) - Number(a.dataset.gain));
-    }
-    const buttons = document.createDocumentFragment();
-    const bodies = document.createDocumentFragment();
-    for (const button of visible) {
-      button.tabIndex = button === selected ? 0 : -1;
-      buttons.append(button);
-      bodies.append(records.get(button.dataset.number!)!);
-    }
-    plot.replaceChildren(buttons);
-    table.replaceChildren(...Array.from(table.children).filter(child => child.tagName === 'CAPTION'), bodies);
-    if (visible.length) {
-      if (!selected || !visible.includes(selected)) select(visible[0]!);
-    } else {
-      if (selected) selected.setAttribute('aria-pressed', 'false');
-      selected = undefined;
-      detail.hidden = true;
-    }
-    total.textContent = visible.length
-      ? `${visible.length} ${visible.length === 1 ? 'prompt' : 'prompts'} shown`
-      : 'No prompts match these choices.';
-    plot.scrollTop = 0;
+    visible = records.filter(({ body }) =>
+      (!dress.value || dress.value === body.dataset.dress) && (!language.value || language.value === body.dataset.lang));
+    if (order.value === 'gain') visible.sort((a, b) => (b.thread.klein - b.thread.app) - (a.thread.klein - a.thread.app));
+    for (const { body } of records) body.hidden = true;
+    for (const { body } of visible) { body.hidden = false; table.append(body); }
+    choose.max = String(visible.length);
+    find('[data-total]').textContent = `${visible.length} ${visible.length === 1 ? 'prompt' : 'prompts'} shown`;
+    select(Math.max(0, visible.indexOf(selected)));
   }
 
-  for (const button of rows) {
-    button.addEventListener('focus', () => select(button));
-    button.addEventListener('click', () => select(button));
-    button.addEventListener('pointerenter', event => {
-      if (event.pointerType === 'mouse' && !plot.contains(document.activeElement)) select(button);
-    });
-    button.addEventListener('keydown', event => {
-      const index = visible.indexOf(button);
-      let target: HTMLButtonElement | undefined;
-      switch (event.key) {
-        case 'ArrowDown': target = visible[Math.min(visible.length - 1, index + 1)]; break;
-        case 'ArrowUp': target = visible[Math.max(0, index - 1)]; break;
-        case 'Home': target = visible[0]; break;
-        case 'End': target = visible[visible.length - 1]; break;
-        default: return;
-      }
-      event.preventDefault();
-      target?.focus();
-    });
+  function point(event: PointerEvent): void {
+    const box = plot.getBoundingClientRect();
+    select(threadAt(event.clientX - box.left, box.width, visible.length));
   }
+  plot.addEventListener('pointerdown', (event) => { plot.setPointerCapture(event.pointerId); point(event); });
+  plot.addEventListener('pointermove', (event) => {
+    if (event.buttons || event.pointerType === 'mouse') point(event);
+  });
+  choose.addEventListener('input', () => select(choose.valueAsNumber - 1));
+  for (const step of steps) step.addEventListener('click', () => select(visible.indexOf(selected) + Number(step.dataset.step)));
   for (const control of [dress, language, order]) control.addEventListener('change', update);
+  new ResizeObserver(([entry]) => {
+    const next = Math.round(entry!.contentRect.width);
+    if (next && next !== width) { width = next; draw(); }
+  }).observe(plot);
   update();
-  details.open = false;
 }

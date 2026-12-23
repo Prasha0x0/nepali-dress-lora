@@ -1,33 +1,43 @@
 ---
 import LabFrame from './LabFrame.astro';
+import gunyu from '../../assets/gallery/gunyu_en_04_klein.jpg';
 import haku from '../../assets/gallery/haku_en_01_klein.jpg';
-import gunyu from '../../assets/gallery/gunyu_en_08_klein.jpg';
 import bakkhu from '../../assets/gallery/bakkhu_en_07_klein.jpg';
 import { dresses } from '../../data/dresses';
+import words from '../../data/talk-lab-text.json';
 import '../../styles/lab-b.css';
 
 const portraits = [
-  { name: dresses['haku-patasi'].en, image: haku },
   { name: dresses['gunyu-cholo'].en, image: gunyu },
+  { name: dresses['haku-patasi'].en, image: haku },
   { name: dresses.bakkhu.en, image: bakkhu },
 ];
+const shares = [0, 25, 50, 75];
 ---
-<LabFrame n={4} slug="cloth-to-noise" title="Turn cloth into noise"
-  lead="How much of a portrait can you still see when you mix it with noise?"
-  tryThis="Move the slider halfway. Change the noise, then slide back to the clean portrait.">
-  <div class="lb-work lb-noise">
-    <figure class="lb-plate">
-      <img data-poster src={haku.src} width={haku.width} height={haku.height}
-        loading="lazy" alt="The starting Haku Patasi portrait" />
-      <canvas data-mix width="192" height="288" role="img"
-        aria-label="Portrait mixed with noise" hidden></canvas>
-      <figcaption data-caption>Haku Patasi, with no noise added.</figcaption>
+<LabFrame n={4} slug="cloth-to-noise" title="Turn cloth into noise" tone="linen" band="bakkhu"
+  lead={words.lab.noise_lead} tryThis={words.lab.noise_try}>
+  <ul class="fade-strip" data-fallback>
+    {shares.map(t => <li><img src={t ? `/cloth/mix-${t}.webp` : gunyu.src} width="240" height="360" loading="lazy" alt={`${dresses['gunyu-cholo'].en} portrait with ${t}% noise`} /><span>{t}% noise</span></li>)}
+  </ul>
+  <div class="mixer js-only" data-controls hidden>
+    <figure class="mixer-main">
+      <canvas data-mix width="320" height="480" role="img" aria-label="Portrait mixed with noise"></canvas>
+      <figcaption data-caption></figcaption>
     </figure>
-    <div class="lb-stack">
-      <p>Here each pixel starts between −1 and 1. Its new value is
-        <var>(1 − t) × pixel + t × noise</var>. At the halfway point, the two values have equal weight.
-        The real model mixes noise into its latent space, an encoded form of the picture. Here you see the mix directly on pixels.</p>
-      <div class="lb-stack js-only" data-controls hidden>
+    <div class="mixer-side">
+      <div class="recipe" aria-hidden="true">
+        <figure><canvas data-clean width="160" height="240"></canvas><figcaption><b data-clean-share></b> portrait</figcaption></figure>
+        <span>+</span>
+        <figure><canvas data-noise width="160" height="240"></canvas><figcaption><b data-noise-share></b> noise</figcaption></figure>
+      </div>
+      <div class="mixer-pull">
+        <button type="button" class="btn" data-play aria-pressed="false">Play</button>
+        <label class="sr" for="cloth-noise-level">Noise weight (t)</label>
+        <input id="cloth-noise-level" data-level type="range" min="0" max="1" step="0.01" value="0.35" />
+        <button type="button" class="btn quiet" data-roll>New noise</button>
+      </div>
+      <p>{words.lab.noise_formula}</p>
+      <div class="mixer-source">
         <label class="lb-field">Starting portrait
           <select data-source>
             {portraits.map(({ name, image }) => <option value={image.src}>{name}</option>)}
@@ -37,19 +47,8 @@ const portraits = [
         <label class="lb-drop" data-drop>Choose a photo or drop it here
           <input type="file" accept="image/*" data-file aria-describedby="cloth-photo-note" />
         </label>
-        <p class="small" id="cloth-photo-note">Your browser crops the photo to fit. It stays on your device.</p>
-        <label class="lb-field" for="cloth-noise-level">Noise weight (<var>t</var>)</label>
-        <input id="cloth-noise-level" data-level type="range" min="0" max="1" step="0.01" value="0" />
-        <figure class="lb-plot">
-          <svg viewBox="-3 -3 106 46" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-            <path class="lb-signal-line" d="M0 0 L100 40" />
-            <path class="lb-noise-line" d="M0 40 L100 0" />
-            <line data-marker x1="0" x2="0" y1="0" y2="40" />
-          </svg>
-          <figcaption data-shares>Portrait (solid) 100% · Noise (dashed) 0%</figcaption>
-        </figure>
-        <button type="button" class="btn quiet" data-roll>New noise</button>
       </div>
+      <p class="small" id="cloth-photo-note">Your browser crops the photo to fit. It stays on your device.</p>
       <p class="lb-status" role="status" data-message></p>
     </div>
   </div>

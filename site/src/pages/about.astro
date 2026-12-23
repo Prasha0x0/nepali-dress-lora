@@ -7,6 +7,7 @@ import trail from '../assets/posters/trail-wide.jpg';
 import { dresses } from '../data/dresses';
 import { links, SITE } from '../data/links';
 import { benchmark, paper, v2 } from '../data/results';
+import words from '../data/talk-lab-text.json';
 import rights from '../data/rights.json';
 import '../styles/about.css';
 
@@ -41,13 +42,13 @@ const citation = `@misc{tuladhar_nepali_dress,
         formats={['avif', 'webp']}
         widths={[360, 720, 1080, 1440]}
         sizes="(min-width: 1260px) 1180px, (min-width: 720px) calc(100vw - 80px), calc(100vw - 40px)"
-        alt="A painted trail through terraced hills, the setting for Gunyu Cholo."
+        alt={words.lab.about_alt}
         loading="eager"
         fetchpriority="high"
       />
       <Border pattern={hills.pattern} />
       <figcaption>
-        <PlateLabel index="Gunyu Cholo" place={hills.place} time={hills.time} />
+        <PlateLabel index="Trail" place={words.lab.about_caption_place} time={words.lab.about_caption_time} />
       </figcaption>
     </figure>
 

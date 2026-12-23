@@ -1,6 +1,8 @@
 ---
 import LabFrame from './LabFrame.astro';
 import parts from '../../data/part-text.json';
+import words from '../../data/talk-lab-text.json';
+import { put } from '../../data/text';
 import { dresses } from '../../data/dresses';
 
 function detail<D extends keyof typeof parts>(dress: D, part: keyof (typeof parts)[D] & string, alt: string) {
@@ -21,28 +23,35 @@ const rounds = [
 const assets = import.meta.glob<string>('../../assets/studio/*/*.webp', {
   query: '?url', import: 'default', eager: true,
 });
-const cards = rounds.map(round => {
-  const src = assets[`../../assets/studio/${round.dress}/${round.part}.webp`];
-  if (!src) throw new Error(`Missing close-up for ${round.dress}/${round.part}`);
-  return { ...round, src };
-});
+const file = (dress: string, part: string) => {
+  const src = assets[`../../assets/studio/${dress}/${part}.webp`];
+  if (!src) throw new Error(`Missing close-up for ${dress}/${part}`);
+  return src;
+};
+const cards = rounds.map(round => ({ ...round, src: file(round.dress, round.part), whole: file(round.dress, 'whole') }));
 const example = cards[0]!;
+const wholeAlt = (name: string) => put(words.lab.read_alt_whole, { dress: name });
 ---
-<LabFrame n={1} slug="read-the-cloth" title="Read the cloth"
-  lead="How much of a dress do you need to see before you recognise it?"
-  tryThis="Look at the folds, the edge or the way a piece is fastened before you choose a dress.">
-  <figure class="lab-example" data-fallback>
-    <img src={example.src} alt={example.alt} loading="lazy" />
-    <figcaption><strong>{example.en} · {example.name}</strong><p>{example.sentence}</p></figcaption>
-  </figure>
-  <div class="lab-bench js-only" data-exercise>
-    <div class="lab-mat" data-picture></div>
-    <div class="lab-work">
+<LabFrame n={1} slug="read-the-cloth" title="Read the cloth" band="haku"
+  lead="How much of a dress do you need to see before you recognise it?" tryThis={words.lab.read_try}>
+  <div class="read" data-fallback>
+    <img class="read-near" src={example.src} width="480" height="480" alt={example.alt} loading="lazy" />
+    <div class="read-far"><img src={example.whole} width="1100" height="1650" alt={wholeAlt(example.name)} loading="lazy" /></div>
+    <div class="read-panel"><h3>{example.en}</h3><p>{example.name}. {example.sentence}</p></div>
+  </div>
+  <div class="read js-only" data-exercise>
+    <div class="read-near" data-picture></div>
+    <div class="read-far" data-far>
+      <div data-whole></div>
+      <span class="curtain curtain-left" aria-hidden="true"></span><span class="curtain curtain-right" aria-hidden="true"></span>
+    </div>
+    <div class="read-panel">
+      <ol class="stitches" data-stitches aria-hidden="true">{cards.map(() => <li></li>)}</ol>
       <p class="lab-counter" data-count></p>
       <h3 tabindex="-1" data-question>Which dress is this detail from?</h3>
-      <div class="lab-controls" role="group" aria-label="Choose a dress">
+      <div class="answers" role="group" aria-label="Choose a dress">
         {Object.entries(dresses).map(([id, dress]) =>
-          <button type="button" data-answer={id}>{dress.en}</button>)}
+          <button type="button" data-answer={id}>{dress.en} <span lang="ne">{dress.ne}</span></button>)}
       </div>
       <div class="lab-out" tabindex="-1" data-feedback hidden></div>
       <button class="btn" type="button" data-next hidden>Next detail</button>
@@ -50,8 +59,8 @@ const example = cards[0]!;
   </div>
   {cards.map(card => (
     <template data-cloth-card data-dress={card.dress} data-name={card.name}
-      data-part={card.en} data-reason={card.sentence}>
-      <img src={card.src} alt={card.alt} decoding="async" />
+      data-part={card.en} data-reason={card.sentence} data-whole-src={card.whole} data-whole-alt={wholeAlt(card.name)}>
+      <img src={card.src} width="480" height="480" alt={card.alt} decoding="async" />
     </template>
   ))}
 </LabFrame>

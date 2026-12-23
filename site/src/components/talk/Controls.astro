@@ -1,20 +1,22 @@
 ---
 import { slides } from '../../data/slides';
 ---
-<div class="talk-tools" hidden data-controls>
-  <button type="button" data-action="prev" aria-label="Previous slide">Previous</button>
-  <span data-position></span>
-  <button type="button" data-action="next" aria-label="Next slide">Next</button>
-  <button type="button" data-open="overview" aria-haspopup="dialog">Overview</button>
-  <button type="button" data-open="notes" aria-haspopup="dialog">Notes</button>
-  <button type="button" data-action="full" aria-pressed="false">Full screen</button>
-  <button type="button" data-open="help" aria-haspopup="dialog">Help</button>
-</div>
-<div class="talk-rail" data-rail hidden>
-  <label for="talk-progress">Slide</label>
+<div class="talk-bar" hidden data-controls>
+  <div class="talk-step">
+    <button type="button" class="icon" data-action="prev" aria-label="Previous slide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg></button>
+    <span data-position></span>
+    <button type="button" class="icon" data-action="next" aria-label="Next slide"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg></button>
+  </div>
+  <label class="sr" for="talk-progress">Slide</label>
   <input id="talk-progress" type="range" min="1" max={slides.length} value="1" step="1" />
-  <button type="button" data-action="print">Print</button>
-  <a href="/talk/nepali-dress-talk.pdf" download>PDF</a>
+  <div class="talk-more">
+    <button type="button" data-open="overview" aria-haspopup="dialog">Overview</button>
+    <button type="button" data-open="notes" aria-haspopup="dialog">Notes</button>
+    <button type="button" data-action="full" aria-pressed="false">Full screen</button>
+    <button type="button" data-action="print">Print</button>
+    <a href="/talk/nepali-dress-talk.pdf" download>PDF</a>
+    <button type="button" data-open="help" aria-haspopup="dialog">Help</button>
+  </div>
 </div>
 <p class="sr" role="status" aria-atomic="true" data-status></p>
 <dialog class="talk-dialog" aria-labelledby="talk-panel-title">
@@ -26,7 +28,8 @@ import { slides } from '../../data/slides';
     <ol class="overview-list">
       {slides.map((slide, index) => <li>
         <a href={`#${index + 1}`} data-jump={index + 1}>
-          <span>{String(index + 1).padStart(2, '0')}</span>{slide.title}
+          <span class="thumb" data-thumb aria-hidden="true"></span>
+          <span class="overview-name"><b>{index + 1}</b> {slide.title}</span>
         </a>
       </li>)}
     </ol>

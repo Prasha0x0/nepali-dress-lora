@@ -1,35 +1,20 @@
-function fillGaussian(samples: Float32Array, seed: number): void {
-  let state = seed >>> 0;
-  function uniform(): number {
-    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
-    return (state + 0.5) / 4294967296;
-  }
-  for (let i = 0; i < samples.length; i += 2) {
-    const radius = Math.sqrt(-2 * Math.log(uniform()));
-    const angle = 2 * Math.PI * uniform();
-    samples[i] = radius * Math.cos(angle);
-    if (i + 1 < samples.length) samples[i + 1] = radius * Math.sin(angle);
-  }
-}
+import { fillGaussian, mix } from './noise-mix';
 
 export function mount(root: HTMLElement): void {
-  const controls = root.querySelector<HTMLElement>('[data-controls]')!;
+  const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const controls = find('[data-controls]');
   if (!controls.hidden) return;
-  const canvas = root.querySelector<HTMLCanvasElement>('[data-mix]')!;
-  const status = root.querySelector<HTMLElement>('[data-message]')!;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    status.textContent = 'The pixel preview is unavailable in this browser.';
-    return;
-  }
-  const poster = root.querySelector<HTMLImageElement>('[data-poster]')!;
-  const source = root.querySelector<HTMLSelectElement>('[data-source]')!;
-  const fileInput = root.querySelector<HTMLInputElement>('[data-file]')!;
-  const drop = root.querySelector<HTMLElement>('[data-drop]')!;
-  const level = root.querySelector<HTMLInputElement>('[data-level]')!;
-  const marker = root.querySelector<SVGLineElement>('[data-marker]')!;
-  const shares = root.querySelector<HTMLElement>('[data-shares]')!;
-  const caption = root.querySelector<HTMLElement>('[data-caption]')!;
+  const canvas = find<HTMLCanvasElement>('[data-mix]');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('No 2D canvas');
+  const status = find('[data-message]');
+  const source = find<HTMLSelectElement>('[data-source]');
+  const fileInput = find<HTMLInputElement>('[data-file]');
+  const drop = find('[data-drop]');
+  const level = find<HTMLInputElement>('[data-level]');
+  const play = find<HTMLButtonElement>('[data-play]');
+  const caption = find('[data-caption]');
+  const small = { clean: find<HTMLCanvasElement>('[data-clean]'), noise: find<HTMLCanvasElement>('[data-noise]') };
   const { width, height } = canvas;
   const frame = ctx.createImageData(width, height);
   const noise = new Float32Array(width * height * 3);
@@ -39,39 +24,39 @@ export function mount(root: HTMLElement): void {
   let displayedSource = source.value;
   let request = 0;
   let pendingFrame = 0;
-  fillGaussian(noise, seed);
+  let playing = 0;
+
+  /** Copies the large canvas into one of the two small pictures. */
+  function thumb(target: HTMLCanvasElement): void {
+    target.getContext('2d')?.drawImage(canvas, 0, 0, target.width, target.height);
+  }
+
+  function showNoise(): void {
+    if (!clean) return;
+    mix(frame.data, clean.data, noise, 1);
+    ctx!.putImageData(frame, 0, 0);
+    thumb(small.noise);
+  }
 
   function draw(): void {
     pendingFrame = 0;
     const t = level.valueAsNumber;
     const percent = Math.round(100 * t);
-    marker.setAttribute('x1', String(percent));
-    marker.setAttribute('x2', String(percent));
-    shares.textContent = `Portrait (solid) ${100 - percent}% · Noise (dashed) ${percent}%`;
     level.setAttribute('aria-valuetext', `${percent}% noise`);
+    find('[data-clean-share]').textContent = `${100 - percent}%`;
+    find('[data-noise-share]').textContent = `${percent}%`;
     if (!clean) return;
-    for (let pixel = 0; pixel < width * height; pixel++) {
-      for (let channel = 0; channel < 3; channel++) {
-        const index = pixel * 4 + channel;
-        const x = clean.data[index]! / 127.5 - 1;
-        const value = (1 - t) * x + t * noise[pixel * 3 + channel]!;
-        // ImageData clamps only the displayed result. The noise samples stay Gaussian.
-        frame.data[index] = (value + 1) * 127.5;
-      }
-      frame.data[pixel * 4 + 3] = 255;
-    }
+    mix(frame.data, clean.data, noise, t);
     ctx!.putImageData(frame, 0, 0);
     caption.textContent = `${displayedName} · ${percent}% noise`;
     canvas.setAttribute('aria-label', `${displayedName} mixed with ${percent}% noise`);
-    canvas.hidden = false;
-    poster.hidden = true;
   }
 
   async function load(file?: File): Promise<void> {
     const id = ++request;
     const url = file ? '' : source.value;
     const name = file ? 'Your photo' : source.selectedOptions[0]!.text;
-    status.textContent = 'Opening the picture…';
+    if (file) status.textContent = 'Opening the picture…';
     let objectUrl: string | undefined;
     let bitmap: ImageBitmap | undefined;
     try {
@@ -96,10 +81,12 @@ export function mount(root: HTMLElement): void {
       ctx!.fillRect(0, 0, width, height);
       ctx!.drawImage(image, (w - cropW) / 2, (h - cropH) / 2, cropW, cropH, 0, 0, width, height);
       clean = ctx!.getImageData(0, 0, width, height);
+      thumb(small.clean);
+      showNoise();
       displayedName = name;
       displayedSource = url;
       source.value = url;
-      status.textContent = file ? 'Your photo is ready.' : `${name} is ready.`;
+      status.textContent = file ? 'Your photo is ready.' : '';
       if (pendingFrame) cancelAnimationFrame(pendingFrame);
       draw();
     } catch {
@@ -124,7 +111,31 @@ export function mount(root: HTMLElement): void {
   function schedule(): void {
     if (!pendingFrame) pendingFrame = requestAnimationFrame(draw);
   }
+  function stop(): void {
+    cancelAnimationFrame(playing);
+    playing = 0;
+    play.textContent = 'Play';
+    play.setAttribute('aria-pressed', 'false');
+  }
 
+  // Play takes five seconds from the picture to the noise. From full noise it goes back.
+  play.addEventListener('click', () => {
+    if (playing) { stop(); return; }
+    const from = level.valueAsNumber;
+    const to = from > .98 ? 0 : 1;
+    const time = 5000 * Math.abs(to - from);
+    let start = 0;
+    play.textContent = 'Pause';
+    play.setAttribute('aria-pressed', 'true');
+    const tick = (now: number) => {
+      start ||= now;
+      const share = Math.min(1, (now - start) / time);
+      level.valueAsNumber = from + (to - from) * share;
+      draw();
+      if (share < 1) playing = requestAnimationFrame(tick); else stop();
+    };
+    playing = requestAnimationFrame(tick);
+  });
   source.addEventListener('change', () => void load());
   fileInput.addEventListener('change', () => {
     accept(fileInput.files?.[0]);
@@ -140,14 +151,16 @@ export function mount(root: HTMLElement): void {
     delete drop.dataset.dragging;
     accept(event.dataTransfer?.files[0]);
   });
-  level.addEventListener('input', schedule);
-  root.querySelector('[data-roll]')!.addEventListener('click', () => {
+  level.addEventListener('input', () => { if (playing) stop(); schedule(); });
+  find('[data-roll]').addEventListener('click', () => {
     fillGaussian(noise, ++seed);
-    schedule();
+    showNoise();
+    draw();
     status.textContent = level.valueAsNumber === 0
       ? 'New noise is ready. Move the slider to see it.'
       : 'The portrait now uses a new noise sample.';
   });
+  fillGaussian(noise, seed);
   controls.hidden = false;
   void load();
 }

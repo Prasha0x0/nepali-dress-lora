@@ -1,16 +1,11 @@
-import {
-  clothSize, makeMotif, maxRank, motifRow, motifSize, numberCounts,
-  patternNames, product, truncatedSvd,
-} from './svd.ts';
+import { clothSize, makeMotif, maxRank, motifSize, numberCounts, patternNames, stripLimit, truncatedSvd } from './svd.ts';
 import type { Pattern, Term } from './svd.ts';
+import { motifColour, rebuild, stripColour, weave } from './cloth-draw.ts';
 
-interface Sample {
-  channels: Float64Array[];
-  terms: Term[][];
-}
+interface Sample { whole: Float32Array; terms: Term[][] }
 
-// Cache completed results. Yield to paint and input during the first visit to
-// each pattern. A superseded calculation stops at the next slice boundary.
+// Results stay in a cache. The first visit to a pattern gives the browser time to paint, and a calculation
+// that is no longer needed stops at the next slice.
 async function prepare(pattern: Pattern, current: () => boolean): Promise<Sample | undefined> {
   const channels = makeMotif(pattern);
   const terms: Term[][] = [];
@@ -28,105 +23,147 @@ async function prepare(pattern: Pattern, current: () => boolean): Promise<Sample
     }
     terms.push(step.value);
   }
-  return { channels, terms };
+  return { whole: Float32Array.from(channels.flatMap(channel => Array.from(channel))), terms };
 }
 
-function paint(ctx: CanvasRenderingContext2D, pattern: Pattern, channels: Float64Array[], signed = false): void {
-  const frame = ctx.createImageData(clothSize, clothSize);
-  for (let y = 0; y < clothSize; y++) {
-    const row = motifRow(pattern, y) * motifSize;
-    for (let x = 0; x < clothSize; x++) {
-      const offset = (y * clothSize + x) * 4;
-      const source = row + x % motifSize;
-      for (let c = 0; c < 3; c++) {
-        const value = channels[c]![source]!;
-        frame.data[offset + c] = signed ? 128 + value / 2 : value;
-      }
-      frame.data[offset + 3] = 255;
-    }
-  }
-  ctx.putImageData(frame, 0, 0);
-}
+const cell = 8;
+const span = clothSize * cell;
+const depth = stripLimit * cell;
 
 export function mount(root: HTMLElement): void {
-  const controls = root.querySelector<HTMLElement>('[data-cloth-controls]')!;
+  const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const controls = find('[data-cloth-controls]');
   if (!controls.hidden) return;
-  const choice = root.querySelector<HTMLSelectElement>('[data-pattern]')!;
-  const rank = root.querySelector<HTMLInputElement>('[data-rank]')!;
-  const status = root.querySelector<HTMLElement>('[data-cloth-status]')!;
-  const swatches = root.querySelector<HTMLElement>('[data-swatches]')!;
-  const worked = root.querySelector<HTMLElement>('[data-worked]')!;
-  const count = root.querySelector<HTMLElement>('[data-count]')!;
-  const label = root.querySelector<HTMLElement>('[data-rank-label]')!;
-  const sumCaption = root.querySelector<HTMLElement>('[data-sum-caption]')!;
-  const termCaption = root.querySelector<HTMLElement>('[data-term-caption]')!;
-  const context = (key: string) => root.querySelector<HTMLCanvasElement>(`[data-${key}]`)!.getContext('2d');
-  const original = context('original'), rebuilt = context('rebuild'), single = context('product');
-  if (!original || !rebuilt || !single) {
-    status.textContent = 'The cloth preview is unavailable in this browser.';
-    return;
-  }
+  const choice = find<HTMLSelectElement>('[data-pattern]');
+  const rank = find<HTMLInputElement>('[data-rank]');
+  const more = find<HTMLButtonElement>('[data-more]');
+  const less = find<HTMLButtonElement>('[data-less]');
+  const hold = find<HTMLButtonElement>('[data-hold]');
+  const status = find('[data-cloth-status]');
+  const cloth = find<HTMLCanvasElement>('[data-cloth]');
+  const context = (canvas: HTMLCanvasElement) => {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No 2D canvas');
+    return ctx;
+  };
+  const ctx = context(cloth), across = context(find('[data-across]')), down = context(find('[data-down]'));
+  const woven = ctx.createImageData(span, span);
+  const next = document.createElement('canvas');
+  next.width = next.height = span;
+  const nextCtx = context(next);
   const cache = new Map<Pattern, Sample>();
   const number = new Intl.NumberFormat('en');
-  let selected: Pattern = 'hem';
+  let selected: Pattern = 'weave';
   let version = 0;
   let animation = 0;
+  let shownRank = 0;
 
-  function draw(): void {
-    animation = 0;
+  function strips(sample: Sample, r: number): void {
+    const rows = across.createImageData(span, depth), cols = down.createImageData(depth, span);
+    for (let k = 0; k < r; k++) {
+      // The first strip lies next to the cloth. A gap of one pixel keeps the threads apart.
+      const at = (stripLimit - 1 - k) * cell;
+      for (const [side, picture] of [['across', rows], ['down', cols]] as const) {
+        const colour = stripColour(selected, sample.terms, k, side);
+        for (let i = 0; i < span; i++) {
+          const place = Math.floor(i / cell);
+          const twist = .82 + .18 * Math.cos((i % cell - 3.5) / 3.5 * 1.3);
+          const c = [colour(place, 0), colour(place, 1), colour(place, 2)];
+          for (let j = 0; j < cell - 1; j++) {
+            const light = twist * (.62 + .46 * Math.sin((j + .5) / (cell - 1) * Math.PI));
+            const pixel = (side === 'across' ? (at + j) * span + i : i * depth + at + j) * 4;
+            picture.data[pixel] = c[0]! * light;
+            picture.data[pixel + 1] = c[1]! * light;
+            picture.data[pixel + 2] = c[2]! * light;
+            picture.data[pixel + 3] = 255;
+          }
+        }
+      }
+    }
+    across.putImageData(rows, 0, 0);
+    down.putImageData(cols, 0, 0);
+  }
+
+  /** The new cloth grows along the diagonal from the corner where the strips meet. */
+  function reveal(moving: boolean): void {
+    cancelAnimationFrame(animation);
+    if (!moving) { ctx.drawImage(next, 0, 0); return; }
+    let start = 0;
+    const tick = (now: number) => {
+      start ||= now;
+      const share = Math.min(1, (now - start) / 650);
+      const edge = 2 * span * (1 - (1 - share) ** 2);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, 0); ctx.lineTo(edge, 0); ctx.lineTo(0, edge); ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(next, 0, 0);
+      ctx.restore();
+      if (share < 1) animation = requestAnimationFrame(tick);
+    };
+    animation = requestAnimationFrame(tick);
+  }
+
+  function draw(moving: boolean): void {
     const sample = cache.get(selected);
     if (!sample) return;
     const r = rank.valueAsNumber;
-    const sums: Float64Array[] = [], products: Float64Array[] = [];
-    for (const terms of sample.terms) {
-      const sum = new Float64Array(motifSize ** 2);
-      const last = new Float64Array(sum.length);
-      for (let y = 0; y < motifSize; y++) {
-        for (let x = 0; x < motifSize; x++) {
-          const i = y * motifSize + x;
-          let value = 0;
-          for (let k = 0; k < Math.min(r, terms.length); k++) value += product(terms[k], y, x);
-          sum[i] = value;
-          last[i] = product(terms[r - 1], y, x);
-        }
-      }
-      sums.push(sum);
-      products.push(last);
-    }
-    paint(rebuilt!, selected, sums);
-    paint(single!, selected, products, true);
-    sumCaption.textContent = `Rebuilt at rank ${r}`;
-    termCaption.textContent = `Product ${r} alone`;
+    // An earlier change that still moves is complete before the next one starts.
+    if (shownRank) ctx.drawImage(next, 0, 0);
+    weave(woven.data, clothSize, clothSize, cell, motifColour(selected, rebuild(sample.terms, r)));
+    nextCtx.putImageData(woven, 0, 0);
+    strips(sample, r);
+    reveal(moving && shownRank > 0 && !document.documentElement.hasAttribute('data-still'));
+    shownRank = r;
+    cloth.setAttribute('aria-label', `${patternNames[selected]}, woven from ${r} ${r === 1 ? 'thread' : 'threads'} each way`);
+    find('[data-rank-label]').textContent = String(r);
+    find('[data-rank-large]').textContent = String(r);
+    find('[data-rank-word]').textContent = r === 1 ? 'thread each way' : 'threads each way';
     const { kept, full } = numberCounts(r);
-    count.textContent = `Rank ${r} keeps ${number.format(kept)} numbers in full-length strips and strengths, out of ${number.format(full)} colour values in the original.`;
-    swatches.hidden = false;
+    const places: Record<string, string> = { r: String(r), kept: number.format(kept), full: number.format(full) };
+    find('[data-count]').textContent = controls.dataset.countText!.replace(/\{(\w+)\}/g, (all, key: string) => places[key] ?? all);
+    find('[data-kept]').style.width = `${100 * kept / full}%`;
+    more.disabled = r === stripLimit;
+    less.disabled = r === 1;
   }
 
   async function select(): Promise<void> {
     const ticket = ++version;
     selected = choice.value as Pattern;
     const pattern = selected;
-    swatches.hidden = true;
-    count.textContent = '';
-    let sample = cache.get(pattern);
-    if (!sample) {
+    if (!cache.has(pattern)) {
       status.textContent = `Finding the products for ${patternNames[pattern]}…`;
-      sample = await prepare(pattern, () => version === ticket);
+      const sample = await prepare(pattern, () => version === ticket);
       if (!sample || version !== ticket) return;
       cache.set(pattern, sample);
     }
-    paint(original!, pattern, sample.channels);
-    if (animation) cancelAnimationFrame(animation);
-    draw();
-    status.textContent = `${patternNames[pattern]} is ready.`;
-    worked.hidden = true;
+    status.textContent = '';
+    draw(true);
+  }
+
+  function original(on: boolean): void {
+    const sample = cache.get(selected);
+    if (!sample || (hold.getAttribute('aria-pressed') === 'true') === on) return;
+    hold.setAttribute('aria-pressed', String(on));
+    cancelAnimationFrame(animation);
+    if (on) {
+      weave(woven.data, clothSize, clothSize, cell, motifColour(selected, sample.whole));
+      ctx.putImageData(woven, 0, 0);
+    } else ctx.drawImage(next, 0, 0);
   }
 
   choice.addEventListener('change', () => void select());
-  rank.addEventListener('input', () => {
-    label.textContent = rank.value;
-    if (!animation) animation = requestAnimationFrame(draw);
+  rank.addEventListener('input', () => draw(false));
+  const step = (by: number) => { rank.valueAsNumber += by; draw(true); };
+  more.addEventListener('click', () => step(1));
+  less.addEventListener('click', () => step(-1));
+  hold.addEventListener('pointerdown', () => original(true));
+  for (const end of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) hold.addEventListener(end, () => original(false));
+  hold.addEventListener('contextmenu', event => event.preventDefault());
+  hold.addEventListener('keydown', event => {
+    if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); original(true); }
   });
+  hold.addEventListener('keyup', () => original(false));
   controls.hidden = false;
   void select();
 }

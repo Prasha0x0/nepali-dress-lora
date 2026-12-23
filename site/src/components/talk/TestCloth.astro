@@ -1,0 +1,24 @@
+---
+// 72 prompts cross three setups. Each crossing is one test picture.
+import { setupIds, text } from '../../data/final';
+import { dresses } from '../../data/dresses';
+import prompts from '../../data/lab/prompts.json';
+
+const at = (i: number) => i * 14 + Math.floor(i / 8) * 7 + Math.floor(i / 24) * 14;
+const width = at(prompts.length - 1) + 12;
+const ids = Object.keys(dresses) as (keyof typeof dresses)[];
+const names = { en: 'English', ne: 'Nepali', mix: 'Mixed' };
+---
+<div class="test-cloth">
+  <p class="lane-head" aria-hidden="true">{ids.map((id) => <span class={`dye-${id}`}>{dresses[id].en}</span>)}</p>
+  {setupIds.map((id) => (
+    <div class="lane">
+      <strong>{text.setups[id].name}</strong>
+      <svg viewBox={`0 0 ${width} 60`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path class="lane-weft" d={`M0 15H${width}M0 30H${width}M0 45H${width}`} />
+        {prompts.map((p, i) => <g class={`dye-${p.dress} lang-${p.lang}`}><path class="lane-warp" d={`M${at(i) + 6} 0V60`} /><rect x={at(i)} y="8" width="12" height="44" rx="2" /></g>)}
+      </svg>
+    </div>
+  ))}
+  <p class="lane-foot" aria-hidden="true">{ids.flatMap(() => Object.values(names)).map((name) => <span>{name}</span>)}</p>
+</div>

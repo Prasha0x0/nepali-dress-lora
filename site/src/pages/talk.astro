@@ -136,7 +136,7 @@ const half = '(max-width: 760px) 100vw, 60vw';
         {slide.topic === 'reader' && <>
           <div class="hanging"><p class="source">Pictures by Stable Diffusion 1.5</p>{older.map(({ image, name, right, alt }) => <figure data-right={right ? '' : undefined}>
             <Image src={image} alt={alt} widths={[400]} sizes="30vw" loading="lazy" />
-            <figcaption><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d={right ? 'M7 21l9 9L33 10' : 'M9 9l22 22M31 9L9 31'} /></svg><span>{name} <b>{right ? 'The reader recognised it' : 'The reader: wrong clothes'}</b></span></figcaption>
+            <figcaption><svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d={right ? 'M7 21l9 9L33 10' : 'M9 9l22 22M31 9L9 31'} /></svg><span>{name} <b>{right ? 'The reader recognized it' : 'The reader: wrong clothes'}</b></span></figcaption>
           </figure>)}</div>
           <p class="say">{said.reader}</p>
         </>}

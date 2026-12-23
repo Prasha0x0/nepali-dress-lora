@@ -12,10 +12,10 @@
     "translate": "Translating चियाउँदै changes what the model draws. Is grandmother chewing through the window or peeking out?",
     "hem": "Watch the shins at steps 0, 14, 18, 22 and 28. The red band emerges from noise before the face is clear.",
     "apron": "The dashed line follows the robe’s overlap. Its stripes continue behind that edge. There’s no separate apron. klein scored {klein}/5.",
-    "blank": "I left these six klein portraits unlabelled. If you wear or make these clothes, choose a number and tell me what its label should say.",
+    "blank": "I left these six klein portraits unlabeled. If you wear or make these clothes, choose a number and tell me what its label should say.",
     "blank_link": "Suggest a label in Issues",
     "alt_cover": "Three 3D figures stand side by side against a dark background. From left, Haku Patasi with red-edged pleats, Gunyu Cholo with a yellow sash and Bakkhu with a striped apron.",
-    "alt_older_haku": "Against a grey curtain, a woman wears a black blouse, red-banded black sari, red-edged white shawl and large gold pendant.",
+    "alt_older_haku": "Against a gray curtain, a woman wears a black blouse, red-banded black sari, red-edged white shawl and large gold pendant.",
     "alt_older_gunyu": "On a path, a woman stands hands on hips in a light blue blouse, red sash and dark green wrap.",
     "alt_older_chaubandi": "A woman outdoors wears a blue printed blouse and wrap, a red sash and red beads.",
     "alt_walk": "Painted stone steps climb between pink rhododendrons towards misty hills at sunrise."
@@ -25,7 +25,7 @@
     "translate_extra": "The earlier translator gave the whole request as “A grandmother with haku patasi is chewing through a window”. The new one gave “A grandmother in haku patasi peeking from the window”."
   },
   "lab": {
-    "lead": "Six things to try, from recognising a dress by one fold to bringing the diamonds back into a pattern.",
+    "lead": "Six things to try, from recognizing a dress by one fold to bringing the diamonds back into a pattern.",
     "index_hint": "Choose a hanging sample to begin.",
     "read_try": "Guess the dress from the close-up. Slide the cloth away to see the whole figure.",
     "read_alt_whole": "The whole {dress} figure, a 3D model.",
@@ -41,7 +41,7 @@
     "noise_formula": "The percentages beside the small pictures show how much portrait and noise go into each pixel. I multiply each value by its share and add the two. The model works in latent space, an encoded form of the picture.",
     "threads_lead": "Strips run down the left and across the top. At each crossing, the browser multiplies the two values. It adds the results to make the cloth.",
     "threads_try": "Start with one thread each way. Add one at a time until you see diamonds.",
-    "threads_lora": "Here the square holds colour. For each weight table selected for training, the rank {rank} LoRA adapter learns {rank} columns and {rank} rows. Their product gives the adjustment to that table. The original weights stay fixed.",
+    "threads_lora": "Here the square holds color. For each weight table selected for training, the rank {rank} LoRA adapter learns {rank} columns and {rank} rows. Their product gives the adjustment to that table. The original weights stay fixed.",
     "threads_count": "At rank {r}, the strips use {kept} numbers. Storing the whole pattern takes {full}.",
     "threads_hold": "Hold to see the original",
     "threads_static": "From left, the pattern at rank 1, rank 4 and rank 8, followed by the original.",

@@ -41,8 +41,8 @@ export const slides: readonly TalkSlide[] = [
     section: 'Nepali dress', band: 'haku',
     notes: 'Ask the audience to choose one detail they would check in a portrait. Come back to that detail when the scores appear. The painted places introduce the dresses. The portraits later in the talk are model outputs.',
   },
-  dressSlide('haku-patasi', 'paper', 'left', 'Follow the red edge along the black cloth. The wearer folds the sari itself to make the pleats. A red necklace can give a picture the right colours even if the sari has a plain hem.'),
-  dressSlide('gunyu-cholo', 'linen', 'right', 'Trace the fitted blouse to its ties, then find the wrap skirt beneath the wide patuka. The example uses a yellow sash. The reference photos show other sash colours too.'),
+  dressSlide('haku-patasi', 'paper', 'left', 'Follow the red edge along the black cloth. The wearer folds the sari itself to make the pleats. A red necklace can give a picture the right colors even if the sari has a plain hem.'),
+  dressSlide('gunyu-cholo', 'linen', 'right', 'Trace the fitted blouse to its ties, then find the wrap skirt beneath the wide patuka. The example uses a yellow sash. The reference photos show other sash colors too.'),
   dressSlide('bakkhu', 'night', 'left', 'In the sleeveless angi, the long sleeves belong to the blouse underneath. Some married women wear a striped pangden over the robe. Look for its edges. A robe can have stripes of its own.'),
   {
     topic: 'data', tone: 'paper', title: 'Which clothes could the model learn from?',
@@ -97,7 +97,7 @@ export const slides: readonly TalkSlide[] = [
   {
     topic: 'next', tone: 'linen', title: 'I would put the pictures back in readers’ hands',
     section: 'What I would do next', band: 'gunyu',
-    notes: 'I would invite people who make or wear each dress to describe what they recognise, which details vary and where they disagree. I would keep those observations alongside the scores. A fixed description can make a model repeat just one version of an outfit.',
+    notes: 'I would invite people who make or wear each dress to describe what they recognize, which details vary and where they disagree. I would keep those observations alongside the scores. A fixed description can make a model repeat just one version of an outfit.',
   },
   {
     topic: 'try', tone: 'painting', title: 'Try the same close look yourself',

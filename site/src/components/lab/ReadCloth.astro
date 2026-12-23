@@ -33,7 +33,7 @@ const example = cards[0]!;
 const wholeAlt = (name: string) => put(words.lab.read_alt_whole, { dress: name });
 ---
 <LabFrame n={1} slug="read-the-cloth" title="Read the cloth" band="haku"
-  lead="How much of a dress do you need to see before you recognise it?" tryThis={words.lab.read_try}>
+  lead="How much of a dress do you need to see before you recognize it?" tryThis={words.lab.read_try}>
   <div class="read" data-fallback>
     <img class="read-near" src={example.src} width="480" height="480" alt={example.alt} loading="lazy" />
     <div class="read-far"><img src={example.whole} width="1100" height="1650" alt={wholeAlt(example.name)} loading="lazy" /></div>

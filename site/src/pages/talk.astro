@@ -199,9 +199,9 @@ const half = '(max-width: 760px) 100vw, 60vw';
         </>}
 
         {slide.topic === 'next' && <>
-          <ul class="unnamed">{row.map(({ image, alt }, i) => <li><Image src={image} alt={alt} widths={[320, 640]} sizes="(max-width: 760px) 34vw, 18vw" loading="lazy" /><a href={`${links.issues}/new?title=${encodeURIComponent(`Label for portrait ${i + 1} of the talk`)}`} aria-label={`Suggest a label for portrait ${i + 1}`}>{i + 1}</a></li>)}</ul>
+          <ul class="unnamed">{row.map(({ image, alt }, i) => <li><Image src={image} alt={alt} widths={[320, 640]} sizes="(max-width: 760px) 34vw, 18vw" loading="lazy" /><a href={`${links.issues}/new?title=${encodeURIComponent(`Label for portrait ${i + 1} of the talk`)}`} aria-label={`Suggest a label on GitHub for portrait ${i + 1} (account required)`}>{i + 1}</a></li>)}</ul>
           <p class="say">Where would you tie this sash? Which versions have you worn or seen?</p>
-          <p class="aside">{said.blank} <a href={links.issues}>{said.blank_link}</a></p>
+          <p class="aside">{said.blank} <a href={links.issues}>{said.blank_link}</a>. A GitHub account is required.</p>
         </>}
 
         {slide.topic === 'try' && <>

@@ -91,7 +91,7 @@ A GPT rater and a Claude rater each scored every image once. Random IDs hid the 
 
 **Part of Klein's gain comes from following our own description.** Klein's dress descriptions and the raters' checklist came from the same garment research. The present app got only its shorter phrases. Both the base model and the prompt text varied across setups, so the scores tell us how each complete setup performed.
 
-**A person who knows the dresses still needs to confirm the result.** In December, AI raters missed errors in pictures of Gunyu Cholo and Chaubandi Cholo that a Nepali reviewer spotted. A blind rating page is ready, but a Nepali reviewer has yet to judge round 1.
+**A person who knows the dresses still needs to confirm the result.** In December, a Nepali reviewer found errors in Gunyu Cholo and Chaubandi Cholo portraits from the v2 gallery. Those portraits have no recorded AI scores. The AI-rated v1 and v2 pairs used different images. A blind rating page is ready, but a Nepali reviewer has yet to judge round 1.
 
 **Klein showed little variety.** The fixed descriptions gave much the same outfit each time, such as a red velvet blouse and floral skirt for Gunyu Cholo or a dark robe for Bakkhu. Real dress has far more variety. A GPT rater [recorded the main colours](test1/variety.jsonl) of the upper and lower garments in all 216 images. Klein showed 2 colour pairs for Haku Patasi, 2 for Gunyu Cholo and 5 for Bakkhu. The most common pair for each dress appeared in 17 of 24 Haku Patasi images, 16 of 24 Gunyu Cholo images and 16 of 24 Bakkhu images. Together that was 49 of 72 Klein images, compared with 26 of 72 for the present app and 34 of 72 for the version 3 app.
 

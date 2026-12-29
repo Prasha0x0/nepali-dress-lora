@@ -36,6 +36,8 @@ The app makes one picture at a time and queues up to 20 requests. If Colab has n
 
 ### Speed and memory
 
+These figures are observations from individual test runs. The repository has no saved measurement log for them.
+
 These measurements come from the earlier app on a Colab T4. The packages were already installed and the model cache was empty. Startup includes model downloads.
 
 | Engine | Time until the app opens | Time for one picture | Peak GPU memory |
@@ -172,7 +174,7 @@ The project trained v1 by continuing the [original Nepal LoRA][nepal-lora] on ph
   </tr>
 </table>
 
-The project chose these four pairs for their large score gains. The gain across all seeds was smaller. The AI raters gave v2 a 4.0 for both the Chaubandi Cholo and Gunyu Cholo examples. They missed the errors the Nepali reviewer found in the old gallery.
+The project chose these four pairs for their large score gains. The gain across all seeds was smaller. The AI raters gave v2 a 4.0 for both the Chaubandi Cholo and Gunyu Cholo examples in these pairs. The Nepali reviewer found errors in different portraits from the v2 gallery. Those portraits have no recorded AI scores.
 
 ![Haku Patasi with the Newar category, eight seeds per row, v1 above v2](results/v2/sheets/t1_newar.jpg)
 
@@ -390,7 +392,7 @@ Stage 3 records each photo’s licence and author in `dataset/sources.csv`. The 
 
 ## Limits
 
-Round 1 covered three dresses and one seed per prompt. People who know these dresses still need to review the klein pictures. In the v2 gallery, a Nepali reviewer found clothing errors that the AI raters missed. The v1 and v2 training data also had gaps. Four of ten categories had no photos, and four more had 31 or fewer.
+Round 1 covered three dresses and one seed per prompt. People who know these dresses still need to review the klein pictures. A Nepali reviewer found clothing errors in the v2 gallery. The gallery portraits have no recorded AI scores. The AI-rated v1 and v2 pairs used different images. The v1 and v2 training data also had gaps. Four of ten categories had no photos, and four more had 31 or fewer.
 
 On a GPU, the default engine uses Apache 2.0 models for drawing and translation, plus the SD 1.5 safety checker. Without a GPU, the NLLB translator is for non-commercial use only. The SD 1.5 adapters use CreativeML Open RAIL-M. The rights to many of their training photos remain unclear. This summary is not legal advice.
 

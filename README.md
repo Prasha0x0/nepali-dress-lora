@@ -11,6 +11,8 @@ Generate pictures of Nepali traditional dress from English or Nepali prompts. Th
 
 [Make a picture in Colab][colab] · [Browse the public photo collection][dataset] · [Read about the translator][translator]
 
+[Project site][site] · [WIA Nepal projects](https://wia.prashansa.com.np) · [Portfolio](https://prashansa.com.np)
+
 ## What is on the site
 
 | Page | What you can do |

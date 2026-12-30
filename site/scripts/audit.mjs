@@ -362,8 +362,8 @@ async function runPage(browser, origin, part, route, preset, width, theme, mode,
     reducedMotion: mode === 'still' || part === 'layout' ? 'reduce' : 'no-preference',
     javaScriptEnabled: mode !== 'static',
   });
-  // A still page is the choice of the visitor, not of the system.
-  if (mode === 'still' || part === 'layout') await context.addInitScript(() => { try { localStorage.setItem('dress-still', '1'); } catch { /* No storage. */ } });
+  // A still page is the choice of the visitor, not of the system. The script checks see what the system setting alone does.
+  if ((mode === 'still' && part !== 'scripts') || part === 'layout') await context.addInitScript(() => { try { localStorage.setItem('dress-still', '1'); } catch { /* No storage. */ } });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const errors = [];

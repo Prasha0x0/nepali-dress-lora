@@ -4,7 +4,6 @@ import { strings } from '../data/text';
 const words = strings.chrome;
 const root = document.documentElement;
 const darkScheme = matchMedia('(prefers-color-scheme: dark)');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const read = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const store = (key: string, value: string | null) => {
   try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch { /* The choice lasts for this page. */ }
@@ -40,26 +39,24 @@ theme?.addEventListener('click', () => {
 darkScheme.addEventListener('change', syncTheme);
 syncTheme();
 
-// Motion: '1' pauses everything, '0' plays, and without a choice the system decides, also while the page is open.
+// Motion: everything plays by default, also when the system asks for less motion. '1' pauses everything.
 const still = document.getElementById('still-toggle');
 let motion = read('dress-still');
 const syncStill = () => {
-  const paused = motion === '1' || (motion !== '0' && reduced.matches);
+  const paused = motion === '1';
   const label = paused ? words.play_motion : words.pause_motion;
-  root.toggleAttribute('data-motion', motion === '0');
   root.toggleAttribute('data-still', paused);
   still?.setAttribute('aria-label', label);
   still?.setAttribute('title', label);
   return paused;
 };
 still?.addEventListener('click', () => {
-  motion = root.hasAttribute('data-still') ? (reduced.matches ? '0' : null) : '1';
+  motion = root.hasAttribute('data-still') ? null : '1';
   store('dress-still', motion);
   const paused = syncStill();
   dispatchEvent(new Event('dress:still'));
   say(paused ? words.motion_paused : words.motion_plays);
 });
-reduced.addEventListener('change', () => { syncStill(); dispatchEvent(new Event('dress:still')); });
 syncStill();
 
 // A page that comes back from the browser's memory can be older than the last choice on another page.

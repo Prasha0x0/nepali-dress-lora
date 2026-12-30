@@ -552,10 +552,8 @@ html[data-flat] .closeup {
   padding-bottom: 4px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html.js:not([data-still]) .stage[data-open] :is(.stage-detail, .stage-scroll, .stage-foot) {
-    animation: stage-plate-open 520ms var(--ease) both;
-  }
+html.js:not([data-still]) .stage[data-open] :is(.stage-detail, .stage-scroll, .stage-foot) {
+  animation: stage-plate-open 520ms var(--ease) both;
 }
 
 @keyframes stage-plate-open {

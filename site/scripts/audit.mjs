@@ -303,14 +303,15 @@ async function filmChecks(page, origin) {
   await page.reload();
   const still = async expected => page.waitForFunction(value =>
     document.documentElement.hasAttribute('data-still') === value, expected);
-  await still(true);
+  // Everything plays by default, also with this setting. The button pauses it, and the choice stays.
+  await still(false);
   const header = page.locator('header');
   await header.getByRole('button', { name: /animation/i }).click();
-  await still(false);
-  await page.reload();
-  await still(false);
-  await header.getByRole('button', { name: /animation/i }).click();
   await still(true);
+  await page.reload();
+  await still(true);
+  await header.getByRole('button', { name: /animation/i }).click();
+  await still(false);
 }
 
 async function httpChecks(origin, route) {
@@ -361,6 +362,8 @@ async function runPage(browser, origin, part, route, preset, width, theme, mode,
     reducedMotion: mode === 'still' || part === 'layout' ? 'reduce' : 'no-preference',
     javaScriptEnabled: mode !== 'static',
   });
+  // A still page is the choice of the visitor, not of the system.
+  if (mode === 'still' || part === 'layout') await context.addInitScript(() => { try { localStorage.setItem('dress-still', '1'); } catch { /* No storage. */ } });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const errors = [];
